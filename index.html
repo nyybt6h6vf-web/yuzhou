@@ -326,7 +326,7 @@ svg [fill="currentColor"]{stroke:none;}
 .convlist{flex:1;overflow-y:auto;padding:6px 0 30px;}
 .convitem{display:flex;align-items:center;gap:14px;padding:14px 20px;cursor:pointer;border-bottom:1px solid var(--line);}
 .convitem:active{background:rgba(127,127,127,.08);}
-.convitem .cav{width:48px;height:48px;flex:0 0 48px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;background:var(--icon-bg);color:var(--icon-fg);}
+.convitem .cav{width:48px;height:48px;flex:0 0 48px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.18);background:var(--yz-av-fill,var(--icon-bg));color:var(--icon-fg);}
 .convitem .cav img{width:100%;height:100%;object-fit:cover;}
 .convitem .cinfo{flex:1;min-width:0;}
 .convitem .cnm{font-size:15px;font-weight:600;color:var(--text);}
@@ -359,7 +359,7 @@ svg [fill="currentColor"]{stroke:none;}
 .chatid{font-size:10px;color:var(--sub);margin:1px 0 0 2px;}
 #charaSheet{align-items:center;}
 .cdial{width:86%;max-width:360px;background:var(--panel);border-radius:22px;padding:24px 20px;text-align:center;}
-.cdial .cbigav{width:76px;height:76px;border-radius:24px;margin:0 auto 14px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;background:var(--icon-bg);color:var(--icon-fg);cursor:pointer;}
+.cdial .cbigav{width:76px;height:76px;border-radius:24px;margin:0 auto 14px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.18);background:var(--yz-av-fill,var(--icon-bg));color:var(--icon-fg);cursor:pointer;}
 .cdial .cbigav img{width:100%;height:100%;object-fit:cover;}
 .cdial .cnm{font-size:17px;font-weight:700;color:var(--text);}
 .cdial .cidrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:13px;color:var(--sub);}
@@ -1212,6 +1212,8 @@ svg [fill="currentColor"]{stroke:none;}
 [data-favbtn]{display:inline-block;width:auto;}
 .favbtn,.delbtn{display:inline-block;width:auto;}
 /* 头像形状统一跟随 --yz-av-radius */
+/* 头像文字统一白色 */
+.avatar,.avatar2,.duo .avatar,.duo .avatar2,#homeAvatar,#homeAvatar2,.convitem .cav,.cdial .cbigav,.avatarbox .avatar{color:#fff !important;}
 .avatar,.convitem .cav,.gmk-chat .gm .gav,.listen-person .lav,.listen-chat .lm .lav,#call .cav,.himav,.meav,#callbar .cavb,.noteav,.gp-av,.lfhead,#lisAvHim,#lisAvMe,.cav,.lav,.gav,.avatarbox .avatar,.duo .avatar,.duo .avatar2,#homeAvatar,#homeAvatar2,#hProfAv,#dProfAv{border-radius:var(--yz-av-radius,14px)!important;}
 .favcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer;}
 .favcard-t{font-size:13px;color:var(--text);line-height:1.5;word-break:break-word;}
@@ -2235,7 +2237,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="118";
+window.__YZ_BUILD="119";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -2433,7 +2435,7 @@ function yzOpenConv(id){
   go('chat');
 }
 function yzAddChara(){
-  if(!confirm('是否创建新的梦角？'))return;
+  askConfirm('是否创建新的梦角？',function(){
   var id='ch'+Date.now();
   D.charas=D.charas||[];
   D.charas.push({id:id,nick:'',avatar:'',accId:'',diaryBg:'',created:Date.now(),firstChat:0,lastChat:0});
@@ -2441,7 +2443,9 @@ function yzAddChara(){
   D.convs=D.convs||[];
   D.convs.push({id:cid,type:'single',charas:[id],msgs:[]});
   save();renderChatList();
+  closeSheet2('promptSheet');
   toast('已创建，点进去在状态面板里改名字和头像');
+  });
 }
 function yzCreateGroup(){
   if((D.charas||[]).length<2){toast('至少要有两个梦角才能建群');return;}
@@ -3125,6 +3129,7 @@ function yzPhTick(){
     yzSetMigrate();
     yzTickAccFix();
     yzPatRateFix();
+    try{ yzSanitizeAvatars(); }catch(e){}
     /* 一次性清理：历史遗留下来、已被删除但数据还在的梦角 */
     try{ yzPurgeOrphans(); }catch(e){} try{ yzLetterFixRead(); }catch(e){} try{ yzFavFixCid(); }catch(e){} try{ yzAskDelayFix(); }catch(e){} try{ save(); }catch(e){}
     yzPhInit();
@@ -5417,9 +5422,9 @@ function respond(){
   // 实时读设置框，避免 D.delay 被 fillSettings 旧值覆盖导致时长不符
   try{ yzReadChatSettingsLive(); }catch(e){}
   var el=$('#setDelay');
-  if(el&&String(el.value).trim()!==''){D.delay=parseFloat(el.value);}
+  if(el&&String(el.value).trim()!==''){ var _v1=parseFloat(el.value); if(isFinite(_v1)&&_v1>=0)D.delay=_v1; }
   var gas=$('#setSendGap');
-  if(gas&&String(gas.value).trim()!==''){D.sendGap=parseFloat(gas.value);}
+  if(gas&&String(gas.value).trim()!==''){ var _v2=parseFloat(gas.value); if(isFinite(_v2)&&_v2>=0)D.sendGap=_v2; }
   // 群聊：每个梦角各自判断是否发言、各自连发条数
   var _cv=yzCurConv();
   if(_cv&&_cv.type==='group'){ respondGroup(_cv); return; }
@@ -8072,6 +8077,29 @@ function promptOk(){
 let pickTarget=null;
 let _photoN=1;
 let cropSrc='',cropImg=null;
+function yzBadOldAvatar(a){
+  try{
+    a=String(a||'');
+    if(!a)return false;
+    /* 旧版默认头像：灰底 + 圆头 + 肩影，它会在部分设备上渲染成横线 */
+    if(a.indexOf('e6e8ef')>=0 && a.indexOf('b8bdcc')>=0)return true;
+    return false;
+  }catch(e){ return false; }
+}
+function yzSanitizeAvatars(){
+  try{
+    var _bad=0;
+    (D.charas||[]).forEach(function(c){
+      if(!c)return;
+      if(yzBadOldAvatar(c.avatar)){ c.avatar=''; _bad++; }
+    });
+    ['avatarHim','avatarMe','himAv'].forEach(function(k){
+      if(yzBadOldAvatar(D[k])){ D[k]=''; _bad++; }
+    });
+    if(_bad){ save(); }
+    return _bad;
+  }catch(e){ return 0; }
+}
 function yzResetHimAvatar(){
   try{
     if(!confirm('确定清空所有梦角的头像，换回默认吗？'))return;
@@ -11554,8 +11582,14 @@ function fillSettings(){
   try{yzPreviewBubble();}catch(e){}
   try{yzBeautyRender();}catch(e){}
   try{if(yzSafeEl('themeAutoChip'))yzSafeEl('themeAutoChip').textContent=D.themeAuto?'开启':'关闭';}catch(e){}
-  if(yzSafeEl('setDelay'))yzSafeEl('setDelay').value=D.delay;
-  if(yzSafeEl('setSendGap'))yzSafeEl('setSendGap').value=(D.sendGap!==undefined?D.sendGap:D.delay);
+  try{
+    var _dl2=yzSafeEl('setDelay');
+    if(_dl2){ if(D.delay===undefined||D.delay===null||D.delay===''){D.delay=1.2;} _dl2.value=D.delay; }
+    var _sg2=yzSafeEl('setSendGap');
+    if(_sg2){ if(D.sendGap===undefined||D.sendGap===null||D.sendGap===''){D.sendGap=D.delay;} _sg2.value=D.sendGap; }
+    if(D.delay===undefined)D.delay=1.2;
+    if(D.sendGap===undefined)D.sendGap=D.delay;
+  }catch(e){}
   yzSafeEl('setTran').value=D.tran;yzSafeEl('setCall').value=D.callRate;try{if(yzSafeEl('setCallGap'))yzSafeEl('setCallGap').value=(D.callGap!==undefined?D.callGap:30);}catch(e){}try{if(yzSafeEl('setCallHangRate'))yzSafeEl('setCallHangRate').value=(D.callHangRate!==undefined?D.callHangRate:20);}catch(e){}try{if(yzSafeEl('setPatRate')){var _prv=D.patRate;try{if(typeof yzCfg==='function'){var _x=yzCfg(yzCtxCharId(),'patRate',undefined);if(_x!==undefined&&_x!==null&&_x!=='')_prv=parseFloat(_x);}}catch(e2){}yzSafeEl('setPatRate').value=(_prv!==undefined?_prv:15);}}catch(e){}try{if(yzSafeEl('setVoiceRate'))yzSafeEl('setVoiceRate').value=(D.voiceRate!==undefined?D.voiceRate:0);}catch(e){}
   if(yzSafeEl('setTranTo'))yzSafeEl('setTranTo').value=D.tranTo;
   if(yzSafeEl('setTranGap'))yzSafeEl('setTranGap').value=(D.tranGap===undefined?30:D.tranGap);
@@ -11978,6 +12012,7 @@ function saveProfile(){
     var _sg=$('#setSendGap');
     if(_sg){ var _sgv=String(_sg.value).trim(); if(_sgv!==''){ var _sgn=parseFloat(_sgv); if(isFinite(_sgn)&&_sgn>=0) D.sendGap=_sgn; } }
   }catch(e){}
+  try{ save(); }catch(e){}
   try{ if($('#setTran')){var _tv=parseFloat($('#setTran').value); if(!isNaN(_tv))D.tran=Math.max(0,Math.min(100,_tv));} }catch(e){}
   try{ if($('#setCall')){var _cv=parseFloat($('#setCall').value); if(!isNaN(_cv))D.callRate=Math.max(0,Math.min(100,_cv));} }catch(e){}
   try{ if($('#setCallGap')){var _cg=parseFloat($('#setCallGap').value); if(!isNaN(_cg))D.callGap=Math.max(1,Math.min(1440,_cg));} }catch(e){}
