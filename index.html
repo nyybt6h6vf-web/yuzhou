@@ -2228,7 +2228,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="103";
+window.__YZ_BUILD="104";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -7493,7 +7493,7 @@ function openDiary(id){
   var body=$('#diaryBody'); if(!body)body=$('#letterBody');
   var _cmtArea='<div class="dcmtbox">'+(cmts||'')+
     '<div class="dcadd" id="dcAddBtn" onclick="diaryCmtToggle()">＋ 评论</div>'+
-    '<div class="dcinline" id="dcInline" style="display:none"><input id="dcInput" type="text" placeholder="写评论…" onkeydown="if(event.key===String.fromCharCode(13)){event.preventDefault();diaryCmtSend();}"><div class="dcsend" onclick="diaryCmtSend()">发送</div></div>'+
+    '<div class="dcinline" id="dcInline" style="display:none"><input id="dcInput" type="text" placeholder="写评论…" onkeydown="if(event.keyCode===13||event.which===13){event.preventDefault();diaryCmtSend();}"><div class="dcsend" onclick="diaryCmtSend()">发送</div></div>'+
     '</div>';
   if(body)body.innerHTML=head+
     '<div class="lettertxt">'+esc(d.text).replace(/\n/g,'<br>')+'</div>'+_cmtArea;
@@ -8251,7 +8251,7 @@ function renderMoments(){
         </div>
         ${likeHtml}
         ${comments}
-        <div class="moinline" id="moInline_${m.id}" style="display:none"><input id="moInput_${m.id}" type="text" placeholder="写评论…" onkeydown="if(event.key===String.fromCharCode(13)){event.preventDefault();momentCmtSend('${m.id}');}"><div class="dcsend" onclick="momentCmtSend('${m.id}')">发送</div></div>
+        <div class="moinline" id="moInline_${m.id}" style="display:none"><input id="moInput_${m.id}" type="text" placeholder="写评论…" onkeydown="if((event.keyCode===13||event.which===13)){event.preventDefault();momentCmtSend('${m.id}');}"><div class="dcsend" onclick="momentCmtSend('${m.id}')">发送</div></div>
       </div>`);
   });
   try{yzFavBtnSyncAll(document.getElementById('momList')||document);}catch(e){}
@@ -8337,7 +8337,7 @@ function yzMomItemHtml(id){
   out+='<div><span class="favbtn" data-favbtn="1" data-favtype="moment" data-favid="'+m.id+'">☆ 收藏</span></div>';
   out+='<div onclick="delMoment(\''+m.id+'\')">删除</div>';
   out+='</div>'+likeHtml+comments;
-  out+='<div class="moinline" id="moInline_'+m.id+'" style="display:none"><input id="moInput_'+m.id+'" type="text" placeholder="写评论…" onkeydown="if(event.key===String.fromCharCode(13)){event.preventDefault();momentCmtSend(\''+m.id+'\');}"><div class="dcsend" onclick="momentCmtSend(\''+m.id+'\')">发送</div></div>';
+  out+='<div class="moinline" id="moInline_'+m.id+'" style="display:none"><input id="moInput_'+m.id+'" type="text" placeholder="写评论…" onkeydown="if((event.keyCode===13||event.which===13)){event.preventDefault();momentCmtSend(\''+m.id+'\');}"><div class="dcsend" onclick="momentCmtSend(\''+m.id+'\')">发送</div></div>';
   return out;
 }
 function toggleLike(id){
@@ -8352,7 +8352,36 @@ function momentCmtToggle(id){
   try{
     var box=document.getElementById('moInline_'+id);
     if(!box)return;
-    if(box.style.display==='none'||!box.style.display){ box.style.display='flex'; var inp=document.getElementById('moInput_'+id); if(inp)inp.focus(); }
+    if(box.style.display==='none'||!box.style.display){
+      box.style.display='flex';
+      var inp=document.getElementById('moInput_'+id);
+      if(inp){
+        if(!inp.__yzEnterBound){
+          inp.__yzEnterBound=1;
+          /* 直接绑事件，不依赖内联属性，iOS 键盘也稳 */
+          inp.addEventListener('keydown',function(ev){
+            var k=ev.key||'';
+            if(k==='Enter'||ev.keyCode===13||ev.which===13){
+              ev.preventDefault();
+              if(ev.stopPropagation)ev.stopPropagation();
+              momentCmtSend(id);
+            }
+          });
+          inp.addEventListener('keypress',function(ev){
+            var k=ev.key||'';
+            if(k==='Enter'||ev.keyCode===13||ev.which===13){
+              ev.preventDefault();
+              momentCmtSend(id);
+            }
+          });
+          /* 兜底：失焦时如果按了回车也发（部分输入法返回键不触发 keydown） */
+          inp.addEventListener('beforeinput',function(ev){
+            if(ev.inputType==='insertLineBreak'){ ev.preventDefault(); momentCmtSend(id); }
+          });
+        }
+        inp.focus();
+      }
+    }
     else { box.style.display='none'; }
   }catch(e){}
 }
