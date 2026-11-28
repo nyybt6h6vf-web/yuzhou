@@ -2232,7 +2232,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="110";
+window.__YZ_BUILD="111";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -12251,7 +12251,18 @@ function yzApplyBubbleBg(){
   try{
     var bh=String(D.bubbleHim||'').trim();
     var bm=String(D.bubbleMe||'').trim();
-    if(!bh&&!bm) return;
+    if(String(D.bubble||"").trim()){
+      var _rs=[document.getElementById("chatBody"),document.getElementById("bubblePreview")];
+      for(var _i=0;_i<_rs.length;_i++){
+        var _r=_rs[_i]; if(!_r) continue;
+        var _bs=_r.querySelectorAll(".msg .bubble");
+        for(var _k=0;_k<_bs.length;_k++){
+          _bs[_k].style.removeProperty("background");
+          _bs[_k].style.removeProperty("border-color");
+        }
+      }
+      return;
+    }
     var roots=[document.getElementById('chatBody'),document.getElementById('bubblePreview')];
     for(var i=0;i<roots.length;i++){
       var r=roots[i]; if(!r) continue;
