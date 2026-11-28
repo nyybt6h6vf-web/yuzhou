@@ -370,7 +370,8 @@ svg [fill="currentColor"]{stroke:none;}
 .cdial .yzci-name{display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:700;color:var(--text);margin-bottom:10px;}
 .cdial .yzci-nmtx{max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .cdial .yzci-edit{font-size:11px;font-weight:500;color:#fff;background:#859ecb;padding:2px 9px;border-radius:8px;cursor:pointer;flex:none;}
-.cdial .yzci-list{margin-top:4px;font-size:12.5px;color:var(--sub);line-height:1.9;text-align:left;background:var(--card);border-radius:14px;padding:12px 14px;}
+.cdial .yzci-list{margin-top:4px;font-size:12.5px;color:var(--sub);line-height:1.9;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+.cdial .yzci-row+.yzci-row{border-top:1px solid var(--line);padding-top:6px;margin-top:4px;}
 .cdial .yzci-row{display:flex;align-items:center;gap:4px;padding:2px 0;}
 .cdial .yzci-k{flex:none;color:var(--sub);}
 .cdial .yzci-v{flex:1;min-width:0;color:var(--text);word-break:break-all;}
@@ -1783,6 +1784,8 @@ svg [fill="currentColor"]{stroke:none;}
         <div class="row"><div class="lab">主页展示梦角</div><div class="chip" id="homeCharaChip" onclick="yzPickHomeChara()">选择</div></div>
         <div class="row"><div class="lab">我的昵称</div><input type="text" id="setMyNick" oninput="saveProfile()"></div>
         <div class="row"><div class="lab">我的头像</div><div class="chip" onclick="pickAvatar('me')">选择图片</div></div>
+        <div class="row"><div class="lab">恢复梦角默认头像</div><div class="chip" onclick="yzResetHimAvatar()">恢复默认</div></div>
+        <div class="row"><div class="lab">恢复自己默认头像</div><div class="chip" onclick="yzResetMeAvatar()">恢复默认</div></div>
       </div>
       <div class="group">
         <h4>进入密码</h4>
@@ -2232,7 +2235,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="114";
+window.__YZ_BUILD="115";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -2487,7 +2490,7 @@ function renderChatList(){
       if(ch&&ch.avatar){av='<img src="'+ch.avatar+'">';}
       else{av=(title||'他')[0];}
     }
-    var last=(cv.msgs&&cv.msgs.length)?(function(m){var t=m.text||'';if(m.type==='img')t='[表情]';if(m.type==='transfer')t='[转账]';if(m.type==='pat')t='[拍一拍]';return (m.from==='me'?'我：':'')+t;})(cv.msgs[cv.msgs.length-1]):'还没有聊天';
+    var last=(cv.msgs&&cv.msgs.length)?(function(m){var t=m.text||'';if(m.type==='img')t='[表情]';if(m.type==='transfer')t='[转账]';if(m.type==='pat')t='[拍一拍]';if(m.type==='sys')t=('['+t+']');return yzListWho(m,cv)+'：'+t;})(cv.msgs[cv.msgs.length-1]):'还没有聊天';
     var pinn=cv.pin?'<span class="pintag">置顶</span>':'';
     var pinLabel=cv.pin?'取消置顶':'置顶';
     l.insertAdjacentHTML('beforeend',
@@ -2504,6 +2507,21 @@ function renderChatList(){
   });
   if(!(D.convs||[]).length){l.innerHTML='<div class="empty">点右上角 ＋ 添加梦角</div>';}
   yzBindSwipe();
+}
+function yzListWho(m,cv){
+  try{
+    if(!m)return '我';
+    if(m.type==='sys')return '系统';
+    if(m.from==='me')return (D.myNick||'我');
+    /* 对方：群聊按发言人，单聊按梦角名字 */
+    if(cv&&cv.type==='group'){
+      var gid=m.who;
+      var gc=(D.charas||[]).find(function(c){return String(c.id)===String(gid);});
+      if(gc&&gc.nick)return gc.nick;
+    }
+    return yzConvTitle(cv)||D.nick||'他';
+  }catch(e){}
+  return '他';
 }
 function yzConvPin(cid,ev){
   if(ev)ev.stopPropagation();
@@ -8052,6 +8070,31 @@ function promptOk(){
 let pickTarget=null;
 let _photoN=1;
 let cropSrc='',cropImg=null;
+function yzResetHimAvatar(){
+  try{
+    if(!confirm('确定清空所有梦角的头像，换回默认吗？'))return;
+    (D.charas||[]).forEach(function(c){ if(c)c.avatar=''; });
+    D.avatarHim=''; D.himAv='';
+    try{ D.phHimId&&(D.phHimId=D.phHimId); }catch(e){}
+    save();
+    try{renderChatList();}catch(e){}
+    try{renderChat();}catch(e){}
+    try{updateHomeAvatar();}catch(e){}
+    try{renderHimProfile();}catch(e){}
+    try{renderHero&&renderHero();}catch(e){}
+    toast('已恢复梦角默认头像');
+  }catch(e){toast('操作失败');}
+}
+function yzResetMeAvatar(){
+  try{
+    if(!confirm('确定清空自己的头像，换回默认吗？'))return;
+    D.avatarMe='';
+    save();
+    try{renderChat();}catch(e){}
+    try{updateHomeAvatar();}catch(e){}
+    toast('已恢复自己默认头像');
+  }catch(e){toast('操作失败');}
+}
 function pickAvatar(who){pickTarget=who;$('#filePick').removeAttribute('multiple');$('#filePick').click();}
 function pickPhoto(){pickTarget=null;$('#filePick').removeAttribute('multiple');$('#filePick').click();}
 $('#filePick').addEventListener('change',function(){
@@ -10571,7 +10614,7 @@ function startFeelLoop(){
 
 let callTimer=null,callSec=0,callType='out';
 function startOutgoing(){
-  closeSheet();callType='out';callSec=0;
+  closeSheet();callType='out';callSec=0;window.__yzCallWho='me';
   $('#callName').textContent=D.nick||'他';
   const a=$('#callAvatar');a.innerHTML=D.avatarHim?`<img src="${D.avatarHim}">`:(D.nick||'他')[0];
   $('#callStat').textContent='正在呼叫…';
@@ -10636,7 +10679,7 @@ function yzCallTick(){
     if(Math.random()*100>=rate)return;   /* 没中，不打，重新等下一轮 */
     try{ var _cc=yzCurConv(); if(_cc&&_cc.type==='group')return; }catch(e){}
     window.__yzLastCallAt=Date.now();
-    callType='in';showIncoming();
+    callType='in';window.__yzCallWho='him';showIncoming();
   }catch(e){}
 }
 /* 一次性修正：历史版本存错的拍一拍概率（超出 0~100 或异常偏大）清回 15 */
@@ -10749,6 +10792,15 @@ function expandCall(){
   $('#answerBtn').style.display='none';
 }
 function answerCall(){callSec=0;callConnected();}
+function yzCallInitiator(){
+  try{
+    if(window.__yzCallWho==='me'||window.__yzCallWho==='him'){
+      return window.__yzCallWho==='me'?(D.myNick||'我'):(D.nick||'他');
+    }
+  }catch(e){}
+  try{ return callType==='in'?(D.nick||'他'):(D.myNick||'我'); }catch(e){}
+  return D.myNick||'我';
+}
 function hangCall(wasIncoming){
   const was=callSec;clearInterval(callTimer);callTimer=null;callSec=0;
   if($('#call').dataset.to)clearTimeout(+$('#call').dataset.to);
@@ -10761,7 +10813,8 @@ function hangCall(wasIncoming){
     /* 你主动拒接梦角来电 */
     sys('已拒绝“'+(D.nick||'他')+'”的来电');
   }else if(was>0){
-    sys('通话结束 · 时长 '+pad(Math.floor(was/60))+':'+pad(was%60));
+    var _who=yzCallInitiator();
+    sys('已挂断 · '+_who+' · 时长 '+pad(Math.floor(was/60))+':'+pad(was%60));
     push({from:'him',text:pickCard(),type:'text'});
   }
 }
