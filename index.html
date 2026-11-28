@@ -2232,7 +2232,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="112";
+window.__YZ_BUILD="113";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -3116,7 +3116,7 @@ function yzPhTick(){
     if(realDt<0)realDt=0;
     D.ph.lastTs=now;
     /* 我的：只在网站可见时累计（在线才计） */
-    var dt=document.hidden?0:Math.min(realDt,1000);
+    var dt=document.hidden?0:Math.min(realDt,3000);
     if(!document.hidden){
     /* ==== 我的手机 · 掉电（累计在线计时） ==== */
     var myDropMin=Math.max(1,parseFloat(D.phMyDrop)||5);
@@ -3178,6 +3178,8 @@ function yzPhTick(){
     try{ yzDiaryTick(dt); }catch(e){}   /* 日记累计计时 */
     try{ yzMomTick(dt); }catch(e){}     /* 动态累计计时 */
     try{ yzLetterTick(dt); }catch(e){}  /* 来信累计计时 */
+    /* 计时器定期落盘：退出/刷新后接着上次继续计 */
+    try{ var _nas=window.__yzAccSaveAt||0; if(Date.now()-_nas>30000){ window.__yzAccSaveAt=Date.now(); save(); } }catch(e){}
     /* 电量没变就不写库：避免每秒全量序列化 → 越用越卡 */
     var _phSig=D.ph.my+'/'+D.ph.him+'/'+(D.ph.myCharging?1:0)+'/'+(D.ph.himCharging?1:0)+'/'+(D.ph.himPower?1:0);
     if(window.__yzPhSig!==_phSig){ window.__yzPhSig=_phSig; save(); }
@@ -12700,7 +12702,7 @@ document.addEventListener('click',function(e){var t=e.target;while(t&&t!==docume
   if(!D.letters)D.letters=[];
   if(!D.listenMsgs)D.listenMsgs=[];
   if(!D.packs)D.packs=[];
-  try{ D.lastChatTs=Date.now(); D.proactiveAcc=0; D.tranAcc=0; D.daifuAcc=0; D.giftAcc=0; D.lisAskAcc=0; D.diaryAcc=0; D.momAcc=0; D.letterAcc=0; startProactiveLoop(); }catch(e){}
+  try{ D.lastChatTs=Date.now(); startProactiveLoop(); }catch(e){}
   try{ yzBuildSetGroups(); }catch(e){}
   try{setTimeout(yzCheckVersion,2500);}catch(e){}
   /* 页面加载完成后再刷两次版本显示，避开自动更新瞬间的旧值 */
