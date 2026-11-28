@@ -150,7 +150,7 @@ svg [fill="currentColor"]{stroke:none;}
 .chat-body::-webkit-scrollbar{width:0;}
 .msg{display:flex;gap:9px;max-width:100%;}
 .msg.me{flex-direction:row-reverse;}
-.avatar{width:38px;height:38px;border-radius:var(--yz-av-radius,14px);flex:0 0 38px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;box-shadow:0 4px 10px rgba(20,24,35,.11);}
+.avatar{width:38px;height:38px;border-radius:var(--yz-av-radius,14px);flex:0 0 38px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.18);box-shadow:0 4px 10px rgba(20,24,35,.11);}
 .avatar img{width:100%;height:100%;object-fit:cover;}
 .avatarbox{position:relative;flex:0 0 38px;}
 .avatarbox .avatar{width:38px;height:38px;}
@@ -426,8 +426,8 @@ svg [fill="currentColor"]{stroke:none;}
 #call.show{display:flex;transform:translateZ(0);backface-visibility:hidden;}
 /* 通话界面：跟随系统浅深色，无其他色彩 */
 :root{--yz-call-bg:#0a0a0a;--yz-call-fg:#ffffff;--yz-call-av:#1c1c1e;--yz-call-btn:#ffffff;--yz-call-btn-fg:#000000;}
-[data-theme="light"]{--yz-fp-fg:#000000;--yz-call-bg:#ffffff;--yz-call-fg:#000000;--yz-call-av:#f0f0f3;--yz-call-btn:#000000;--yz-call-btn-fg:#ffffff;}
-[data-theme="dark"]{--yz-fp-fg:#ffffff;--yz-call-bg:#000000;--yz-call-fg:#ffffff;--yz-call-av:#1c1c1e;--yz-call-btn:#ffffff;--yz-call-btn-fg:#000000;}
+[data-theme="light"]{--yz-av-fill:#c9cedc;--yz-fp-fg:#000000;--yz-call-bg:#ffffff;--yz-call-fg:#000000;--yz-call-av:#f0f0f3;--yz-call-btn:#000000;--yz-call-btn-fg:#ffffff;}
+[data-theme="dark"]{--yz-av-fill:#3a3d45;--yz-fp-fg:#ffffff;--yz-call-bg:#000000;--yz-call-fg:#ffffff;--yz-call-av:#1c1c1e;--yz-call-btn:#ffffff;--yz-call-btn-fg:#000000;}
 #call{background:var(--yz-call-bg,#0a0a0a)!important;color:var(--yz-call-fg,#fff)!important;}
 #call .cname,#call .cstat,#call .cend,#call .cbtn{color:var(--yz-call-fg,#fff)!important;}
 #call .cbtn.no,#call .cbtn.yes{background:var(--yz-call-btn,#fff)!important;box-shadow:none!important;color:var(--yz-call-btn-fg,#000)!important;}
@@ -2235,7 +2235,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="117";
+window.__YZ_BUILD="118";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -2433,17 +2433,15 @@ function yzOpenConv(id){
   go('chat');
 }
 function yzAddChara(){
-  askInput('梦角昵称','',function(nm){
-    nm=(nm||'').trim();if(!nm)return;
-    var id='ch'+Date.now();
-    D.charas=D.charas||[];
-    D.charas.push({id:id,nick:nm,avatar:'',accId:'',diaryBg:'',created:Date.now(),firstChat:0,lastChat:0});
-    var cid='c_'+id;
-    D.convs=D.convs||[];
-    D.convs.push({id:cid,type:'single',charas:[id],msgs:[]});
-    save();renderChatList();
-    toast('梦角已添加');
-  },'之后可以点头像换图');
+  if(!confirm('是否创建新的梦角？'))return;
+  var id='ch'+Date.now();
+  D.charas=D.charas||[];
+  D.charas.push({id:id,nick:'',avatar:'',accId:'',diaryBg:'',created:Date.now(),firstChat:0,lastChat:0});
+  var cid='c_'+id;
+  D.convs=D.convs||[];
+  D.convs.push({id:cid,type:'single',charas:[id],msgs:[]});
+  save();renderChatList();
+  toast('已创建，点进去在状态面板里改名字和头像');
 }
 function yzCreateGroup(){
   if((D.charas||[]).length<2){toast('至少要有两个梦角才能建群');return;}
@@ -4539,7 +4537,7 @@ function avHTML(who,chId){
     url=_c?(_c.avatar||''):D.avatarHim;
     name=_c?(_c.nick||'他'):(D.nick||'他');
   }else{url=D.avatarHim;name=D.nick||'他';}
-  const bg='var(--icon-bg)';
+  const bg='var(--yz-av-fill,var(--icon-bg))';
   let inner;
   if(url)inner=`<img src="${yzAvUrl(url)}" decoding="async">`;
   else inner=esc(name[0]||'');
