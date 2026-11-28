@@ -2228,7 +2228,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="105";
+window.__YZ_BUILD="106";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -8409,7 +8409,7 @@ function momentCmtSend(id){
     if(!yzMomRefreshOne(id)) renderMoments();
     var box=document.getElementById('moInline_'+id); if(box)box.style.display='flex';
     var i2=document.getElementById('moInput_'+id); if(i2)i2.value='';
-    setTimeout(function(){ momReply(mm,true); },Math.max(400,(D.delay||1.2)*1000));
+    setTimeout(function(){ momReply(mm); },Math.max(400,(D.delay||1.2)*1000));
   }catch(e){}
 }
 function commentMoment(id,ci){
