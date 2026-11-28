@@ -2232,7 +2232,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="111";
+window.__YZ_BUILD="112";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -3116,7 +3116,7 @@ function yzPhTick(){
     if(realDt<0)realDt=0;
     D.ph.lastTs=now;
     /* 我的：只在网站可见时累计（在线才计） */
-    var dt=document.hidden?0:Math.min(realDt,300000);
+    var dt=document.hidden?0:Math.min(realDt,1000);
     if(!document.hidden){
     /* ==== 我的手机 · 掉电（累计在线计时） ==== */
     var myDropMin=Math.max(1,parseFloat(D.phMyDrop)||5);
