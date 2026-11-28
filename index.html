@@ -2237,7 +2237,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="120";
+window.__YZ_BUILD="121";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -2411,14 +2411,14 @@ function yzSetKaoRate(v){
 
 function yzCurConv(){return (D.convs||[]).find(function(c){return c.id===D.curConv;})||(D.convs||[])[0];}
 function yzConvTitle(cv){
-  if(!cv)return '他';
+  if(!cv)return '';
   if(cv.type==='group'){
     if(cv.gname && String(cv.gname).trim()) return String(cv.gname).trim();
-    var ns=(cv.charas||[]).map(function(id){var c=(D.charas||[]).find(function(x){return x.id===id;});return c?c.nick:'';}).filter(Boolean);
+    var ns=(cv.charas||[]).map(function(id){var c=(D.charas||[]).find(function(x){return x.id===id;});return c?(c.nick||''):'';}).filter(Boolean);
     return ns.join('、')||'群聊';
   }
   var ch=(D.charas||[]).find(function(c){return c.id===cv.charas[0];});
-  return ch?ch.nick:'他';
+  return ch?(ch.nick||''):'';
 }
 function yzOpenConv(id){
   try{ window.__yzWinStart=0; window.__yzLastRk=''; }catch(e){}
@@ -2484,7 +2484,7 @@ function renderChatList(){
     return 0;
   });
   arr.forEach(function(cv){
-    var title=yzConvTitle(cv);
+    var title=yzConvTitle(cv)||'';
     var av='';
     if(cv.type==='group'){av=(cv.gavatar?('<img src="'+cv.gavatar+'">'):'群');}
     else{
@@ -4547,12 +4547,12 @@ function yzAvUrl(u){
 }
 function avHTML(who,chId){
   var url,name;
-  if(who==='me'){url=D.avatarMe;name=D.myNick||'我';}
+  if(who==='me'){url=D.avatarMe;name=D.myNick||'';}
   else if(chId){
     var _c=(D.charas||[]).find(function(c){return c.id===chId;});
     url=_c?(_c.avatar||''):D.avatarHim;
-    name=_c?(_c.nick||'他'):(D.nick||'他');
-  }else{url=D.avatarHim;name=D.nick||'他';}
+    name=_c?(_c.nick||''):(D.nick||'');
+  }else{url=D.avatarHim;name=D.nick||'';}
   const bg='var(--yz-av-fill,var(--icon-bg))';
   let inner;
   if(url)inner=`<img src="${yzAvUrl(url)}" decoding="async">`;
@@ -4779,15 +4779,15 @@ function yzAvModeRender(){
 function yzChatHeadSync(cv){
   try{
     var box=document.getElementById('chatHeadAv'); if(!box)return;
-    var url='',nm='他';
+    var url='',nm='';
     if(cv&&cv.type==='group'){
-      url=cv.gavatar||''; nm=cv.name||'群聊';
+      url=cv.gavatar||''; nm=cv.name||'';
     }else if(cv&&cv.charas&&cv.charas[0]){
       var c=(D.charas||[]).find(function(x){return String(x.id)===String(cv.charas[0]);});
       url=c?(c.avatar||''):(D.avatarHim||'');
-      nm=c?(c.nick||'他'):(D.nick||'他');
+      nm=c?(c.nick||''):(D.nick||'');
     }else{
-      url=D.avatarHim||''; nm=D.nick||'他';
+      url=D.avatarHim||''; nm=D.nick||'';
     }
     box.innerHTML=url?('<img src="'+yzAvUrl(url)+'" decoding="async">'):yzAvInitial(nm);
   }catch(e){}
