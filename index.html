@@ -2228,7 +2228,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="100";
+window.__YZ_BUILD="101";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -8284,7 +8284,24 @@ function yzMomRefreshOne(id){
   try{
     var el=document.querySelector('#momentsBody .mo[data-moid="'+id+'"]');
     if(!el) return false;
+    /* 重绘前记住评论框是否展开、以及已输入的内容 */
+    var _open=false,_val='';
+    try{
+      var _b=document.getElementById('moInline_'+id);
+      if(_b && _b.style.display && _b.style.display!=='none') _open=true;
+      var _i=document.getElementById('moInput_'+id);
+      if(_i) _val=_i.value||'';
+    }catch(e){}
     el.innerHTML=yzMomItemHtml(id);
+    if(_open){
+      try{
+        var b2=document.getElementById('moInline_'+id);
+        if(b2)b2.style.display='flex';
+        var i2=document.getElementById('moInput_'+id);
+        if(i2)i2.value=_val;
+      }catch(e){}
+    }
+    try{ yzFavBtnSyncAll(el); }catch(e){}
     return true;
   }catch(e){ return false; }
 }
@@ -8313,10 +8330,11 @@ function yzMomItemHtml(id){
   out+='<div class="moc">'+esc(m.text)+img+'</div>';
   out+='<div class="moact">';
   out+='<div class="'+(liked?'on':'')+'" onclick="toggleLike(\''+m.id+'\')">♡ '+(m.likedBy||[]).length+'</div>';
-  out+='<div onclick="momentCmtToggle(\''+m.id+'\')">评论</div>';
+  out+='<div onclick="momentCmtToggle(\''+m.id+'\')">'+(typeof yzi==='function'?yzi('comment',13):'')+' 评论</div>';
   out+='<div><span class="favbtn" data-favbtn="1" data-favtype="moment" data-favid="'+m.id+'">☆ 收藏</span></div>';
   out+='<div onclick="delMoment(\''+m.id+'\')">删除</div>';
   out+='</div>'+likeHtml+comments;
+  out+='<div class="moinline" id="moInline_'+m.id+'" style="display:none"><input id="moInput_'+m.id+'" type="text" placeholder="写评论…" onkeydown="if(event.key===String.fromCharCode(13)){event.preventDefault();momentCmtSend(\''+m.id+'\');}"><div class="dcsend" onclick="momentCmtSend(\''+m.id+'\')">发送</div></div>';
   return out;
 }
 function toggleLike(id){
@@ -11157,16 +11175,31 @@ function yzRunForChars(fn){
     var list=(D.charas||[]);
     if(!list.length){ try{ fn(''); }catch(e){} return; }
     var keepCur=yzSetCurChar();
-    /* 记下当前 D 里的设置快照，跑完还原 */
+    /* 快照所有梦角包里出现过的字段（不只是当前梦角），跑完完整还原 */
+    var snapKeys={};
+    try{
+      var _allPer=D.setPer||{};
+      for(var _c in _allPer){
+        if(!Object.prototype.hasOwnProperty.call(_allPer,_c))continue;
+        var _b=_allPer[_c];
+        for(var _k in _b){ if(Object.prototype.hasOwnProperty.call(_b,_k)) snapKeys[_k]=1; }
+      }
+    }catch(e){}
+    /* 再加上当前 D 里的全部普通字段，确保不遗漏 */
+    for(var _dk in D){
+      if(!Object.prototype.hasOwnProperty.call(D,_dk))continue;
+      var _ty=typeof D[_dk];
+      if(_ty==='function')continue;
+      snapKeys[_dk]=1;
+    }
     var snap={};
-    var bag=(D.setPer&&keepCur)?D.setPer[keepCur]:null;
-    if(bag){ for(var k in bag){ if(Object.prototype.hasOwnProperty.call(bag,k)) snap[k]=D[k]; } }
+    for(var _sk in snapKeys){ snap[_sk]=D[_sk]; }
     list.forEach(function(c){
       try{ yzSetApply(c.id); }catch(e){}
       try{ fn(c.id); }catch(e){}
     });
-    /* 还原 */
-    for(var k2 in snap){ D[k2]=snap[k2]; }
+    /* 完整还原：把快照里的值全部写回去 */
+    for(var k2 in snap){ if(Object.prototype.hasOwnProperty.call(snap,k2)) D[k2]=snap[k2]; }
   }catch(e){}
 }
 function yzCfg(cid,key,def){
@@ -11804,8 +11837,14 @@ function saveProfile(){
     save();
   }catch(e){}
   if($('#setNick'))D.nick=$('#setNick').value;if($('#setMyNick'))D.myNick=$('#setMyNick').value;
-  D.delay=parseFloat($('#setDelay').value)||1.2;
-  if($('#setSendGap'))D.sendGap=parseFloat($('#setSendGap').value)||1.2;
+  try{
+    var _dl=$('#setDelay');
+    if(_dl){ var _dlv=String(_dl.value).trim(); if(_dlv!==''){ var _dln=parseFloat(_dlv); if(isFinite(_dln)&&_dln>=0) D.delay=_dln; } }
+  }catch(e){}
+  try{
+    var _sg=$('#setSendGap');
+    if(_sg){ var _sgv=String(_sg.value).trim(); if(_sgv!==''){ var _sgn=parseFloat(_sgv); if(isFinite(_sgn)&&_sgn>=0) D.sendGap=_sgn; } }
+  }catch(e){}
   try{ if($('#setTran')){var _tv=parseFloat($('#setTran').value); if(!isNaN(_tv))D.tran=Math.max(0,Math.min(100,_tv));} }catch(e){}
   try{ if($('#setCall')){var _cv=parseFloat($('#setCall').value); if(!isNaN(_cv))D.callRate=Math.max(0,Math.min(100,_cv));} }catch(e){}
   try{ if($('#setCallGap')){var _cg=parseFloat($('#setCallGap').value); if(!isNaN(_cg))D.callGap=Math.max(1,Math.min(1440,_cg));} }catch(e){}
