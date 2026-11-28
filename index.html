@@ -2237,7 +2237,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="121";
+window.__YZ_BUILD="122";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -11843,14 +11843,14 @@ function yzBeautyOpenSave(){
     /* 现有槽位 */
     D.beautySlots.forEach(function(s,i){
       var row=document.createElement('div');
-      row.style.cssText='display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;background:var(--card);cursor:pointer';
+      row.style.cssText='display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;background:var(--card);cursor:pointer;border:1px solid var(--yz-field-line,rgba(127,127,127,.35));';
       row.innerHTML='<div style="flex:1;font-size:14px;color:var(--text)">'+esc(s.name||('美化'+(i+1)))+'</div><div style="font-size:12px;color:var(--sub)">替换</div>';
       row.onclick=function(){ yzBeautyReplaceTo(i); };
       wrap.appendChild(row);
     });
     /* 新增槽位 */
     var add=document.createElement('div');
-    add.style.cssText='display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;background:var(--card);cursor:pointer;border:1px dashed var(--sub)';
+    add.style.cssText='display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;background:var(--card);cursor:pointer;border:1px dashed var(--yz-field-line,rgba(127,127,127,.5))';
     add.innerHTML='<div style="flex:1;font-size:14px;color:var(--accent,#859ecb);font-weight:600">＋ 新增槽位</div>';
     add.onclick=function(){ yzBeautySaveNew(); };
     wrap.appendChild(add);
