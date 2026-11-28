@@ -2228,7 +2228,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="102";
+window.__YZ_BUILD="103";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -7131,8 +7131,19 @@ function himGiftMe(){
   var _gcid=yzCtxCharId();
   var _gmsg={from:'him',type:'gift',text:'亲爱的，送你个东西～',gname:g.name,gprice:g.price,gimg:g.img,st:'wait',auto:true,_t:clockStr(),cid:_gcid};
   var _gcv=yzEnsureSingleConv(_gcid);
-  if(_gcv&&String(_gcv.id)===String((yzCurConv()||{}).id)){ push(_gmsg); }
-  else{ try{ _gcv.msgs.push(_gmsg); save(); renderChatList(); scheduleHomeBadges(); }catch(e){ try{ push(_gmsg); }catch(_){} } }
+  /* 一律写进该梦角自己的会话，避免跑到别的会话里 */
+  try{
+    _gcv.msgs=_gcv.msgs||[];
+    _gcv.msgs.push(_gmsg);
+    /* 当前正好在这个会话里，同步刷新 */
+    if(String(D.curConv)===String(_gcv.id)){
+      D.msgs=_gcv.msgs;
+      if($('#chat').classList.contains('active')){ try{ renderChat(); }catch(e){} }
+    }
+    save();
+    renderChatList();
+    scheduleHomeBadges();
+  }catch(e){ try{ push(_gmsg); }catch(_){} }
   toast(yzChNick(_gcid)+'送你一件东西');
   try{ var _gv=yzChAvatar(_gcid)||''; yzTopNotice(yzChNick(_gcid)+' 送你一件东西','「'+g.name+'」¥'+g.price+'，点开收下',function(){ try{ yzOpenConv(_gcv.id); }catch(e){} },3000,_gv); }catch(e){}
   try{ yzNotify(yzChNick(_gcid)+' 送你一件东西','「'+g.name+'」¥'+g.price,false,_gcid); }catch(e){}
