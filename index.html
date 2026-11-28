@@ -2228,7 +2228,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="101";
+window.__YZ_BUILD="102";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -6041,7 +6041,7 @@ function yzCheckVerManual(){
       }).catch(function(){ if(r)r.textContent='检查失败'; if(b)b.textContent='检查'; });
   }catch(e){ if(b)b.textContent='检查'; }
 }
-function yzAutoVerCheck(){  try{    if(sessionStorage.getItem('yzAutoVerChecked')==='1')return;    sessionStorage.setItem('yzAutoVerChecked','1');    fetch('https://raw.githubusercontent.com/nyybt6h6vf-web/yuzhou/main/version.txt?t='+Date.now(),{cache:'no-store'})      .then(function(x){return x.text();})      .then(function(t){        var v=(t||'').trim();        var local=window.__YZ_BUILD||'';        if(v&&local&&!yzVerSame(v,local)){          try{ if(localStorage.getItem('yzAutoVerJump')!==v){ localStorage.setItem('yzAutoVerJump',v); yzForceUpdate(); } }catch(e){}        }      }).catch(function(){});  }catch(e){}}setTimeout(function(){ try{ yzAutoVerCheck(); }catch(e){} },1200);
+function yzAutoVerCheck(){ return; }
 function yzRefreshRemoteVer(){
   try{
     fetch('https://raw.githubusercontent.com/nyybt6h6vf-web/yuzhou/main/version.txt?t='+Date.now()+Math.random(),{cache:'no-store'})
@@ -6067,31 +6067,23 @@ function yzVerRender(){
 function yzForceUpdate(){
   var u=location.href.split("#")[0].split("?")[0];
   var bust=u+"?v="+Date.now()+"&r="+Math.random().toString(36).slice(2);
-  var _tried=function(){
-    try{ location.replace(bust); }
-    catch(e){ try{ location.reload(true); }catch(_){ location.reload(); } }
+  try{ toast('正在更新…'); }catch(e){}
+  try{ saveFlush(); }catch(e){}
+  var jumped=false;
+  var go=function(){
+    if(jumped)return; jumped=true;
+    try{ location.replace(bust); }catch(e){ try{ location.reload(); }catch(_){} }
   };
-  try{ toast('正在获取新版本…'); }catch(e){}
-  var xhr=new XMLHttpRequest();
-  xhr.open('GET',bust,true);
-  xhr.setRequestHeader('Cache-Control','no-cache');
-  xhr.setRequestHeader('Pragma','no-cache');
-  xhr.onload=function(){
-    try{
-      if(xhr.status===200 && xhr.responseText && xhr.responseText.indexOf("__YZ_BUILD")>0){
-        var html=xhr.responseText;
-        document.open();
-        document.write(html);
-        document.close();
-        return;
-      }
-    }catch(e){}
-    _tried();
-  };
-  xhr.onerror=function(){ _tried(); };
-  xhr.ontimeout=function(){ _tried(); };
-  xhr.timeout=12000;
-  try{ xhr.send(); }catch(e){ _tried(); }
+  setTimeout(go,1500);
+  try{
+    var jobs=[];
+    if(window.caches&&caches.keys){ jobs.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); })); }
+    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){
+      jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ try{ return r.unregister(); }catch(e){ return null; } })); }));
+    }
+    if(jobs.length){ Promise.all(jobs).then(go).catch(go); return; }
+  }catch(e){}
+  go();
 }
 function yzShowUpdate(){ /* 已改为设置页手动更新，此函数保留为空避免报错 */ }
 
@@ -12247,28 +12239,10 @@ function yzApplyMsgFontColor(){
 }
 /* 自动版本巡检：发现线上版本变了就静默刷新一次，无需手动点更新 */
 function yzAutoUpdateWatch(){
-  try{
-    if(window.__yzAutoUpWatching)return; window.__yzAutoUpWatching=true;
-    var check=function(){
-      try{
-        if(document.hidden)return;
-        fetch('https://raw.githubusercontent.com/nyybt6h6vf-web/yuzhou/main/version.txt?t='+Date.now(),{cache:'no-store'})
-          .then(function(x){return x.text();})
-          .then(function(t){
-            var v=String(t||'').trim(); var local=window.__YZ_BUILD||'';
-            if(!v||!local)return;
-            if(yzVerSame(v,local))return;
-            var key='yzAutoUpKey';
-            try{ if(localStorage.getItem(key)===v)return; }catch(e){}
-            try{ toast('发现新版本，正在更新…'); }catch(e){}
-            setTimeout(function(){ try{ yzForceUpdate(); }catch(e){} },600);
-          }).catch(function(){});
-      }catch(e){}
-    };
-    setTimeout(check,1500);
-    setInterval(check,120000);
-    document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(check,3000); });
-  }catch(e){}
+  /* 自动更新关闭：它会打断使用、导致页面卡在静态首页。
+     以后只在设置页手动点「更新」。 */
+  try{ window.__yzAutoUpWatching=true; }catch(e){}
+  return;
 }
 window.__tranTap=function(i){try{tranAct(i);}catch(e){}};
 window.__bubbleDecls=null;
