@@ -2228,7 +2228,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="104";
+window.__YZ_BUILD="105";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -8387,8 +8387,14 @@ function momentCmtToggle(id){
 }
 function momentCmtSend(id){
   try{
+    /* 防重复触发：同一次按键可能命中多个监听 */
+    var _now=Date.now();
+    if(window.__yzCmtLock&&window.__yzCmtLock[id]&&_now-window.__yzCmtLock[id]<500) return;
+    window.__yzCmtLock=window.__yzCmtLock||{};
     var inp=document.getElementById('moInput_'+id); if(!inp)return;
-    var v=String(inp.value||'').trim(); if(!v){toast('写点什么再发');return;}
+    var v=String(inp.value||'').trim();
+    if(!v){ if(!window.__yzCmtLock[id]) toast('写点什么再发'); return; }
+    window.__yzCmtLock[id]=_now;
     var mm=(D.moments||[]).find(function(x){return x.id===id;}); if(!mm)return;
     var replyTo=window['__moReply_'+id]||'';
     mm.comments=mm.comments||[];
@@ -8403,7 +8409,7 @@ function momentCmtSend(id){
     if(!yzMomRefreshOne(id)) renderMoments();
     var box=document.getElementById('moInline_'+id); if(box)box.style.display='flex';
     var i2=document.getElementById('moInput_'+id); if(i2)i2.value='';
-    setTimeout(function(){ momReply(mm); },Math.max(400,(D.delay||1.2)*1000));
+    setTimeout(function(){ momReply(mm,true); },Math.max(400,(D.delay||1.2)*1000));
   }catch(e){}
 }
 function commentMoment(id,ci){
