@@ -1365,27 +1365,6 @@ svg [fill="currentColor"]{stroke:none;}
 .carditem:active{transform:scale(.99);}
 .chip:active{transform:scale(.96);}
 .icon:active{transform:scale(.94);}
-
-/* ===== 发动态独立编辑页 ===== */
-#momEdit .me-wrap{padding:14px 18px 20px;}
-#momEdit .me-text{width:100%;min-height:150px;box-sizing:border-box;border:none;outline:none;resize:none;background:transparent;color:var(--text);font-size:15.5px;line-height:1.7;font-family:inherit;padding:6px 2px;}
-#momEdit .me-text::placeholder{color:var(--sub);opacity:.7;}
-#momEdit .me-imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0 4px;}
-#momEdit .me-ph{position:relative;width:100%;padding-top:100%;border-radius:14px;overflow:hidden;background:var(--icon-bg);border:1px solid var(--line);}
-#momEdit .me-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
-#momEdit .me-ph .me-del{position:absolute;top:5px;right:5px;width:21px;height:21px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;}
-#momEdit .me-ph.add{cursor:pointer;}
-#momEdit .me-ph.add .plus{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--sub);font-weight:300;line-height:1;}
-#momEdit .me-bar{display:flex;gap:22px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
-#momEdit .me-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);color:var(--sub);cursor:pointer;}
-#momEdit .me-ico:active{background:var(--icon-bg);}
-#momEdit .me-ico.off{opacity:.35;pointer-events:none;}
-#momEdit .me-ico svg{width:18px;height:18px;}
-
-/* 动态里的图片九宫格 */
-.mo-imggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:9px;}
-.mo-imggrid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;display:block;cursor:pointer;}
-
 </style>
 </head>
 <body>
@@ -1817,30 +1796,30 @@ svg [fill="currentColor"]{stroke:none;}
       </div>
       <div class="group">
         <h4>互动概率</h4>
-        <div class="row"><div class="lab">字卡回复间隔（秒）</div><input type="number" id="rgDelayMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgDelayMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
-        <div class="row"><div class="lab">连发间隔（秒）</div><input type="number" id="rgSendGapMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgSendGapMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
+        <div class="row"><div class="lab">字卡回复间隔（秒）</div><input type="number" id="setDelay" oninput="saveProfile()" style="max-width:80px"></div>
+        <div class="row"><div class="lab">连发间隔（秒）</div><input type="number" id="setSendGap" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">最少连发条数</div><input type="number" id="setMin" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">最多连发条数</div><input type="number" id="setMax" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">拼字卡触发概率（%）</div><input type="number" id="setComboRate" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">拼字卡最少张数</div><input type="number" id="setComboMin" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">拼字卡最多张数</div><input type="number" id="setComboMax" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">引用回复概率（%）</div><input type="number" id="setQuoteRate" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">回复问卷时长（秒）</div><input type="number" id="rgAskDelayMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgAskDelayMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
-        <div class="row"><div class="lab">日记间隔（分钟）</div><input type="number" id="rgDiaryGapMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgDiaryGapMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
+        <div class="row"><div class="lab">回复问卷时长（秒）</div><input type="number" id="setAskDelay" oninput="saveProfile()" style="max-width:80px"></div>
+        <div class="row"><div class="lab">日记间隔（分钟）</div><input type="number" id="setDiaryGap" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">日记最少句数</div><input type="number" id="setDiaryMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">日记最多句数</div><input type="number" id="setDiaryMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
 <div class="row"><div class="lab">评论概率（%）（评论/回复评论通用）</div><input type="number" id="setCommentRate" oninput="saveProfile()" style="max-width:80px"></div><div class="row"><div class="lab">梦角动态评论最大条数</div><input type="number" id="setMomCmtMax" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">梦角找你代付概率（%）</div><input type="number" id="setDaifuRate" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">代付检查间隔（分钟）</div><input type="number" id="rgDaifuGapMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgDaifuGapMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
-        <div class="row"><div class="lab">梦角代付处理时长（秒）</div><input type="number" id="rgDaifuDelayMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgDaifuDelayMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
+        <div class="row"><div class="lab">代付检查间隔（分钟）</div><input type="number" id="setDaifuGap" oninput="saveProfile()" style="max-width:80px"></div>
+        <div class="row"><div class="lab">梦角代付处理时长（秒）</div><input type="number" id="setDaifuDelay" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">梦角主动送东西概率（%）</div><input type="number" id="setGiftRate" oninput="saveProfile()" style="max-width:80px"></div><div class="row"><div class="lab">梦角收礼物概率（%）</div><input type="number" id="setGiftAcceptRate" oninput="saveProfile()" style="max-width:80px"></div><div class="row"><div class="lab">梦角拒收礼物概率（%）</div><input type="number" id="setGiftRejectRate" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">送东西检查间隔（分钟）</div><input type="number" id="rgGiftGapMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgGiftGapMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
-        <div class="row"><div class="lab">梦角送东西处理时长（秒）</div><input type="number" id="rgGiftDelayMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgGiftDelayMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
+        <div class="row"><div class="lab">送东西检查间隔（分钟）</div><input type="number" id="setGiftGap" oninput="saveProfile()" style="max-width:80px"></div>
+        <div class="row"><div class="lab">梦角送东西处理时长（秒）</div><input type="number" id="setGiftDelay" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">梦角主动发一起听概率（%）</div><input type="number" id="setLisAskRate" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">一起听邀请间隔（分钟）</div><input type="number" id="rgLisAskGapMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgLisAskGapMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
+        <div class="row"><div class="lab">一起听邀请间隔（分钟）</div><input type="number" id="setLisAskGap" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">转账收款概率（%）</div><input type="number" id="setTran" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">梦角主动转账概率（%）</div><input type="number" id="setTranTo" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">梦角转账检查间隔（分钟）</div><input type="number" id="rgTranGapMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgTranGapMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
+        <div class="row"><div class="lab">梦角转账检查间隔（分钟）</div><input type="number" id="setTranGap" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row" style="flex-direction:column;align-items:stretch">
            <div class="lab" style="margin-bottom:8px">转账金额（每行一个，随机抽一个）</div>
            <textarea id="setTranAmts" placeholder="13.14&#10;52&#10;520" oninput="saveTrans()"></textarea>
@@ -1852,25 +1831,23 @@ svg [fill="currentColor"]{stroke:none;}
          <div class="row"><div class="lab">主字卡回复概率（%）</div><input type="number" id="setMainRate" onchange="yzSaveMainRate()" onblur="yzSaveMainRate()" style="max-width:80px"></div><div class="row"><div class="lab">emoji混入主字卡</div><select id="setEmojiMix" onchange="saveProfile()" style="max-width:100px"><option value="0">关</option><option value="1">开</option></select></div><div class="row"><div class="lab">emoji混入概率（%）</div><input type="number" id="setEmojiMixRate" oninput="saveProfile()" style="max-width:80px"></div><div class="row"><div class="lab">emoji单独成一条</div><select id="setEmojiAlone" onchange="saveProfile()" style="max-width:100px"><option value="0">关</option><option value="1">开</option></select></div><div class="row"><div class="lab">emoji单独发送概率（%）</div><input type="number" id="setEmojiAloneRate" oninput="saveProfile()" style="max-width:80px"></div><div class="row"><div class="lab">发表情包概率（%）（通用）</div><input type="number" id="setPackRate" oninput="saveProfile()" style="max-width:80px"></div>
          <div class="row"><div class="lab">梦角发语音概率（%）</div><input type="number" id="setVoiceRate" oninput="saveProfile()" style="max-width:80px"></div>
          <div class="row"><div class="lab">主动来电概率（%）</div><input type="number" id="setCall" oninput="saveProfile()" style="max-width:80px"></div>
-         <div class="row"><div class="lab">主动来电间隔（分钟）</div><input type="number" id="rgCallGapMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgCallGapMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
+         <div class="row"><div class="lab">主动来电间隔（分钟）</div><input type="number" id="setCallGap" min="1" max="1440" oninput="saveProfile()" style="max-width:80px"></div>
          <div class="row"><div class="lab">梦角挂电话概率（%）</div><input type="number" id="setCallHangRate" min="0" max="100" oninput="saveProfile()" style="max-width:80px"></div>
          <div class="row"><div class="lab">开启消息通知</div><div class="chip" id="yzNotifyBtn" onclick="yzAskNotify()">开启</div></div>
          <div class="row"><div class="lab">测试通知</div><div class="chip" onclick="yzTestNotify()">发一条试试</div></div>
 
         <div class="row"><div class="lab">后台保活（音频）</div><div class="chip" id="keepAliveBtn" onclick="yzToggleKeepAlive()">关闭</div></div>
-        <div class="row"><div class="lab">主动发消息间隔（分钟）</div><input type="number" id="rgProactiveGapMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgProactiveGapMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
+        <div class="row"><div class="lab">主动发消息间隔（分钟）</div><input type="number" id="setProactiveGap" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">主动找我（开关）</div><div class="chip" onclick="toggleProactive()" id="proactiveBtn">关闭</div></div>
-        <div class="row"><div class="lab">梦角发动态间隔（分钟）</div><input type="number" id="rgMomGapMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgMomGapMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
+        <div class="row"><div class="lab">梦角发动态间隔（分钟）</div><input type="number" id="setMomGap" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
          <div class="row"><div class="lab">动态最少句数</div><input type="number" id="setMomMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
          <div class="row"><div class="lab">动态最多句数</div><input type="number" id="setMomMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">梦角点赞我动态概率（%）</div><input type="number" id="setMomLikeRate" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">梦角点赞时长（秒）</div><input type="number" id="rgLikeSecMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgLikeSecMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
-        <div class="row"><div class="lab">梦角评论时长（秒）</div><input type="number" id="rgCmtSecMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgCmtSecMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
        </div>
        <div class="group">
          <h4>心情库</h4>
         <div class="row"><div class="lab">显示状态</div><div class="chip" id="feelToggle" onclick="toggleFeel()">开启</div></div>
-        <div class="row"><div class="lab">更换间隔（分钟）</div><input type="number" id="rgFeelGapMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgFeelGapMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
+        <div class="row"><div class="lab">更换间隔（分钟）</div><input type="number" id="setFeelGap" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
         <div class="row" style="flex-direction:column;align-items:stretch">
           <div class="lab" style="margin-bottom:8px">心情词（每行一条）</div>
           <textarea id="setFeelList" placeholder="开心&#10;想你了&#10;有点吃醋" oninput="saveFeel()"></textarea>
@@ -1890,9 +1867,9 @@ svg [fill="currentColor"]{stroke:none;}
       </div>
       <div class="group">
         <h4>来信</h4>
-        <div class="row"><div class="lab">梦角回信间隔（分钟）</div><input type="number" id="rgReplyGapMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgReplyGapMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
+        <div class="row"><div class="lab">梦角回信间隔（分钟）</div><input type="number" id="setReplyGap" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">回信/来信最少句数</div><input type="number" id="setLetterMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div><div class="row"><div class="lab">回信/来信最多句数</div><input type="number" id="setLetterMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">梦角主动来信间隔（分钟）</div><input type="number" id="rgLetterGapMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"><span style="margin:0 6px;color:var(--sub)">～</span><input type="number" id="rgLetterGapMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px"></div>
+        <div class="row"><div class="lab">梦角主动来信间隔（分钟）</div><input type="number" id="setLetterGap" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">梦角回信概率（%）</div><input type="number" id="setReplyRate" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">梦角主动来信概率（%）</div><input type="number" id="setLetterRate" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">梦角写日记概率（%）</div><input type="number" id="setDiaryRate" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
@@ -1970,48 +1947,12 @@ svg [fill="currentColor"]{stroke:none;}
     <div class="navbar">
       <div class="back" onclick="go('home')">‹</div>
       <div class="title">动态</div>
-      
-      <div class="actbtn" onclick="yzOpenMomEdit()">＋ 发动态</div>
+      <div class="actbtn" onclick="openMomentSend()">＋ 发动态</div>
     </div>
     <div class="momtop" id="momTopBg"></div>
     <div class="moments-body" id="momentsBody"></div>
   </div>
 
-  <div class="screen" id="momEdit">
-    <div class="statusbar"><span id="meTimeTop">9:41</span><span class="right">●●● 100%</span></div>
-    <div class="navbar">
-      <div class="back" onclick="yzMomEditBack()">‹</div>
-      <div class="title">发动态</div>
-      <div class="actbtn" onclick="yzMomEditPublish()">发布</div>
-    </div>
-    <div class="me-wrap">
-      <textarea id="meText" class="me-text" placeholder="这一刻的想法…"></textarea>
-      <div class="me-imgs" id="meImgs"></div>
-      <div class="me-bar">
-        <div class="me-ico" id="meIcoPack" title="表情包" onclick="openPackPickerFor('mo')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8"/><circle cx="9" cy="9.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="9.5" r="1" fill="currentColor" stroke="none"/></svg>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <input type="file" id="yzMeFile" accept="image/*" multiple style="display:none">
-  <script>
-  (function(){
-    var _f=null;
-    function bindMeFile(){
-      _f=document.getElementById('yzMeFile');
-      if(!_f||_f.__b)return;
-      _f.__b=1;
-      _f.addEventListener('change',function(){
-        try{ yzMeHandleFiles(this.files); }catch(e){}
-        this.value='';
-      });
-    }
-    document.addEventListener('DOMContentLoaded',bindMeFile);
-    setTimeout(bindMeFile,600);
-  })();
-  </script>
   <div class="sheet" id="moSendSheet">
     <div class="dlg">
       <h3>发动态</h3>
@@ -2296,7 +2237,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="126";
+window.__YZ_BUILD="122";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -5108,8 +5049,8 @@ function yzReadChatSettingsLive(){
     try{ if(!_setOpen){ var _sb=document.getElementById('setSub'); _setOpen=!!(_sb&&_sb.classList.contains('active')); } }catch(e){}
     if(!_setOpen)return;
     function rd(id,key,min,max){ var el=document.getElementById(id); if(!el)return; var v=String(el.value).trim(); if(v==='')return; var n=parseFloat(v); if(!isFinite(n))return; if(min!=null)n=Math.max(min,n); if(max!=null)n=Math.min(max,n); D[key]=n; }
-    rgRd('rgDelay','delay',0);
-    rgRd('rgSendGap','sendGap',0);
+    rd('setDelay','delay',0);
+    rd('setSendGap','sendGap',0);
     rd('setMin','sendMin',1);
     rd('setMax','sendMax',1);
     rd('setQuoteRate','quoteRate',0,100);
@@ -5117,21 +5058,11 @@ function yzReadChatSettingsLive(){
     /* 主字卡回复概率：不再实时从输入框读，改由输入框 change 事件显式保存（避免 iOS 输入中间态把值写坏） */
     rd('setEmojiMixRate','emojiMixRate',0,100);
     try{var _em=document.getElementById('setEmojiMix'); if(_em)_em.value=String(parseInt(D.emojiMix)||0);}catch(e){}
-    rgRd('rgAskDelay','askDelay',0);
+    rd('setAskDelay','askDelay',0);
   }catch(e){}
 }
-/* 区间随机：读 D.<key>Min / D.<key>Max，没有就退回单值 */
-function rgPick(key,defMin,defMax){
-  var a=parseFloat(D[key+"Min"]); var b=parseFloat(D[key+"Max"]);
-  if(!isFinite(a)) a=parseFloat(D[key]);
-  if(!isFinite(a)) a=defMin;
-  if(!isFinite(b)) b=a;
-  if(b<a){var t=a;a=b;b=t;}
-  if(b<=a) return a;
-  return a+Math.random()*(b-a);
-}
-function replyDelayMs(){var d=rgPick('delay',1.2,1.2);return (isFinite(d)&&d>=0?d:1.2)*1000;}
-function sendGapMs(){var d=rgPick('sendGap',1.2,1.2);if(!isFinite(d)||d<0)d=rgPick('delay',1.2,1.2);return (isFinite(d)&&d>=0?d:1.2)*1000;}
+function replyDelayMs(){const d=parseFloat(D.delay);return (isFinite(d)&&d>=0?d:1.2)*1000;}
+function sendGapMs(){const d=parseFloat(D.sendGap!=null?D.sendGap:D.delay);return (isFinite(d)&&d>=0?d:(parseFloat(D.delay)||1.2))*1000;}
 function nextCount(){
   const minN=Math.max(1,parseInt(D.sendMin)||1);
   const maxN=Math.max(minN,parseInt(D.sendMax)||1);
@@ -5500,6 +5431,10 @@ function yzBuildPlan(opt){
 function respond(){
   // 实时读设置框，避免 D.delay 被 fillSettings 旧值覆盖导致时长不符
   try{ yzReadChatSettingsLive(); }catch(e){}
+  var el=$('#setDelay');
+  if(el&&String(el.value).trim()!==''){ var _v1=parseFloat(el.value); if(isFinite(_v1)&&_v1>=0)D.delay=_v1; }
+  var gas=$('#setSendGap');
+  if(gas&&String(gas.value).trim()!==''){ var _v2=parseFloat(gas.value); if(isFinite(_v2)&&_v2>=0)D.sendGap=_v2; }
   // 群聊：每个梦角各自判断是否发言、各自连发条数
   var _cv=yzCurConv();
   if(_cv&&_cv.type==='group'){ respondGroup(_cv); return; }
@@ -6092,7 +6027,7 @@ function yzProactiveTick(dt){
     if(!D.proactive)return;
     if(document.hidden)return;
     if(dt<0)dt=0; if(dt>300000)dt=300000;
-    var gap=Math.max(1,rgPick('proactiveGap',10,10))*60000;
+    var gap=Math.max(1,parseFloat(D.proactiveGap)||10)*60000;
     /* 规则：距最近一次聊天（我或他发的非主动消息）满 gap，且期间没再聊天，才主动找我 */
     var last=D.lastChatTs||0;
     if(!last){ D.lastChatTs=Date.now(); return; }
@@ -6254,7 +6189,7 @@ function openPackPickerFor(use){
 function usePackFrom(i){
   const p=(D.packs||[])[i];if(!p)return;
   closePackSheet();
-  if(packUse==='mo'){ D.momEditImgs=[]; D.momEditPack=p; save(); try{yzMomEditRender();}catch(e){} }
+  if(packUse==='mo'){const el=$('#moImg');if(el){el.value=p;const n=$('#moImgName');if(n)n.textContent='已选表情包';}}
   else if(packUse==='listen'){pushListenImg('me',p);}
   else if(packUse==='gomoku'){gmkSendImg(p);}
   else if(packUse==='ttt'){tttSendImg(p);}
@@ -6627,7 +6562,7 @@ function saveLetterPost(){
   D.letters.push({id:id,from:'me',cid:yzChCur('viewLetterId'),text:body,preview:txt.slice(0,20),time:nowStr(),read:false,replied:false,_t:_now});
   save();go('letters');renderLetters();
   /* 10分钟未回复 → 自动标记已读 */
-  const gap=Math.max(0.2,rgPick('replyGap',5,5))*60000;
+  const gap=Math.max(0.2,(D.replyGap||5))*60000;
   try{ var _L0=(D.letters||[]).find(function(x){return x.id===id;}); if(_L0)_L0._dueAt=Date.now()+gap; save(); }catch(e){}
   setTimeout(()=>himReplyLetter(id),gap);
   /* 30分钟未回 → 自动已读（他可以不回，但要看）*/
@@ -6688,7 +6623,7 @@ function sendLetterReply(){
     renderLetters();
     try{ openLetter(id); }catch(e){}
     /* 梦角回信 */
-    var gap=Math.max(0.2,rgPick('replyGap',5,5))*60000;
+    var gap=Math.max(0.2,(D.replyGap||5))*60000;
     try{ var _L1=(D.letters||[]).find(function(x){return x.id===nid;}); if(_L1)_L1._dueAt=Date.now()+gap; save(); }catch(e){}
     setTimeout(function(){ himReplyLetter(nid); },gap);
     /* 30分钟未回 → 自动已读 */
@@ -6717,7 +6652,7 @@ function himReplyLetter(id){
   var _rr=(D.replyRate!==undefined?D.replyRate:100);
   if(Math.random()*100>=_rr){
     /* 这轮没中：排到下一轮再试，不卡死 */
-    try{ var _g2=Math.max(0.2,rgPick('replyGap',5,5))*60000; lt._dueAt=Date.now()+_g2; lt._ranReply=false; save(); }catch(e){}
+    try{ var _g2=Math.max(0.2,(D.replyGap||5))*60000; lt._dueAt=Date.now()+_g2; lt._ranReply=false; save(); }catch(e){}
     return;
   }
   lt.replied=true;
@@ -7284,7 +7219,7 @@ function yzGiftTick(dt){
     if(document.hidden)return;
     if(dt<0)dt=0; if(dt>300000)dt=300000;
     D.giftAcc=(D.giftAcc||0)+dt;
-    const gap=Math.max(1,rgPick('giftGap',20,20))*60000;
+    const gap=Math.max(1,parseFloat(D.giftGap)||20)*60000;
     while(D.giftAcc>=gap){
       D.giftAcc-=gap;
       const r=parseFloat(D.giftRate);
@@ -7355,7 +7290,7 @@ function yzLisAskTick(dt){
     if(document.hidden)return;
     if(dt<0)dt=0; if(dt>300000)dt=300000;
     D.lisAskAcc=(D.lisAskAcc||0)+dt;
-    const gap=Math.max(1,rgPick('lisAskGap',20,20))*60000;
+    const gap=Math.max(1,parseFloat(D.lisAskGap)||20)*60000;
     while(D.lisAskAcc>=gap){
       D.lisAskAcc-=gap;
       const r=parseFloat(D.lisAskRate);
@@ -7399,7 +7334,7 @@ function askHimPayTo(id,_pcid,_pnm){
   askConfirm('让'+_nm+'帮你代付「'+g.name+'」（¥'+g.price+'）？',function(){
     yzPushToChar(_pcid,{from:'me',type:'daifu',text:'亲爱的，帮我买这个吧～',gname:g.name,gprice:g.price,gimg:g.img,st:'wait',_t:clockStr()});
     toast('已经发给'+_nm+'了');
-    const ms=Math.max(2000,rgPick('daifuDelay',8,8)*1000);
+    const ms=Math.max(2000,(parseFloat(D.daifuDelay)||8)*1000);
     setTimeout(function(){
       var m2=null;
       for(var j=D.msgs.length-1;j>=0;j--){if(D.msgs[j].type==='daifu'&&D.msgs[j].gname===g.name&&D.msgs[j].st==='wait'){m2=D.msgs[j];break;}}
@@ -7456,7 +7391,7 @@ function yzDaifuTick(dt){
     if(document.hidden)return;
     if(dt<0)dt=0; if(dt>300000)dt=300000;
     D.daifuAcc=(D.daifuAcc||0)+dt;
-    const gap=Math.max(1,rgPick('daifuGap',20,20))*60000;
+    const gap=Math.max(1,parseFloat(D.daifuGap)||20)*60000;
     while(D.daifuAcc>=gap){
       D.daifuAcc-=gap;
       const r=parseFloat(D.daifuRate);
@@ -7766,7 +7701,7 @@ function yzDiaryTick(dt){
     if(dt<0)dt=0; if(dt>60000)dt=60000;
     yzEachChar(function(cid){
       var m=yzPerCharAcc(cid,'diary',dt);
-      var gap=Math.max(1,rgPick('diaryGap',30,30))*60000;
+      var gap=Math.max(1,parseFloat(D.diaryGap)||30)*60000;
       var guard=0;
       while(m.diary>=gap && guard<3){
         m.diary-=gap; guard++;
@@ -8070,7 +8005,7 @@ function yzAskTyping(on){
 }
 function scheduleAskReply(idx,convId,charId,aqid){
   var _cid=(charId!==undefined&&charId!==null&&charId!=='')?charId:yzCtxCharId();
-  var sec=rgPick('askDelay',15,15);
+  var sec=yzCfg(_cid,'askDelay',15);
   sec=parseFloat(sec); if(isNaN(sec))sec=15;
   if(sec<1)sec=1;
   var ms=Math.round(sec*1000);
@@ -8234,7 +8169,6 @@ $('#filePick').addEventListener('change',function(){
       else if(target==='himav'){var _cb2=D.phHimId||((D.charas||[])[0]||{}).id||'';var _cc2=(D.charas||[]).find(function(x){return x.id===_cb2;});if(_cc2)_cc2.avatar=res;else D.himAv=res;save();renderHimProfile();done();toast('头像已更新');}
       else if(target&&target.indexOf('bg:')===0){
         const k=target.slice(3);D[k]=res;save();applyCustom();fillSettings();try{yzMarkSetStatus();}catch(e){}
-        if(k==='moImgData'){ D.momEditImgs=D.momEditImgs||[]; if(D.momEditImgs.length<9)D.momEditImgs.push(res); try{yzMomEditRender();}catch(e){} }
         const nm=$('#moImgName');if(nm&&k==='moImgData')nm.textContent='已选择';done();
       }else{done();}
     };
@@ -8405,13 +8339,11 @@ function renderMoments(){
     const av=m.from==='me'?D.avatarMe:yzChAvatar(m&&m.cid);
     const nm=m.from==='me'?(D.myNick||'我'):yzChNick(m&&m.cid);
     const avatar=av?`<img src="${av}">`:esc(nm[0]||'');
-    let img='';
-    if(m.imgs&&m.imgs.length){ img='<div class="mo-imggrid">'+m.imgs.map(function(s){return '<img src="'+esc(s)+'">';}).join('')+'</div>'; }
-    else if(m.img){ img='<div class="mo-imggrid"><img src="'+esc(m.img)+'"></div>'; }
+    let img='';if(m.img)img=`<img src="${esc(m.img)}">`;
     const liked=(m.likedBy||[]).includes('me');
     let likeHtml='';
     if((m.likedBy||[]).length){
-      const names=(m.likedBy||[]).map(w=>yzLikeName(w,m));
+      const names=(m.likedBy||[]).map(w=>w==='me'?(D.myNick||'我'):yzChNick(m&&m.cid));
       likeHtml=`<div class="molike"><span class="molk-heart">♡</span> <b>${esc(names.join('、'))}</b></div>`;
     }
     let comments='';
@@ -8497,17 +8429,11 @@ function yzMomItemHtml(id){
   var nm=m.from==='me'?(D.myNick||'我'):yzChNick(m&&m.cid);
   var avatar=av?('<img src="'+av+'">'):esc(nm[0]||'');
   var img='';
-  if(m.imgs && m.imgs.length){
-    var _g='';
-    m.imgs.forEach(function(src){ _g+='<img src="'+esc(src)+'">'; });
-    img='<div class="mo-imggrid">'+_g+'</div>';
-  } else if(m.img){
-    img='<div class="mo-imggrid"><img src="'+esc(m.img)+'"></div>';
-  }
+  if(m.img) img='<img src="'+esc(m.img)+'">';
   var liked=(m.likedBy||[]).indexOf('me')>=0;
   var likeHtml='';
   if((m.likedBy||[]).length){
-    var names=(m.likedBy||[]).map(function(w){return yzLikeName(w,m);});
+    var names=(m.likedBy||[]).map(function(w){return w==='me'?(D.myNick||'我'):yzChNick(m&&m.cid);});
     likeHtml='<div class="molike"><span class="molk-heart">♡</span> <b>'+esc(names.join('、'))+'</b></div>';
   }
   var comments='';
@@ -8607,119 +8533,6 @@ function commentMoment(id,ci){
 function delMoment(id){
   D.moments=(D.moments||[]).filter(x=>x.id!==id);save();renderMoments();
 }
-
-/* ==================== 发动态：独立编辑页 ==================== */
-function yzMomEditRender(){
-  try{
-    var box=document.getElementById('meImgs'); if(!box)return;
-    var arr=(D.momEditImgs||[]);
-    var pack=(D.momEditPack||'');
-    var h='';
-    if(pack){
-      h+='<div class="me-ph"><img src="'+esc(pack)+'"><div class="me-del" onclick="yzMomEditDelPack()">✕</div></div>';
-    }else{
-      arr.forEach(function(src,i){
-        h+='<div class="me-ph"><img src="'+esc(src)+'"><div class="me-del" onclick="yzMomEditDelImg('+i+')">✕</div></div>';
-      });
-      if(arr.length<9){
-        h+='<div class="me-ph add" onclick="yzMePickImgs()"><div class="plus">+</div></div>';
-      }
-    }
-    box.innerHTML=h;
-    // 图标可用状态：有图片时禁用表情包，有表情包时禁用选图
-    var icoI=document.getElementById('meIcoImg'), icoP=document.getElementById('meIcoPack');
-    if(icoI)icoI.classList.toggle('off',!!pack);
-    if(icoP)icoP.classList.toggle('off', arr.length>0 || !!pack);
-  }catch(e){}
-}
-function yzMomEditDelPack(){
-  try{ D.momEditPack=''; save(); yzMomEditRender(); }catch(e){}
-}
-function yzMePickImgs(){
-  try{
-    if(D.momEditPack){ toast('已选表情包，先删掉再选图'); return; }
-    var f=document.getElementById('yzMeFile'); if(!f)return;
-    f.value='';
-    f.click();
-  }catch(e){}
-}
-function yzMomEditDelImg(i){
-  try{
-    D.momEditImgs=(D.momEditImgs||[]);
-    D.momEditImgs.splice(i,1);
-    save(); yzMomEditRender();
-  }catch(e){}
-}
-/* 选图后：压缩 + 多张并入 */
-function yzMeCompress(file,cb){
-  try{
-    var r=new FileReader();
-    r.onload=function(){
-      try{
-        var img=new Image();
-        img.onload=function(){
-          try{
-            var max=900, w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
-            var k=Math.min(1, max/Math.max(w,h));
-            var cw=Math.max(1,Math.round(w*k)), ch=Math.max(1,Math.round(h*k));
-            var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
-            cv.getContext('2d').drawImage(img,0,0,cw,ch);
-            cb(cv.toDataURL('image/jpeg',0.78));
-          }catch(e){ cb(r.result); }
-        };
-        img.onerror=function(){ cb(r.result); };
-        img.src=r.result;
-      }catch(e){ cb(r.result); }
-    };
-    r.readAsDataURL(file);
-  }catch(e){}
-}
-function yzMeHandleFiles(files){
-  try{
-    var list=Array.prototype.slice.call(files||[]);
-    if(!list.length)return;
-    D.momEditImgs=D.momEditImgs||[];
-    var room=9-D.momEditImgs.length;
-    if(room<=0){ toast('最多 9 张'); return; }
-    if(list.length>room){ list=list.slice(0,room); toast('最多 9 张，已截断'); }
-    var pending=list.length;
-    list.forEach(function(f){
-      yzMeCompress(f,function(url){
-        try{ D.momEditImgs.push(url); }catch(e){}
-        pending--;
-        if(pending<=0){ save(); yzMomEditRender(); }
-      });
-    });
-  }catch(e){}
-}
-function yzOpenMomEdit(){
-  try{ D.momEditImgs=[]; D.momEditPack=''; }catch(e){}
-  var t=document.getElementById('meText'); if(t)t.value='';
-  yzMomEditRender();
-  go('momEdit');
-}
-function yzMomEditBack(){
-  go('moments');
-}
-function yzMomEditPublish(){
-  try{
-    var el=document.getElementById('meText');
-    var t=el?String(el.value||'').trim():'';
-    var imgs=(D.momEditImgs||[]).slice();
-    var pack=String(D.momEditPack||'');
-    if(!t && !imgs.length && !pack){ toast('写点什么或加张图再发'); return; }
-    D.moments=D.moments||[];
-    var _cid=yzChCur('viewMomentId');
-    var mo={id:'m'+Date.now(),from:'me',cid:_cid,text:t,img:(pack||''),imgs:imgs,time:nowStr(),likedBy:[],comments:[]};
-    D.moments.push(mo);
-    D.momEditImgs=[]; D.momEditPack='';
-    save(); renderMoments();
-    go('moments');
-    toast('已发布');
-  }catch(e){ toast('发布失败'); }
-}
-
-
 /* 他发动态 */
 function pushMomentByHim(){
   D.moments=D.moments||[];
@@ -8768,27 +8581,16 @@ function maybeMomInteract(){
   var _lr=(D.momLikeRate===undefined?50:parseFloat(D.momLikeRate))||0;
   var _cr=(D.commentRate===undefined?50:parseFloat(D.commentRate))||0;
   var did=false;
-  /* 点赞：中了就按「梦角点赞时长」随机一个秒数，到点才点 */
   if(Math.random()*100<_lr){
-    var _ls=rgPick('likeSec',3,10);
-    setTimeout(function(){
-      try{
-        m.likedBy=m.likedBy||[];
-        if(!m.likedBy.includes('him')){
-          m.likedBy.push('him');
-          try{ yzTopNotice(yzChNick(m&&m.cid)+' 赞了你的动态','',function(){ try{ openMoment(m.id); }catch(e){} },2400,yzChAvatar(m&&m.cid)||''); }catch(e){}
-          save();
-          if($('#moments').classList.contains('active'))renderMoments();
-        }
-      }catch(e){}
-    },Math.max(0,_ls*1000));
-    did=true;
+    m.likedBy=m.likedBy||[];
+    if(!m.likedBy.includes('him')){ m.likedBy.push('him'); try{ yzTopNotice(yzChNick(m&&m.cid)+' 赞了你的动态','',function(){ try{ openMoment(m.id); }catch(e){} },2400,yzChAvatar(m&&m.cid)||''); }catch(e){} }
+    save(); did=true;
   }
-  /* 评论：中了就按「梦角评论时长」随机一个秒数，到点才评 */
   if(Math.random()*100<_cr){
-    var _cs=rgPick('cmtSec',5,15);
-    setTimeout(function(){ try{ momReply(m,true); if($('#moments').classList.contains('active'))renderMoments(); }catch(e){} },Math.max(0,_cs*1000));
-    did=true;
+    momReply(m,true); did=true;
+  }
+  if(!did){
+    /* 两个概率都没中，就不互动 */
   }
   if($('#moments').classList.contains('active'))renderMoments();
 }
@@ -8818,7 +8620,7 @@ function yzMomTick(dt){
     if(dt<0)dt=0; if(dt>60000)dt=60000;
     yzEachChar(function(cid){
       var m=yzPerCharAcc(cid,'mom',dt);
-      var gap=Math.max(1,rgPick('momGap',1,1))*60000;
+      var gap=Math.max(1,parseFloat(D.momGap)||1)*60000;
       var guard=0;
       while(m.mom>=gap && guard<3){
         m.mom-=gap; guard++;
@@ -8865,7 +8667,7 @@ function yzLetterTick(dt){
     if(dt<0)dt=0; if(dt>60000)dt=60000;
     yzEachChar(function(cid){
       var m=yzPerCharAcc(cid,'letter',dt);
-      var gap=Math.max(1,rgPick('letterGap',10,10))*60000;
+      var gap=Math.max(1,parseFloat(D.letterGap)||10)*60000;
       var guard=0;
       while(m.letter>=gap && guard<3){
         m.letter-=gap; guard++;
@@ -9759,6 +9561,10 @@ function listenMaybePat(){
 }
 function listenReply(){
   try{ yzReadChatSettingsLive(); }catch(e){}
+  var el=document.getElementById('setDelay');
+  if(el&&String(el.value).trim()!==''){D.delay=parseFloat(el.value);}
+  var gas=document.getElementById('setSendGap');
+  if(gas&&String(gas.value).trim()!==''){D.sendGap=parseFloat(gas.value);}
   var delay=(typeof replyDelayMs==='function')?replyDelayMs():((parseFloat(D.delay)||1.2)*1000);
   if(!(delay>=0))delay=1200;
   var gap=(typeof sendGapMs==='function')?sendGapMs():delay;
@@ -10838,7 +10644,7 @@ function toggleTyping(){
 let feelTimer=null;
 function startFeelLoop(){
   if(feelTimer)clearInterval(feelTimer);
-  const gap=Math.max(1,rgPick('feelGap',30,30))*60000;
+  const gap=Math.max(1,(D.feelGap||30))*60000;
   feelTimer=setInterval(()=>{
     const fl=(D.feelings||[]);if(!fl.length)return;
     let ni;do{ni=Math.floor(Math.random()*fl.length);}while(fl.length>1&&ni===D.feelIdx);
@@ -10895,8 +10701,8 @@ function yzCallTick(){
     /* 通话中不计时，挂断后从零重跑 */
     try{ if($('#call')&&$('#call').classList.contains('show')){ window.__yzCallAccLast=Date.now(); D.callAcc=0; return; } }catch(e){}
     try{ if($('#callbar')&&$('#callbar').classList.contains('show')){ window.__yzCallAccLast=Date.now(); D.callAcc=0; return; } }catch(e){}
-    var gapMin=rgPick('callGap',30,30);
-    if(!(gapMin>0))gapMin=30;
+    var gapMin=parseFloat(D.callGap);
+    if(isNaN(gapMin)||gapMin<=0)gapMin=30;
     var now=Date.now();
     var last=window.__yzCallAccLast||now;
     var dt=now-last;
@@ -11748,7 +11554,7 @@ function yzSafeEl(id){
 }
 function fillSettings(){
   try{renderMemInfo();}catch(e){}
-  try{var _pb=document.getElementById('proactiveBtn');if(_pb)_pb.textContent=D.proactive?'开启':'关闭';}catch(e){}
+  try{if(yzSafeEl('setProactiveGap'))yzSafeEl('setProactiveGap').value=(D.proactiveGap===undefined?10:D.proactiveGap);var _pb=document.getElementById('proactiveBtn');if(_pb)_pb.textContent=D.proactive?'开启':'关闭';}catch(e){}
   try{var _hc=document.getElementById('homeCharaChip');if(_hc){var _hcc=(D.charas||[]).find(function(x){return x.id===D.homeCharaId;});_hc.textContent=_hcc?((_hcc.nick)||'选择'):'选择';}}catch(e){}
   if(yzSafeEl('setNick'))yzSafeEl('setNick').value=D.nick||'';if(yzSafeEl('setMyNick'))yzSafeEl('setMyNick').value=D.myNick||'';
   yzSafeEl('setLockName').value=D.lockName||'';
@@ -11784,16 +11590,19 @@ function fillSettings(){
   try{if(yzSafeEl('phMyAutoBtn'))yzSafeEl('phMyAutoBtn').textContent=D.phAutoMy?'开启':'关闭';}catch(e){}
   try{yzPhCondRows();}catch(e){}
   try{yzPreviewBubble();}catch(e){}
-  try{ rgFillAll(); }catch(e){}
   try{yzBeautyRender();}catch(e){}
   try{if(yzSafeEl('themeAutoChip'))yzSafeEl('themeAutoChip').textContent=D.themeAuto?'开启':'关闭';}catch(e){}
   try{
+    var _dl2=yzSafeEl('setDelay');
+    if(_dl2){ if(D.delay===undefined||D.delay===null||D.delay===''){D.delay=1.2;} _dl2.value=D.delay; }
+    var _sg2=yzSafeEl('setSendGap');
+    if(_sg2){ if(D.sendGap===undefined||D.sendGap===null||D.sendGap===''){D.sendGap=D.delay;} _sg2.value=D.sendGap; }
     if(D.delay===undefined)D.delay=1.2;
     if(D.sendGap===undefined)D.sendGap=D.delay;
   }catch(e){}
-  yzSafeEl('setTran').value=D.tran;yzSafeEl('setCall').value=D.callRate;try{if(yzSafeEl('setCallHangRate'))yzSafeEl('setCallHangRate').value=(D.callHangRate!==undefined?D.callHangRate:20);}catch(e){}try{if(yzSafeEl('setPatRate')){var _prv=D.patRate;try{if(typeof yzCfg==='function'){var _x=yzCfg(yzCtxCharId(),'patRate',undefined);if(_x!==undefined&&_x!==null&&_x!=='')_prv=parseFloat(_x);}}catch(e2){}yzSafeEl('setPatRate').value=(_prv!==undefined?_prv:15);}}catch(e){}try{if(yzSafeEl('setVoiceRate'))yzSafeEl('setVoiceRate').value=(D.voiceRate!==undefined?D.voiceRate:0);}catch(e){}
+  yzSafeEl('setTran').value=D.tran;yzSafeEl('setCall').value=D.callRate;try{if(yzSafeEl('setCallGap'))yzSafeEl('setCallGap').value=(D.callGap!==undefined?D.callGap:30);}catch(e){}try{if(yzSafeEl('setCallHangRate'))yzSafeEl('setCallHangRate').value=(D.callHangRate!==undefined?D.callHangRate:20);}catch(e){}try{if(yzSafeEl('setPatRate')){var _prv=D.patRate;try{if(typeof yzCfg==='function'){var _x=yzCfg(yzCtxCharId(),'patRate',undefined);if(_x!==undefined&&_x!==null&&_x!=='')_prv=parseFloat(_x);}}catch(e2){}yzSafeEl('setPatRate').value=(_prv!==undefined?_prv:15);}}catch(e){}try{if(yzSafeEl('setVoiceRate'))yzSafeEl('setVoiceRate').value=(D.voiceRate!==undefined?D.voiceRate:0);}catch(e){}
   if(yzSafeEl('setTranTo'))yzSafeEl('setTranTo').value=D.tranTo;
-
+  if(yzSafeEl('setTranGap'))yzSafeEl('setTranGap').value=(D.tranGap===undefined?30:D.tranGap);
   if(yzSafeEl('setPackRate'))yzSafeEl('setPackRate').value=(D.packRate===undefined?25:D.packRate);
   if(yzSafeEl('setMomLikeRate'))yzSafeEl('setMomLikeRate').value=(D.momLikeRate===undefined?50:D.momLikeRate);
   if(yzSafeEl('setFavLetter'))yzSafeEl('setFavLetter').value=(D.favLetterRate===undefined?30:D.favLetterRate);
@@ -11830,37 +11639,37 @@ function fillSettings(){
   if(yzSafeEl('setMax'))yzSafeEl('setMax').value=D.sendMax||1;
   if(yzSafeEl('setComboRate'))yzSafeEl('setComboRate').value=D.comboRate||20;
   if(yzSafeEl('setQuoteRate'))yzSafeEl('setQuoteRate').value=(D.quoteRate===undefined?30:D.quoteRate);
-
+  if(yzSafeEl('setAskDelay'))yzSafeEl('setAskDelay').value=(D.askDelay===undefined?15:D.askDelay);
   try{ yzVerRender(); }catch(e){}
   try{ yzVerRender(); }catch(e){}
-
+  if(yzSafeEl('setDiaryGap'))yzSafeEl('setDiaryGap').value=(D.diaryGap===undefined?30:D.diaryGap);
   if(yzSafeEl('setDiaryMin'))yzSafeEl('setDiaryMin').value=(D.diaryMin===undefined?2:D.diaryMin);
   if(yzSafeEl('setDiaryMax'))yzSafeEl('setDiaryMax').value=(D.diaryMax===undefined?4:D.diaryMax);
   if(yzSafeEl('setDaifuRate'))yzSafeEl('setDaifuRate').value=(D.daifuRate===undefined?20:D.daifuRate);
-
-
+  if(yzSafeEl('setDaifuGap'))yzSafeEl('setDaifuGap').value=(D.daifuGap===undefined?20:D.daifuGap);
+  if(yzSafeEl('setDaifuDelay'))yzSafeEl('setDaifuDelay').value=(D.daifuDelay===undefined?8:D.daifuDelay);
   if(yzSafeEl('setGiftRate'))yzSafeEl('setGiftRate').value=(D.giftRate===undefined?20:D.giftRate);
   if(yzSafeEl('setGiftAcceptRate'))yzSafeEl('setGiftAcceptRate').value=(D.giftAcceptRate===undefined?70:D.giftAcceptRate);
   if(yzSafeEl('setGiftRejectRate'))yzSafeEl('setGiftRejectRate').value=(D.giftRejectRate===undefined?30:D.giftRejectRate);
-
-
+  if(yzSafeEl('setGiftGap'))yzSafeEl('setGiftGap').value=(D.giftGap===undefined?20:D.giftGap);
+  if(yzSafeEl('setGiftDelay'))yzSafeEl('setGiftDelay').value=(D.giftDelay===undefined?8:D.giftDelay);
   if(yzSafeEl('setLisAskRate'))yzSafeEl('setLisAskRate').value=(D.lisAskRate===undefined?20:D.lisAskRate);
-
+  if(yzSafeEl('setLisAskGap'))yzSafeEl('setLisAskGap').value=(D.lisAskGap===undefined?20:D.lisAskGap);
   if(yzSafeEl('setComboMin'))yzSafeEl('setComboMin').value=D.comboMin||2;
   if(yzSafeEl('setComboMax'))yzSafeEl('setComboMax').value=D.comboMax||3;
   if(yzSafeEl('setMomMin'))yzSafeEl('setMomMin').value=D.momMin||1;
   if(yzSafeEl('setMomMax'))yzSafeEl('setMomMax').value=D.momMax||2;
   if(yzSafeEl('setLetterSent'))yzSafeEl('setLetterSent').value=D.letterSent||((D.letterMin||1)+'-'+(D.letterMax||2));
   try{var _ls=String(D.letterSent||'1-2').match(/\d+/g)||[];if(yzSafeEl('setLetterMin'))yzSafeEl('setLetterMin').value=_ls[0]||1;if(yzSafeEl('setLetterMax'))yzSafeEl('setLetterMax').value=_ls[1]||_ls[0]||2;}catch(e){}
-
-
+  if(yzSafeEl('setMomGap'))yzSafeEl('setMomGap').value=D.momGap||1;
+  if(yzSafeEl('setFeelGap'))yzSafeEl('setFeelGap').value=D.feelGap||30;
   if(yzSafeEl('setFeelList'))yzSafeEl('setFeelList').value=(D.feelings||[]).join('\n');
   if(yzSafeEl('setPats'))yzSafeEl('setPats').value=(D.pats||[]).join('\n');
   if(yzSafeEl('setTranAmts'))yzSafeEl('setTranAmts').value=(D.tranAmts||[]).join('\n');
   if(yzSafeEl('setTranNotes'))yzSafeEl('setTranNotes').value=(D.tranNotes||[]).join('\n');
-
+  if(yzSafeEl('setReplyGap'))yzSafeEl('setReplyGap').value=D.replyGap!==undefined?D.replyGap:5;
   try{ if(yzSafeEl('setLisDistance'))yzSafeEl('setLisDistance').value=D.lisDistance||''; }catch(e){}
-
+  if(yzSafeEl('setLetterGap'))yzSafeEl('setLetterGap').value=D.letterGap!==undefined?D.letterGap:10;
   if(yzSafeEl('setReplyRate'))yzSafeEl('setReplyRate').value=D.replyRate!==undefined?D.replyRate:100;
   if(yzSafeEl('setLetterRate'))yzSafeEl('setLetterRate').value=D.letterRate!==undefined?D.letterRate:100;
   // 通用兜底：扫描页面上所有 id 以 set 开头的输入框，逐个从 D 回填
@@ -12188,48 +11997,15 @@ function applyBackup(txt){
     alert('导入成功');
   }catch(e){alert('文件不对，导不进来');}
 }
-/* 区间设置统一保存 */
-/* 回填区间输入框；存量单值兼容 */
-/* 实时读区间：读到就存 Min/Max */
-function rgRd(pre,key,min,max){
-  try{
-    var em=document.getElementById(pre+"Min"), ex=document.getElementById(pre+"Max");
-    if(em){ var v=String(em.value).trim(); if(v!==""){ var f=parseFloat(v); if(isFinite(f)){ if(min!=null)f=Math.max(min,f); if(max!=null)f=Math.min(max,f); D[key+"Min"]=f; } } }
-    if(ex){ var w=String(ex.value).trim(); if(w!==""){ var g=parseFloat(w); if(isFinite(g)){ if(min!=null)g=Math.max(min,g); if(max!=null)g=Math.min(max,g); D[key+"Max"]=g; } } }
-  }catch(e){}
-}
-function rgFillAll(){
-  var list=[["delay","rgDelay",1.2],["sendGap","rgSendGap",1.2],["askDelay","rgAskDelay",15],["diaryGap","rgDiaryGap",30],["daifuGap","rgDaifuGap",20],["daifuDelay","rgDaifuDelay",8],["giftGap","rgGiftGap",20],["giftDelay","rgGiftDelay",8],["lisAskGap","rgLisAskGap",20],["tranGap","rgTranGap",30],["callGap","rgCallGap",30],["proactiveGap","rgProactiveGap",10],["momGap","rgMomGap",1],["feelGap","rgFeelGap",30],["replyGap","rgReplyGap",5],["letterGap","rgLetterGap",10],["likeSec","rgLikeSec",3],["cmtSec","rgCmtSec",5]];
-  for(var i=0;i<list.length;i++){
-    var k=list[i][0], pre=list[i][1], dv=list[i][2];
-    var base=(D[k]===undefined||D[k]===null||D[k]==="")?dv:parseFloat(D[k]);
-    if(!isFinite(base)) base=dv;
-    var a=(D[k+"Min"]===undefined||D[k+"Min"]===null||D[k+"Min"]==="")?base:parseFloat(D[k+"Min"]);
-    var b=(D[k+"Max"]===undefined||D[k+"Max"]===null||D[k+"Max"]==="")?base:parseFloat(D[k+"Max"]);
-    if(!isFinite(a)) a=base;
-    if(!isFinite(b)) b=base;
-    var em=document.getElementById(pre+"Min"), ex=document.getElementById(pre+"Max");
-    if(em) em.value=a;
-    if(ex) ex.value=b;
-  }
-}
-function rgSaveAll(){
-  var list=[["delay","rgDelay"],["sendGap","rgSendGap"],["askDelay","rgAskDelay"],["diaryGap","rgDiaryGap"],["daifuGap","rgDaifuGap"],["daifuDelay","rgDaifuDelay"],["giftGap","rgGiftGap"],["giftDelay","rgGiftDelay"],["lisAskGap","rgLisAskGap"],["tranGap","rgTranGap"],["callGap","rgCallGap"],["proactiveGap","rgProactiveGap"],["momGap","rgMomGap"],["feelGap","rgFeelGap"],["replyGap","rgReplyGap"],["letterGap","rgLetterGap"]];
-  for(var i=0;i<list.length;i++){
-    var k=list[i][0], pre=list[i][1];
-    var em=document.getElementById(pre+"Min"), ex=document.getElementById(pre+"Max");
-    if(em){ var v=String(em.value).trim(); if(v!==""){ var f=parseFloat(v); if(isFinite(f)&&f>=0) D[k+"Min"]=f; } }
-    if(ex){ var w=String(ex.value).trim(); if(w!==""){ var g=parseFloat(w); if(isFinite(g)&&g>=0) D[k+"Max"]=g; } }
-    if(D[k+"Min"]!==undefined && D[k+"Max"]!==undefined && D[k+"Max"]<D[k+"Min"]){ var t=D[k+"Min"]; D[k+"Min"]=D[k+"Max"]; D[k+"Max"]=t; }
-  }
-}
 function saveProfile(){
-  try{ rgSaveAll(); }catch(e){}
-  try{ rgRd('rgLikeSec','likeSec',0); rgRd('rgCmtSec','cmtSec',0); }catch(e){}
   /* 关键设置优先、独立保存，防止后面任何异常导致不落盘 */
   try{
+    if($('#setMomGap')&&String($('#setMomGap').value).trim()!=='')D.momGap=parseFloat($('#setMomGap').value)||1;
     if($('#setMomMin')&&String($('#setMomMin').value).trim()!=='')D.momMin=Math.max(1,parseInt($('#setMomMin').value)||1);
     if($('#setMomMax')&&String($('#setMomMax').value).trim()!=='')D.momMax=Math.max(D.momMin||1,parseInt($('#setMomMax').value)||(D.momMin||1));
+    if($('#setFeelGap')&&String($('#setFeelGap').value).trim()!=='')D.feelGap=parseFloat($('#setFeelGap').value)||30;
+    if($('#setReplyGap')&&String($('#setReplyGap').value).trim()!=='')D.replyGap=parseFloat($('#setReplyGap').value)||5;
+    if($('#setLetterGap')&&String($('#setLetterGap').value).trim()!=='')D.letterGap=parseFloat($('#setLetterGap').value)||10;
   if($('#setReplyRate')&&String($('#setReplyRate').value).trim()!=='')D.replyRate=parseFloat($('#setReplyRate').value);
   if($('#setLetterRate')&&String($('#setLetterRate').value).trim()!=='')D.letterRate=parseFloat($('#setLetterRate').value);
     if($('#setReplyRate')&&String($('#setReplyRate').value).trim()!=='')D.replyRate=parseFloat($('#setReplyRate').value);
@@ -12239,15 +12015,21 @@ function saveProfile(){
   }catch(e){}
   if($('#setNick'))D.nick=$('#setNick').value;if($('#setMyNick'))D.myNick=$('#setMyNick').value;
   try{
+    var _dl=$('#setDelay');
+    if(_dl){ var _dlv=String(_dl.value).trim(); if(_dlv!==''){ var _dln=parseFloat(_dlv); if(isFinite(_dln)&&_dln>=0) D.delay=_dln; } }
+  }catch(e){}
+  try{
+    var _sg=$('#setSendGap');
+    if(_sg){ var _sgv=String(_sg.value).trim(); if(_sgv!==''){ var _sgn=parseFloat(_sgv); if(isFinite(_sgn)&&_sgn>=0) D.sendGap=_sgn; } }
   }catch(e){}
   try{ save(); }catch(e){}
   try{ if($('#setTran')){var _tv=parseFloat($('#setTran').value); if(!isNaN(_tv))D.tran=Math.max(0,Math.min(100,_tv));} }catch(e){}
   try{ if($('#setCall')){var _cv=parseFloat($('#setCall').value); if(!isNaN(_cv))D.callRate=Math.max(0,Math.min(100,_cv));} }catch(e){}
-
+  try{ if($('#setCallGap')){var _cg=parseFloat($('#setCallGap').value); if(!isNaN(_cg))D.callGap=Math.max(1,Math.min(1440,_cg));} }catch(e){}
   try{ if($('#setCallHangRate')){var _chr=parseFloat($('#setCallHangRate').value); if(!isNaN(_chr))D.callHangRate=Math.max(0,Math.min(100,_chr));} }catch(e){}
   if($('#setVoiceRate')&&String($('#setVoiceRate').value).trim()!=='')D.voiceRate=Math.max(0,Math.min(100,parseFloat($('#setVoiceRate').value)||0));
   if($('#setTranTo'))D.tranTo=parseFloat($('#setTranTo').value)||0;
-
+  if($('#setTranGap'))D.tranGap=Math.max(1,parseFloat($('#setTranGap').value)||30);
   if($('#setPackRate')){D.packRate=parseFloat($('#setPackRate').value)||0;D.packRateLis=D.packRate;D.packRateMom=D.packRate;}
   if($('#setMomLikeRate'))D.momLikeRate=Math.max(0,Math.min(100,parseFloat($('#setMomLikeRate').value)||0));
   if($('#setFavLetter'))D.favLetterRate=Math.max(0,Math.min(100,parseFloat($('#setFavLetter').value)||0));
@@ -12285,29 +12067,33 @@ function saveProfile(){
   if($('#setMax'))D.sendMax=Math.max(D.sendMin||1,parseInt($('#setMax').value)||1);
   if($('#setComboRate'))D.comboRate=Math.max(0,parseFloat($('#setComboRate').value)||0);
   if($('#setQuoteRate'))D.quoteRate=Math.max(0,Math.min(100,parseFloat($('#setQuoteRate').value)||0));
-
-
+  if($('#setAskDelay'))D.askDelay=Math.max(0,parseFloat($('#setAskDelay').value)||0);
+  if($('#setDiaryGap'))D.diaryGap=Math.max(1,parseFloat($('#setDiaryGap').value)||30);
   if($('#setDiaryMin'))D.diaryMin=Math.max(1,parseInt($('#setDiaryMin').value)||2);
   if($('#setDiaryMax'))D.diaryMax=Math.max(1,parseInt($('#setDiaryMax').value)||4);
   if($('#setDiaryMax')&&D.diaryMax<D.diaryMin)D.diaryMax=D.diaryMin;
   if($('#setDiaryGap'))startDiaryLoop();
   if($('#setDaifuRate'))D.daifuRate=Math.max(0,Math.min(100,parseFloat($('#setDaifuRate').value)||0));
-
-
+  if($('#setDaifuGap'))D.daifuGap=Math.max(1,parseFloat($('#setDaifuGap').value)||20);
+  if($('#setDaifuDelay'))D.daifuDelay=Math.max(1,parseFloat($('#setDaifuDelay').value)||8);
   if($('#setGiftRate'))D.giftRate=Math.max(0,Math.min(100,parseFloat($('#setGiftRate').value)||0));
   if($('#setGiftAcceptRate'))D.giftAcceptRate=Math.max(0,Math.min(100,parseFloat($('#setGiftAcceptRate').value)||0));
   if($('#setGiftRejectRate'))D.giftRejectRate=Math.max(0,Math.min(100,parseFloat($('#setGiftRejectRate').value)||0));
-
-
+  if($('#setGiftGap'))D.giftGap=Math.max(1,parseFloat($('#setGiftGap').value)||20);
+  if($('#setGiftDelay'))D.giftDelay=Math.max(1,parseFloat($('#setGiftDelay').value)||8);
   if($('#setLisAskRate'))D.lisAskRate=Math.max(0,Math.min(100,parseFloat($('#setLisAskRate').value)||0));
-
+  if($('#setLisAskGap'))D.lisAskGap=Math.max(1,parseFloat($('#setLisAskGap').value)||20);
   if($('#setDaifuGap'))startShopLoop();
   if($('#setComboMin'))D.comboMin=Math.max(2,parseInt($('#setComboMin').value)||2);
   if($('#setComboMax'))D.comboMax=Math.max(D.comboMin||2,parseInt($('#setComboMax').value)||(D.comboMin||2));
   if($('#setMomMin')&&String($('#setMomMin').value).trim()!=='')D.momMin=Math.max(1,parseInt($('#setMomMin').value)||1);
   if($('#setMomMax')&&String($('#setMomMax').value).trim()!=='')D.momMax=Math.max(D.momMin||1,parseInt($('#setMomMax').value)||(D.momMin||1));
   if($('#setLetterMin')||$('#setLetterMax')){var _a=Math.max(1,parseInt(($('#setLetterMin')||{}).value)||1);var _b=Math.max(_a,parseInt(($('#setLetterMax')||{}).value)||_a);D.letterSent=_a+'-'+_b;}
-
+  if($('#setMomGap')&&String($('#setMomGap').value).trim()!=='')D.momGap=parseFloat($('#setMomGap').value)||1;
+  if($('#setProactiveGap')){D.proactiveGap=Math.max(1,parseFloat($('#setProactiveGap').value)||10);startProactiveLoop();}
+  if($('#setFeelGap')&&String($('#setFeelGap').value).trim()!=='')D.feelGap=parseFloat($('#setFeelGap').value)||30;
+  if($('#setReplyGap')&&String($('#setReplyGap').value).trim()!=='')D.replyGap=parseFloat($('#setReplyGap').value)||5;
+  if($('#setLetterGap')&&String($('#setLetterGap').value).trim()!=='')D.letterGap=parseFloat($('#setLetterGap').value)||10;
   /* 小手机与电量：这9项原先只写在 saveBeauty 里，saveProfile 从未读取导致改不动 */
   if($('#setPhMyDrop'))D.phMyDrop=Math.max(1,parseFloat($('#setPhMyDrop').value)||5);
   if($('#setPhHimDrop'))D.phHimDrop=Math.max(1,parseFloat($('#setPhHimDrop').value)||2);
@@ -12997,7 +12783,7 @@ function yzTranTick(dt){
     if(document.hidden)return;
     if(dt<0)dt=0; if(dt>300000)dt=300000;
     D.tranAcc=(D.tranAcc||0)+dt;
-    var gap=Math.max(1,rgPick('tranGap',30,30))*60000;
+    var gap=Math.max(1,parseFloat(D.tranGap)||30)*60000;
     while(D.tranAcc>=gap){
       D.tranAcc-=gap;
       var r=parseFloat(D.tranTo)||0;
@@ -13077,11 +12863,11 @@ document.addEventListener('click',function(e){var t=e.target;while(t&&t!==docume
   window.__yzLetterDiag=function(){
     try{
       return {
-        gap: rgPick('letterGap',10,10),
+        gap: D.letterGap,
         rate: D.letterRate,
         accMin: Math.round((D.letterAcc||0)/60000*10)/10,
         timerAlive: !!letterTimer,
-        gapMs: Math.max(1,rgPick('letterGap',10,10))*60000,
+        gapMs: Math.max(1,(D.letterGap||10))*60000,
         lettersCount: (D.letters||[]).length
       };
     }catch(e){ return {err:String(e)}; }
