@@ -1373,18 +1373,23 @@ svg [fill="currentColor"]{stroke:none;}
 #momEdit .me-imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0 4px;}
 #momEdit .me-ph{position:relative;width:100%;padding-top:100%;border-radius:14px;overflow:hidden;background:var(--icon-bg);border:1px solid var(--line);}
 #momEdit .me-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
-#momEdit .me-ph .me-del{position:absolute;top:5px;right:5px;width:21px;height:21px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
-#momEdit .me-ph.add{display:flex;align-items:center;justify-content:center;}
-#momEdit .me-ph.add:after{content:'＋';position:absolute;font-size:30px;color:var(--sub);font-weight:300;}
-#momEdit .me-bar{display:flex;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);}
-#momEdit .me-btn{flex:1;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:14px;font-weight:500;cursor:pointer;}
-#momEdit .me-btn:active{background:var(--icon-bg);}
-#momEdit .me-ic{font-size:16px;color:var(--accent);}
+#momEdit .me-ph .me-del{position:absolute;top:5px;right:5px;width:21px;height:21px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;}
+#momEdit .me-ph.add{cursor:pointer;}
+#momEdit .me-ph.add .plus{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--sub);font-weight:300;line-height:1;}
+#momEdit .me-bar{display:flex;gap:22px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
+#momEdit .me-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);color:var(--sub);cursor:pointer;}
+#momEdit .me-ico:active{background:var(--icon-bg);}
+#momEdit .me-ico.off{opacity:.35;pointer-events:none;}
+#momEdit .me-ico svg{width:18px;height:18px;}
 
+/* 动态里的图片九宫格 */
+.mo-imggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:9px;}
+.mo-imggrid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;display:block;cursor:pointer;}
 /* ===== NPC 页 ===== */
 #npcPage .npc-row{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);}
 #npcPage .npc-av{width:40px;height:40px;flex:0 0 40px;border-radius:13px;background:var(--yz-av-fill,var(--icon-bg));color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px rgba(0,0,0,.18);}
 #npcPage .npc-nm{flex:1;min-width:0;font-size:15px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#npcPage .npc-sec{width:44px;flex:none;box-sizing:border-box;padding:5px 4px;border-radius:9px;border:1px solid var(--line);background:var(--icon-bg);color:var(--text);font-size:12.5px;text-align:center;outline:none;}
 #npcPage .npc-btn{flex:none;font-size:12.5px;padding:6px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;}
 #npcPage .npc-btn.del{color:#e5405e;border-color:rgba(229,64,94,.35);}
 #npcPage .npc-empty{text-align:center;color:var(--sub);font-size:13.5px;padding:40px 20px;line-height:1.9;}
@@ -1993,8 +1998,12 @@ svg [fill="currentColor"]{stroke:none;}
       <textarea id="meText" class="me-text" placeholder="这一刻的想法…"></textarea>
       <div class="me-imgs" id="meImgs"></div>
       <div class="me-bar">
-        <div class="me-btn" onclick="pickBg('moImgData')"><span class="me-ic">＋</span> 图片</div>
-        <div class="me-btn" onclick="openPackPickerFor('mo')"><span class="me-ic">☺</span> 表情包</div>
+        <div class="me-ico" id="meIcoImg" title="添加图片" onclick="yzMePickImgs()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </div>
+        <div class="me-ico" id="meIcoPack" title="表情包" onclick="openPackPickerFor('mo')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8"/><circle cx="9" cy="9.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="9.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </div>
       </div>
     </div>
   </div>
@@ -2007,6 +2016,23 @@ svg [fill="currentColor"]{stroke:none;}
     </div>
     <div class="list" id="npcBody"></div>
   </div>
+  <input type="file" id="yzMeFile" accept="image/*" multiple style="display:none">
+  <script>
+  (function(){
+    var _f=null;
+    function bindMeFile(){
+      _f=document.getElementById('yzMeFile');
+      if(!_f||_f.__b)return;
+      _f.__b=1;
+      _f.addEventListener('change',function(){
+        try{ yzMeHandleFiles(this.files); }catch(e){}
+        this.value='';
+      });
+    }
+    document.addEventListener('DOMContentLoaded',bindMeFile);
+    setTimeout(bindMeFile,600);
+  })();
+  </script>
   <div class="sheet" id="moSendSheet">
     <div class="dlg">
       <h3>发动态</h3>
@@ -2291,7 +2317,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="123";
+window.__YZ_BUILD="124";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -6243,7 +6269,7 @@ function openPackPickerFor(use){
 function usePackFrom(i){
   const p=(D.packs||[])[i];if(!p)return;
   closePackSheet();
-  if(packUse==='mo'){const el=$('#moImg');if(el){el.value=p;const n=$('#moImgName');if(n)n.textContent='已选表情包';}}
+  if(packUse==='mo'){ D.momEditImgs=[]; D.momEditPack=p; save(); try{yzMomEditRender();}catch(e){} }
   else if(packUse==='listen'){pushListenImg('me',p);}
   else if(packUse==='gomoku'){gmkSendImg(p);}
   else if(packUse==='ttt'){tttSendImg(p);}
@@ -8394,7 +8420,9 @@ function renderMoments(){
     const av=m.from==='me'?D.avatarMe:yzChAvatar(m&&m.cid);
     const nm=m.from==='me'?(D.myNick||'我'):yzChNick(m&&m.cid);
     const avatar=av?`<img src="${av}">`:esc(nm[0]||'');
-    let img='';if(m.img)img=`<img src="${esc(m.img)}">`;
+    let img='';
+    if(m.imgs&&m.imgs.length){ img='<div class="mo-imggrid">'+m.imgs.map(function(s){return '<img src="'+esc(s)+'">';}).join('')+'</div>'; }
+    else if(m.img){ img='<div class="mo-imggrid"><img src="'+esc(m.img)+'"></div>'; }
     const liked=(m.likedBy||[]).includes('me');
     let likeHtml='';
     if((m.likedBy||[]).length){
@@ -8484,7 +8512,13 @@ function yzMomItemHtml(id){
   var nm=m.from==='me'?(D.myNick||'我'):yzChNick(m&&m.cid);
   var avatar=av?('<img src="'+av+'">'):esc(nm[0]||'');
   var img='';
-  if(m.img) img='<img src="'+esc(m.img)+'">';
+  if(m.imgs && m.imgs.length){
+    var _g='';
+    m.imgs.forEach(function(src){ _g+='<img src="'+esc(src)+'">'; });
+    img='<div class="mo-imggrid">'+_g+'</div>';
+  } else if(m.img){
+    img='<div class="mo-imggrid"><img src="'+esc(m.img)+'"></div>';
+  }
   var liked=(m.likedBy||[]).indexOf('me')>=0;
   var likeHtml='';
   if((m.likedBy||[]).length){
@@ -8594,14 +8628,34 @@ function yzMomEditRender(){
   try{
     var box=document.getElementById('meImgs'); if(!box)return;
     var arr=(D.momEditImgs||[]);
+    var pack=(D.momEditPack||'');
     var h='';
-    arr.forEach(function(src,i){
-      h+='<div class="me-ph"><img src="'+esc(src)+'"><div class="me-del" onclick="yzMomEditDelImg('+i+')">✕</div></div>';
-    });
-    if(arr.length<9){
-      h+='<div class="me-ph add" onclick="pickBg(\'moImgData\')"></div>';
+    if(pack){
+      h+='<div class="me-ph"><img src="'+esc(pack)+'"><div class="me-del" onclick="yzMomEditDelPack()">✕</div></div>';
+    }else{
+      arr.forEach(function(src,i){
+        h+='<div class="me-ph"><img src="'+esc(src)+'"><div class="me-del" onclick="yzMomEditDelImg('+i+')">✕</div></div>';
+      });
+      if(arr.length<9){
+        h+='<div class="me-ph add" onclick="yzMePickImgs()"><div class="plus">+</div></div>';
+      }
     }
     box.innerHTML=h;
+    // 图标可用状态：有图片时禁用表情包，有表情包时禁用选图
+    var icoI=document.getElementById('meIcoImg'), icoP=document.getElementById('meIcoPack');
+    if(icoI)icoI.classList.toggle('off',!!pack);
+    if(icoP)icoP.classList.toggle('off', arr.length>0 || !!pack);
+  }catch(e){}
+}
+function yzMomEditDelPack(){
+  try{ D.momEditPack=''; save(); yzMomEditRender(); }catch(e){}
+}
+function yzMePickImgs(){
+  try{
+    if(D.momEditPack){ toast('已选表情包，先删掉再选图'); return; }
+    var f=document.getElementById('yzMeFile'); if(!f)return;
+    f.value='';
+    f.click();
   }catch(e){}
 }
 function yzMomEditDelImg(i){
@@ -8611,8 +8665,50 @@ function yzMomEditDelImg(i){
     save(); yzMomEditRender();
   }catch(e){}
 }
+/* 选图后：压缩 + 多张并入 */
+function yzMeCompress(file,cb){
+  try{
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var img=new Image();
+        img.onload=function(){
+          try{
+            var max=900, w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+            var k=Math.min(1, max/Math.max(w,h));
+            var cw=Math.max(1,Math.round(w*k)), ch=Math.max(1,Math.round(h*k));
+            var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
+            cv.getContext('2d').drawImage(img,0,0,cw,ch);
+            cb(cv.toDataURL('image/jpeg',0.78));
+          }catch(e){ cb(r.result); }
+        };
+        img.onerror=function(){ cb(r.result); };
+        img.src=r.result;
+      }catch(e){ cb(r.result); }
+    };
+    r.readAsDataURL(file);
+  }catch(e){}
+}
+function yzMeHandleFiles(files){
+  try{
+    var list=Array.prototype.slice.call(files||[]);
+    if(!list.length)return;
+    D.momEditImgs=D.momEditImgs||[];
+    var room=9-D.momEditImgs.length;
+    if(room<=0){ toast('最多 9 张'); return; }
+    if(list.length>room){ list=list.slice(0,room); toast('最多 9 张，已截断'); }
+    var pending=list.length;
+    list.forEach(function(f){
+      yzMeCompress(f,function(url){
+        try{ D.momEditImgs.push(url); }catch(e){}
+        pending--;
+        if(pending<=0){ save(); yzMomEditRender(); }
+      });
+    });
+  }catch(e){}
+}
 function yzOpenMomEdit(){
-  try{ D.momEditImgs=[]; }catch(e){}
+  try{ D.momEditImgs=[]; D.momEditPack=''; }catch(e){}
   var t=document.getElementById('meText'); if(t)t.value='';
   yzMomEditRender();
   go('momEdit');
@@ -8625,21 +8721,15 @@ function yzMomEditPublish(){
     var el=document.getElementById('meText');
     var t=el?String(el.value||'').trim():'';
     var imgs=(D.momEditImgs||[]).slice();
-    if(!t && !imgs.length){ toast('写点什么或加张图再发'); return; }
+    var pack=String(D.momEditPack||'');
+    if(!t && !imgs.length && !pack){ toast('写点什么或加张图再发'); return; }
     D.moments=D.moments||[];
     var _cid=yzChCur('viewMomentId');
-    var mid='m'+Date.now();
-    if(imgs.length){
-      imgs.forEach(function(src,k){
-        D.moments.push({id:mid+'_'+k,from:'me',cid:_cid,text:(k===0?t:''),img:src,time:nowStr(),likedBy:[],comments:[]});
-      });
-    }else{
-      D.moments.push({id:mid,from:'me',cid:_cid,text:t,img:'',time:nowStr(),likedBy:[],comments:[]});
-    }
-    var _last=D.moments[D.moments.length-1];
-    D.momEditImgs=[];
+    var mo={id:'m'+Date.now(),from:'me',cid:_cid,text:t,img:(pack||''),imgs:imgs,time:nowStr(),likedBy:[],comments:[]};
+    D.moments.push(mo);
+    D.momEditImgs=[]; D.momEditPack='';
     save(); renderMoments();
-    try{ yzNpcTryLike(_last); }catch(e){}
+    try{ yzNpcTryLike(mo); }catch(e){}
     go('moments');
     toast('已发布');
   }catch(e){ toast('发布失败'); }
@@ -8673,6 +8763,7 @@ function yzRenderNpc(){
         h+='<div class="npc-row">'
           +'<div class="npc-av">'+ini+'</div>'
           +'<div class="npc-nm">'+esc(nm||'未命名')+'</div>'
+          +'<input class="npc-sec" type="number" min="0" max="600" value="'+((o.sec===undefined||o.sec==='')?'1':o.sec)+'" onchange="yzNpcSetSec('+i+',this.value)" title="点赞延迟秒数">'
           +'<div class="npc-btn" onclick="yzNpcRename('+i+')">改</div>'
           +'<div class="npc-btn del" onclick="yzNpcDel('+i+')">删除</div>'
           +'</div>';
@@ -8706,6 +8797,14 @@ function yzNpcAdd(){
     toast('已添加');
   },'');
 }
+function yzNpcSetSec(i,v){
+  try{
+    var arr=yzNpcList(); var o=arr[i]; if(!o)return;
+    var n=parseFloat(v); if(!isFinite(n)||n<0)n=0;
+    o.sec=Math.min(600,n);
+    save();
+  }catch(e){}
+}
 function yzNpcRename(i){
   var arr=yzNpcList(); var o=arr[i]; if(!o)return;
   askInput('改名字',o.n||'',function(t){
@@ -8733,16 +8832,26 @@ function yzNpcTryLike(m){
     var pr=parseFloat(D.npcLikeRate);
     if(!isFinite(pr)||pr<=0)return;
     m.likedBy=m.likedBy||[];
-    var changed=false;
     arr.forEach(function(o){
       var key='npc:'+o.id;
       if(m.likedBy.indexOf(key)>=0)return;
       if(Math.random()*100<pr){
-        m.likedBy.push(key);
-        changed=true;
+        var sec=parseFloat(o.sec);
+        if(!isFinite(sec)||sec<0)sec=1;
+        var _mid=m.id;
+        setTimeout(function(){
+          try{
+            var mm=(D.moments||[]).find(function(x){return x.id===_mid;});
+            if(!mm)return;
+            mm.likedBy=mm.likedBy||[];
+            if(mm.likedBy.indexOf(key)>=0)return;
+            mm.likedBy.push(key);
+            save();
+            if($('#moments').classList.contains('active'))renderMoments();
+          }catch(e){}
+        }, Math.round(sec*1000));
       }
     });
-    if(changed){ save(); if($('#moments').classList.contains('active'))renderMoments(); }
   }catch(e){}
 }
 function yzNpcName(id){
