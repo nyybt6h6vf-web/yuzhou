@@ -1365,6 +1365,34 @@ svg [fill="currentColor"]{stroke:none;}
 .carditem:active{transform:scale(.99);}
 .chip:active{transform:scale(.96);}
 .icon:active{transform:scale(.94);}
+
+/* ===== 发动态独立编辑页 ===== */
+#momEdit .me-wrap{padding:14px 18px 20px;}
+#momEdit .me-text{width:100%;min-height:150px;box-sizing:border-box;border:none;outline:none;resize:none;background:transparent;color:var(--text);font-size:15.5px;line-height:1.7;font-family:inherit;padding:6px 2px;}
+#momEdit .me-text::placeholder{color:var(--sub);opacity:.7;}
+#momEdit .me-imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0 4px;}
+#momEdit .me-ph{position:relative;width:100%;padding-top:100%;border-radius:14px;overflow:hidden;background:var(--icon-bg);border:1px solid var(--line);}
+#momEdit .me-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+#momEdit .me-ph .me-del{position:absolute;top:5px;right:5px;width:21px;height:21px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+#momEdit .me-ph.add{display:flex;align-items:center;justify-content:center;}
+#momEdit .me-ph.add:after{content:'＋';position:absolute;font-size:30px;color:var(--sub);font-weight:300;}
+#momEdit .me-bar{display:flex;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);}
+#momEdit .me-btn{flex:1;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:14px;font-weight:500;cursor:pointer;}
+#momEdit .me-btn:active{background:var(--icon-bg);}
+#momEdit .me-ic{font-size:16px;color:var(--accent);}
+
+/* ===== NPC 页 ===== */
+#npcPage .npc-row{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);}
+#npcPage .npc-av{width:40px;height:40px;flex:0 0 40px;border-radius:13px;background:var(--yz-av-fill,var(--icon-bg));color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px rgba(0,0,0,.18);}
+#npcPage .npc-nm{flex:1;min-width:0;font-size:15px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#npcPage .npc-btn{flex:none;font-size:12.5px;padding:6px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;}
+#npcPage .npc-btn.del{color:#e5405e;border-color:rgba(229,64,94,.35);}
+#npcPage .npc-empty{text-align:center;color:var(--sub);font-size:13.5px;padding:40px 20px;line-height:1.9;}
+#npcPage .npc-set{margin:12px 18px 22px;padding:14px 16px;border-radius:15px;background:var(--card);border:1px solid var(--line);}
+#npcPage .npc-set .t{font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:4px;}
+#npcPage .npc-set .d{font-size:12px;color:var(--sub);line-height:1.7;margin-bottom:10px;}
+#npcPage .npc-set .in{display:flex;align-items:center;gap:10px;}
+#npcPage .npc-set input{width:90px;box-sizing:border-box;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:var(--icon-bg);color:var(--text);font-size:14px;outline:none;}
 </style>
 </head>
 <body>
@@ -1947,12 +1975,38 @@ svg [fill="currentColor"]{stroke:none;}
     <div class="navbar">
       <div class="back" onclick="go('home')">‹</div>
       <div class="title">动态</div>
-      <div class="actbtn" onclick="openMomentSend()">＋ 发动态</div>
+      <div class="actbtn" onclick="yzOpenNpcPage()">添加NPC</div>
+      <div class="actbtn" onclick="yzOpenMomEdit()">＋ 发动态</div>
     </div>
     <div class="momtop" id="momTopBg"></div>
     <div class="moments-body" id="momentsBody"></div>
   </div>
 
+  <div class="screen" id="momEdit">
+    <div class="statusbar"><span id="meTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="navbar">
+      <div class="back" onclick="yzMomEditBack()">‹</div>
+      <div class="title">发动态</div>
+      <div class="actbtn" onclick="yzMomEditPublish()">发布</div>
+    </div>
+    <div class="me-wrap">
+      <textarea id="meText" class="me-text" placeholder="这一刻的想法…"></textarea>
+      <div class="me-imgs" id="meImgs"></div>
+      <div class="me-bar">
+        <div class="me-btn" onclick="pickBg('moImgData')"><span class="me-ic">＋</span> 图片</div>
+        <div class="me-btn" onclick="openPackPickerFor('mo')"><span class="me-ic">☺</span> 表情包</div>
+      </div>
+    </div>
+  </div>
+  <div class="screen" id="npcPage">
+    <div class="statusbar"><span id="npTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="navbar">
+      <div class="back" onclick="go('moments')">‹</div>
+      <div class="title">NPC</div>
+      <div class="actbtn" onclick="yzNpcAdd()">＋ 添加</div>
+    </div>
+    <div class="list" id="npcBody"></div>
+  </div>
   <div class="sheet" id="moSendSheet">
     <div class="dlg">
       <h3>发动态</h3>
@@ -2237,7 +2291,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="122";
+window.__YZ_BUILD="123";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -8169,6 +8223,7 @@ $('#filePick').addEventListener('change',function(){
       else if(target==='himav'){var _cb2=D.phHimId||((D.charas||[])[0]||{}).id||'';var _cc2=(D.charas||[]).find(function(x){return x.id===_cb2;});if(_cc2)_cc2.avatar=res;else D.himAv=res;save();renderHimProfile();done();toast('头像已更新');}
       else if(target&&target.indexOf('bg:')===0){
         const k=target.slice(3);D[k]=res;save();applyCustom();fillSettings();try{yzMarkSetStatus();}catch(e){}
+        if(k==='moImgData'){ D.momEditImgs=D.momEditImgs||[]; if(D.momEditImgs.length<9)D.momEditImgs.push(res); try{yzMomEditRender();}catch(e){} }
         const nm=$('#moImgName');if(nm&&k==='moImgData')nm.textContent='已选择';done();
       }else{done();}
     };
@@ -8343,7 +8398,7 @@ function renderMoments(){
     const liked=(m.likedBy||[]).includes('me');
     let likeHtml='';
     if((m.likedBy||[]).length){
-      const names=(m.likedBy||[]).map(w=>w==='me'?(D.myNick||'我'):yzChNick(m&&m.cid));
+      const names=(m.likedBy||[]).map(w=>yzLikeName(w,m));
       likeHtml=`<div class="molike"><span class="molk-heart">♡</span> <b>${esc(names.join('、'))}</b></div>`;
     }
     let comments='';
@@ -8433,7 +8488,7 @@ function yzMomItemHtml(id){
   var liked=(m.likedBy||[]).indexOf('me')>=0;
   var likeHtml='';
   if((m.likedBy||[]).length){
-    var names=(m.likedBy||[]).map(function(w){return w==='me'?(D.myNick||'我'):yzChNick(m&&m.cid);});
+    var names=(m.likedBy||[]).map(function(w){return yzLikeName(w,m);});
     likeHtml='<div class="molike"><span class="molk-heart">♡</span> <b>'+esc(names.join('、'))+'</b></div>';
   }
   var comments='';
@@ -8533,6 +8588,170 @@ function commentMoment(id,ci){
 function delMoment(id){
   D.moments=(D.moments||[]).filter(x=>x.id!==id);save();renderMoments();
 }
+
+/* ==================== 发动态：独立编辑页 ==================== */
+function yzMomEditRender(){
+  try{
+    var box=document.getElementById('meImgs'); if(!box)return;
+    var arr=(D.momEditImgs||[]);
+    var h='';
+    arr.forEach(function(src,i){
+      h+='<div class="me-ph"><img src="'+esc(src)+'"><div class="me-del" onclick="yzMomEditDelImg('+i+')">✕</div></div>';
+    });
+    if(arr.length<9){
+      h+='<div class="me-ph add" onclick="pickBg(\'moImgData\')"></div>';
+    }
+    box.innerHTML=h;
+  }catch(e){}
+}
+function yzMomEditDelImg(i){
+  try{
+    D.momEditImgs=(D.momEditImgs||[]);
+    D.momEditImgs.splice(i,1);
+    save(); yzMomEditRender();
+  }catch(e){}
+}
+function yzOpenMomEdit(){
+  try{ D.momEditImgs=[]; }catch(e){}
+  var t=document.getElementById('meText'); if(t)t.value='';
+  yzMomEditRender();
+  go('momEdit');
+}
+function yzMomEditBack(){
+  go('moments');
+}
+function yzMomEditPublish(){
+  try{
+    var el=document.getElementById('meText');
+    var t=el?String(el.value||'').trim():'';
+    var imgs=(D.momEditImgs||[]).slice();
+    if(!t && !imgs.length){ toast('写点什么或加张图再发'); return; }
+    D.moments=D.moments||[];
+    var _cid=yzChCur('viewMomentId');
+    var mid='m'+Date.now();
+    if(imgs.length){
+      imgs.forEach(function(src,k){
+        D.moments.push({id:mid+'_'+k,from:'me',cid:_cid,text:(k===0?t:''),img:src,time:nowStr(),likedBy:[],comments:[]});
+      });
+    }else{
+      D.moments.push({id:mid,from:'me',cid:_cid,text:t,img:'',time:nowStr(),likedBy:[],comments:[]});
+    }
+    var _last=D.moments[D.moments.length-1];
+    D.momEditImgs=[];
+    save(); renderMoments();
+    try{ yzNpcTryLike(_last); }catch(e){}
+    go('moments');
+    toast('已发布');
+  }catch(e){ toast('发布失败'); }
+}
+
+/* ==================== NPC 管理 ==================== */
+function yzLikeName(w,m){
+  try{
+    if(!w)return '';
+    if(w==='me')return (D.myNick||'我');
+    if(String(w).indexOf('npc:')===0)return yzNpcName(String(w).slice(4));
+    return yzChNick(m&&m.cid);
+  }catch(e){ return ''; }
+}
+function yzNpcList(){ if(!D.npcs) D.npcs=[]; return D.npcs; }
+function yzOpenNpcPage(){
+  yzRenderNpc();
+  go('npcPage');
+}
+function yzRenderNpc(){
+  try{
+    var box=document.getElementById('npcBody'); if(!box)return;
+    var arr=yzNpcList();
+    var h='';
+    if(!arr.length){
+      h+='<div class="npc-empty">还没有 NPC<br>点右上角「＋ 添加」建一个</div>';
+    }else{
+      arr.forEach(function(o,i){
+        var nm=String(o.n||'').trim();
+        var ini=nm?esc(Array.from(nm)[0]):'';
+        h+='<div class="npc-row">'
+          +'<div class="npc-av">'+ini+'</div>'
+          +'<div class="npc-nm">'+esc(nm||'未命名')+'</div>'
+          +'<div class="npc-btn" onclick="yzNpcRename('+i+')">改</div>'
+          +'<div class="npc-btn del" onclick="yzNpcDel('+i+')">删除</div>'
+          +'</div>';
+      });
+    }
+    var pr=(D.npcLikeRate===undefined?0:D.npcLikeRate);
+    h+='<div class="npc-set">'
+      +'<div class="t">NPC点赞概率</div>'
+      +'<div class="d">你或梦角发动态后，每个 NPC 按这个概率掷骰子，中了就点赞（不评论）。</div>'
+      +'<div class="in"><input type="number" min="0" max="100" id="npcLikeRate" value="'+pr+'" oninput="yzSaveNpcRate()" onchange="yzSaveNpcRate()"><span style="font-size:13px;color:var(--sub)">%</span></div>'
+      +'</div>';
+    box.innerHTML=h;
+  }catch(e){}
+}
+function yzSaveNpcRate(){
+  try{
+    var el=document.getElementById('npcLikeRate'); if(!el)return;
+    var v=parseFloat(el.value);
+    if(!isFinite(v))v=0;
+    v=Math.max(0,Math.min(100,v));
+    D.npcLikeRate=v;
+    save();
+  }catch(e){}
+}
+function yzNpcAdd(){
+  askInput('NPC 名字','',function(t){
+    var v=(t||'').trim();
+    if(!v)return;
+    yzNpcList().push({id:'n'+Date.now(),n:v});
+    save(); yzRenderNpc();
+    toast('已添加');
+  },'');
+}
+function yzNpcRename(i){
+  var arr=yzNpcList(); var o=arr[i]; if(!o)return;
+  askInput('改名字',o.n||'',function(t){
+    var v=(t||'').trim();
+    if(!v)return;
+    o.n=v; save(); yzRenderNpc();
+    toast('已改名');
+  },'');
+}
+function yzNpcDel(i){
+  var arr=yzNpcList(); var o=arr[i]; if(!o)return;
+  askConfirm('确定删除「'+(o.n||'该 NPC')+'」吗？',function(){
+    arr.splice(i,1);
+    save(); yzRenderNpc();
+    closeSheet2('promptSheet');
+    toast('已删除');
+  });
+}
+/* NPC 按概率给动态点赞 */
+function yzNpcTryLike(m){
+  try{
+    if(!m)return;
+    var arr=yzNpcList();
+    if(!arr.length)return;
+    var pr=parseFloat(D.npcLikeRate);
+    if(!isFinite(pr)||pr<=0)return;
+    m.likedBy=m.likedBy||[];
+    var changed=false;
+    arr.forEach(function(o){
+      var key='npc:'+o.id;
+      if(m.likedBy.indexOf(key)>=0)return;
+      if(Math.random()*100<pr){
+        m.likedBy.push(key);
+        changed=true;
+      }
+    });
+    if(changed){ save(); if($('#moments').classList.contains('active'))renderMoments(); }
+  }catch(e){}
+}
+function yzNpcName(id){
+  try{
+    var o=yzNpcList().find(function(x){return x.id===id;});
+    return o?(o.n||'NPC'):'NPC';
+  }catch(e){ return 'NPC'; }
+}
+
 /* 他发动态 */
 function pushMomentByHim(){
   D.moments=D.moments||[];
@@ -8544,6 +8763,7 @@ function pushMomentByHim(){
   var _ctxc2=yzCtxCharId();
   D.moments.push({id:_mid,from:'him',cid:_ctxc2,text:_mtxt,img:himImg,time:nowStr(),likedBy:[],comments:[],read:false});
   save();if($('#moments').classList.contains('active'))renderMoments();
+  try{ yzNpcTryLike(D.moments[D.moments.length-1]); }catch(e){}
   try{scheduleHomeBadges();}catch(e){}
   try{ yzTopNotice(yzChNick(_ctxc2)+' 发了一条动态',(_mtxt||'').replace(/\n/g,' '),function(){ try{ openMoment(_mid); }catch(e){} },3000,yzChAvatar(_ctxc2)); }catch(e){}
   try{ yzNotify(yzChNick(_ctxc2)+' 发了一条动态',(_mtxt||'').replace(/\n/g,' '),true); }catch(e){}
