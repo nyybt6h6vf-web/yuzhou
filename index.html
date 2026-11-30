@@ -1244,6 +1244,8 @@ svg [fill="currentColor"]{stroke:none;}
 #favDetail .fbspacer{width:30px;}
 #favDetail .fdbody{flex:1;overflow-y:auto;padding:6px 18px 30px;font-size:14px;line-height:1.75;color:var(--text);white-space:pre-wrap;word-break:break-word;}
 #favDetail .fdmeta{padding:0 18px 10px;font-size:12px;color:var(--sub);}
+#favDetail .fdcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 3px 12px rgba(20,24,35,.05);font-size:14.5px;line-height:1.85;color:var(--text);white-space:pre-wrap;word-break:break-word;}
+#favDetail .fdstamp{margin-top:12px;padding:0 4px;font-size:11.5px;color:var(--sub);opacity:.8;line-height:1.6;}
 .favitem{background:var(--card,#fff);border-radius:14px;padding:12px 14px;margin-bottom:9px;box-shadow:0 2px 8px rgba(30,34,50,.07);}
 [data-theme="dark"] .favitem{background:#1d1d20;}
 .favtxt{font-size:14px;color:var(--text);line-height:1.45;}
@@ -2257,7 +2259,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="129";
+window.__YZ_BUILD="130";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -3707,7 +3709,12 @@ function yzFavShowFull(t,i,jstr){
     }
     var lab={msg:'收藏消息',music:'收藏音乐',moment:'收藏动态',diary:'收藏日记',letter:'收藏信封'}[t]||'详情';
     var tt=document.getElementById('favDetailTitle'); if(tt)tt.textContent=lab;
-    var bb=document.getElementById('favDetailBody'); if(bb)bb.textContent=_full+(f.favTime?('\n\n—— 收藏于 '+f.favTime+(f.srcTime?(' · 发于 '+f.srcTime):'')):'');
+    var bb=document.getElementById('favDetailBody');
+    if(bb){
+      var _st='';
+      if(f.favTime){ _st='收藏于 '+f.favTime+(f.srcTime?(' · 发于 '+f.srcTime):''); }
+      bb.innerHTML='<div class="fdcard">'+esc(_full||'')+'</div>'+(_st?('<div class="fdstamp">'+esc(_st)+'</div>'):'');
+    }
     el.classList.add('show');
   }catch(e){}
 }
@@ -3849,7 +3856,12 @@ function yzFavShowFull2(t,i,jstr){
     }
     var lab={msg:'收藏消息',music:'收藏音乐',moment:'收藏动态',diary:'收藏日记',letter:'收藏信封'}[t]||'详情';
     var tt=document.getElementById('favDetailTitle'); if(tt)tt.textContent=lab;
-    var bb=document.getElementById('favDetailBody'); if(bb)bb.textContent=_full+(f.favTime?('\n\n—— 收藏于 '+f.favTime+(f.srcTime?(' · 发于 '+f.srcTime):'')):'');
+    var bb=document.getElementById('favDetailBody');
+    if(bb){
+      var _st='';
+      if(f.favTime){ _st='收藏于 '+f.favTime+(f.srcTime?(' · 发于 '+f.srcTime):''); }
+      bb.innerHTML='<div class="fdcard">'+esc(_full||'')+'</div>'+(_st?('<div class="fdstamp">'+esc(_st)+'</div>'):'');
+    }
     el.classList.add('show');
   }catch(e){}
 }
