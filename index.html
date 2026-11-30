@@ -998,8 +998,18 @@ svg [fill="currentColor"]{stroke:none;}
 .gwtab{flex:1;text-align:center;font-size:13.5px;padding:9px 0;border-radius:12px;background:var(--card);cursor:pointer;}
 .gwtab.on{background:var(--accent,#859ecb);color:#fff;font-weight:700;}
 .gwempty{grid-column:1/-1;text-align:center;color:var(--sub);font-size:13px;padding:40px 0;}
-.gimgpick{width:100%;height:80px;border-radius:12px;background:var(--icon-bg,#eee);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub);cursor:pointer;margin-bottom:10px;background-size:cover;background-position:center;}
-#goodsSheet textarea{width:100%;box-sizing:border-box;min-height:56px;background:var(--icon-bg,#eee);border:none;border-radius:10px;padding:10px 12px;font-size:14px;color:var(--fg);outline:none;resize:vertical;}
+.grow{display:flex;gap:12px;margin-bottom:10px;align-items:stretch;}
+.grow .gcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;justify-content:space-between;}
+.gimgpick{width:96px;height:96px;flex:0 0 96px;border-radius:14px;background:var(--icon-bg,#eee);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub);cursor:pointer;background-size:cover;background-position:center;border:1px solid var(--line,rgba(127,127,127,.18));overflow:hidden;}
+.gimgpick .gplus{font-size:24px;color:var(--sub);font-weight:300;}
+.gfield{width:100%;box-sizing:border-box;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line,rgba(127,127,127,.18));background:var(--icon-bg,#eee);font-size:14px;color:var(--fg,#222);outline:none;-webkit-appearance:none;appearance:none;box-shadow:none;}
+.gfield:focus{outline:none;border-color:var(--accent,#859ecb);box-shadow:none;}
+.gfield.gprice{font-weight:700;color:var(--accent,#859ecb);}
+#goodsSheet .gfield::placeholder{color:var(--sub);font-weight:400;}
+#goodsSheet textarea{width:100%;box-sizing:border-box;min-height:62px;background:var(--icon-bg,#eee);border:1px solid var(--line,rgba(127,127,127,.18));border-radius:12px;padding:10px 14px;font-size:14px;color:var(--fg,#222);outline:none;resize:none;-webkit-appearance:none;appearance:none;box-shadow:none;font-family:inherit;}
+#goodsSheet input,#goodsSheet textarea{-webkit-tap-highlight-color:transparent;outline:none;}
+#goodsSheet input:focus,#goodsSheet textarea:focus{outline:none !important;box-shadow:none !important;border-color:var(--accent,#859ecb);}
+#goodsSheet input::selection,#goodsSheet textarea::selection{background:rgba(133,158,203,.28);}
 .bubble.goodsbub,.bubble.dfbub{display:flex;flex-direction:column;gap:8px;min-width:180px;max-width:74%;}
 .bubble.songcard{display:flex;flex-direction:column;gap:9px;min-width:190px;max-width:76%;cursor:pointer;}
 .bubble.songcard:active{transform:scale(.985);}
@@ -1748,9 +1758,13 @@ svg [fill="currentColor"]{stroke:none;}
   <div class="sheet" id="goodsSheet">
     <div class="dlg">
       <h3 id="goodsSheetTitle">添加商品</h3>
-      <div class="gimgpick" id="gimgPick" onclick="pickGoodsImg()">＋ 商品图</div>
-      <input type="text" id="gName" placeholder="商品名，例如：奶茶">
-      <input type="number" id="gPrice" placeholder="价格（元）" value="18">
+      <div class="grow">
+        <div class="gimgpick" id="gimgPick" onclick="pickGoodsImg()"><span class="gplus">＋</span></div>
+        <div class="gcol">
+          <input type="text" id="gName" class="gfield" placeholder="商品名，例如：奶茶">
+          <input type="number" id="gPrice" class="gfield gprice" placeholder="价格（元）" value="18">
+        </div>
+      </div>
       <textarea id="gDesc" placeholder="一句话介绍"></textarea>
       <div class="dbtns">
         <div class="b cancel" id="goodsSheetDel" style="display:none" onclick="delGoodsInSheet()">删除</div>
@@ -2237,7 +2251,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="122";
+window.__YZ_BUILD="123";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -6717,7 +6731,7 @@ function editGoods(id){
   if($('#gPrice'))$('#gPrice').value=g.price||'';
   if($('#gDesc'))$('#gDesc').value=g.desc||'';
   var p=$('#gimgPick');
-  if(p){ if(goodsImgTmp){p.innerHTML='';p.style.backgroundImage='url('+goodsImgTmp+')';p.style.backgroundSize='cover';p.style.backgroundPosition='center';} else {p.innerHTML='＋ 商品图';p.style.backgroundImage='';} }
+  if(p){ if(goodsImgTmp){p.innerHTML='';p.style.backgroundImage='url('+goodsImgTmp+')';p.style.backgroundSize='cover';p.style.backgroundPosition='center';} else {p.innerHTML='<span class="gplus">＋</span>';p.style.backgroundImage='';} }
   var sv=$('#goodsSaveBtn'); if(sv)sv.textContent='保存修改';
   openSheet2('goodsSheet');
 }
@@ -6760,7 +6774,7 @@ function addGoodsPrompt(){
   if($('#gPrice'))$('#gPrice').value='18';
   if($('#gDesc'))$('#gDesc').value='';
   var p=$('#gimgPick');
-  if(p){p.innerHTML='＋ 商品图';p.style.background='';p.style.backgroundImage='';}
+  if(p){p.innerHTML='<span class="gplus">＋</span>';p.style.background='';p.style.backgroundImage='';}
   var sv=$('#goodsSaveBtn'); if(sv)sv.textContent='保存';
   openSheet2('goodsSheet');
 }
