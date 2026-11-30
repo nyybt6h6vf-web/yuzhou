@@ -146,7 +146,7 @@ svg [fill="currentColor"]{stroke:none;}
 .navbar{display:flex;align-items:center;gap:0;}
 
 #chat{background:var(--chat-bg);}
-.chat-body{position:relative;overscroll-behavior:contain;-webkit-overflow-scrolling:auto;flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 18px 18px;display:flex;flex-direction:column;gap:5px;}
+.chat-body{position:relative;overscroll-behavior:contain;-webkit-overflow-scrolling:auto;flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 18px 2px;display:flex;flex-direction:column;gap:5px;}
 .chat-body::-webkit-scrollbar{width:0;}
 .msg{display:flex;gap:9px;max-width:100%;}
 .msg.me{flex-direction:row-reverse;}
@@ -323,7 +323,7 @@ svg [fill="currentColor"]{stroke:none;}
 .bubble.patb{background:var(--card);color:var(--text);font-size:13px;border-radius:16px;box-shadow:0 2px 8px rgba(20,24,35,.06);}
 .patline{align-self:center;text-align:center;font-size:12px;color:#fff;background:rgba(140,145,175,.9);border-radius:14px;padding:6px 16px;max-width:82%;margin:0 auto;}
 .msg.patrow{justify-content:center;width:100%;}
-.inputbar{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:9px 12px 2px;background:var(--panel);backdrop-filter:blur(8px);border-top:1px solid var(--line);}
+.inputbar{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:4px 12px 2px;background:var(--panel);backdrop-filter:blur(8px);border-top:1px solid var(--line);}
 .inputbar .ib{width:38px;height:38px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--card);box-shadow:0 2px 8px rgba(20,24,35,.07);cursor:pointer;flex:0 0 38px;}
 .inputbar input,.inputbar textarea{flex:1 1 auto;width:100%;min-width:0;box-sizing:border-box;border:none;outline:none;background:var(--card);border-radius:16px;padding:11px 15px;font-size:14.5px;color:var(--text);font-family:inherit;box-shadow:inset 0 0 0 1px var(--line);-webkit-appearance:none;appearance:none;}
 .inputbar textarea{resize:none;line-height:1.45;max-height:96px;overflow-y:auto;}
@@ -336,7 +336,7 @@ svg [fill="currentColor"]{stroke:none;}
 .toolbar .tb:active{background:var(--card);}
 .toolbar .holdbtn.on{background:var(--accent,#859ecb);color:#fff;}
 .toolbar .holdbtn.on::after{content:"连发";position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:9px;background:var(--accent,#859ecb);color:#fff;padding:1px 5px;border-radius:6px;white-space:nowrap;}
-.inputbar .send{padding:0 16px;height:38px;border-radius:14px;background:var(--bubble-me);color:#fff;font-weight:700;font-size:14px;border:none;cursor:pointer;box-shadow:0 4px 12px rgba(120,140,255,.35);font-family:inherit;}
+.inputbar .send{padding:0 16px;height:38px;border-radius:14px;background:var(--bubble-me);color:#fff;font-weight:700;font-size:14px;border:none;cursor:pointer;box-shadow:0 4px 12px rgba(120,140,255,.35);font-family:inherit;white-space:nowrap;flex:0 0 auto;word-break:keep-all;line-height:38px;}
 .quotebar{flex:0 0 auto;display:flex;align-items:flex-start;gap:8px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line);}
 .quotebar .qb-txt{flex:1;font-size:12.5px;color:var(--sub);line-height:1.4;white-space:pre-wrap;word-break:break-word;border-left:3px solid var(--accent,#859ecb);padding-left:8px;max-height:80px;overflow-y:auto;}
 .quotebar .qb-x{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub);background:var(--card);cursor:pointer;}
@@ -2311,7 +2311,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="153";
+window.__YZ_BUILD="155";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -5655,6 +5655,17 @@ function yzBuildPlan(opt){
     for(var _g=0;_g<8;_g++){ var f=pool[Math.floor(Math.random()*pool.length)]; var r=f(); if(r)return r; }
     return _mkMain();
   }
+  if(opt&&opt.once){
+    var _op=[];
+    var _m0=_mkMain(); if(_m0)_op.push(_m0);
+    var _pool0=[];
+    var _vc0=_mkVoice(); if(_vc0)_pool0.push(_vc0);
+    var _pk0=_mkPack(); if(_pk0)_pool0.push(_pk0);
+    var _kj0=_mkKao(); if(_kj0)_pool0.push(_kj0);
+    if(_pool0.length)_op.push(_pool0[Math.floor(Math.random()*_pool0.length)]);
+    if(!_op.length){ var _fb0=_mkMain()||_mkVoice(); if(_fb0)_op.push(_fb0); }
+    return _op;
+  }
   var n=_minN+Math.floor(Math.random()*(_maxN-_minN+1));
   var plan=[]; var used=0;
   if(_roll(_mainP)){
@@ -6418,6 +6429,13 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{ v:'155', items:[
+  '聊天区底部留白收紧，最后一条消息紧贴输入栏',
+  '输入栏上边距减小，与聊天区衔接',
+  '发送按钮禁止换行，保持横向',
+  '一起听、五子棋、井字棋回复改为：一条主字卡 + 随机一条（语音/表情包/颜文字）',
+  '简讯聊天逻辑保持原样'
+] },
 { v:'153', items:[
   '一起听播放顺序按钮换成网易云风格的三态图标（顺序/单曲循环/随机）',
   '一起听计时改为小时制，不足一小时仍显示分钟',
@@ -10030,7 +10048,7 @@ function listenReply(){
       window.__yzComboCount=_cmin+Math.floor(Math.random()*(_cmax-_cmin+1));
     }
   }catch(e){}
-  var plan=(typeof yzBuildPlan==='function')?yzBuildPlan({cid:yzListenOpt().cid}):[];
+  var plan=(typeof yzBuildPlan==='function')?yzBuildPlan({cid:yzListenOpt().cid,once:true}):[];
   try{ if(typeof listenMaybePat==='function')listenMaybePat(); }catch(e){}
   var _quoteRef=null;
   try{
@@ -10516,7 +10534,7 @@ function gmkReplyLater(){
   var gap=(typeof sendGapMs==='function')?sendGapMs():delay;
   _gmk.typing=true; if($('#gomoku')&&$('#gomoku').classList.contains('active'))gmkChatRender();
   setTimeout(function(){
-    var _plan=(typeof yzBuildPlan==='function')?yzBuildPlan({cid:_gmk.cid}):[];
+    var _plan=(typeof yzBuildPlan==='function')?yzBuildPlan({cid:_gmk.cid,once:true}):[];
     _plan.forEach(function(item,idx){
       (function(it,k){
         setTimeout(function(){
@@ -10943,7 +10961,7 @@ function tttReplyLater(){
   var gap=(typeof sendGapMs==='function')?sendGapMs():delay;
   _ttt.typing=true; if($('#ttt')&&$('#ttt').classList.contains('active'))tttChatRender();
   setTimeout(function(){
-    var _plan=(typeof yzBuildPlan==='function')?yzBuildPlan({cid:_ttt.cid}):[];
+    var _plan=(typeof yzBuildPlan==='function')?yzBuildPlan({cid:_ttt.cid,once:true}):[];
     _plan.forEach(function(item,idx){
       (function(it,k){
         setTimeout(function(){
