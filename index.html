@@ -2318,7 +2318,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 
 
 <script id="appjs">
-window.__YZ_BUILD="162";
+window.__YZ_BUILD="163";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -6442,6 +6442,11 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{ v:'163', items:[
+  '点赞评论改成只针对你新发的那条动态：发出去当场掷骰子，不再回头翻旧动态',
+  '梦角点赞延迟改成 4 秒，评论延迟改成 8 秒',
+  '他点过赞、评过论的旧动态不再被回溯处理',
+]},
 { v:'162', items:[
   '修好梦角点赞、评论概率失效：设成 0 不再被当成 50',
   '转账金额输入框加高变宽，不再又小又扁',
@@ -8947,8 +8952,38 @@ function confirmMoment(){
   const img=($('#moImg').value||'').trim();
   closeSheet2('moSendSheet');
   D.moments=D.moments||[];
-  D.moments.push({id:'m'+Date.now(),from:'me',cid:yzChCur('viewMomentId'),text:t,img:img,time:nowStr(),likedBy:[],comments:[]});try{yzFavTry('moment',D.moments[D.moments.length-1],nowStr(),'favMomentRate');}catch(e){}
+  var _newId='m'+Date.now();
+  D.moments.push({id:_newId,from:'me',cid:yzChCur('viewMomentId'),text:t,img:img,time:nowStr(),likedBy:[],comments:[]});try{yzFavTry('moment',D.moments[D.moments.length-1],nowStr(),'favMomentRate');}catch(e){}
   save();renderMoments();
+  /* 新发这条当场掷骰：要不要点赞（延4秒）、要不要评论（延8秒） */
+  try{ yzNewMomentRoll(_newId); }catch(e){}
+}
+/* 只给刚发出去的这条动态掷一次骰子，不再回头看旧动态 */
+function yzNewMomentRoll(id){
+  var m=(D.moments||[]).find(function(x){return x.id===id;});
+  if(!m)return;
+  var _lr=(D.momLikeRate===undefined||D.momLikeRate==='')?50:(parseFloat(D.momLikeRate)||0);
+  var _cr=(D.commentRate===undefined||D.commentRate==='')?50:(parseFloat(D.commentRate)||0);
+  /* 点赞：延 4 秒 */
+  if(Math.random()*100<_lr){
+    setTimeout(function(){
+      try{
+        var _mm=(D.moments||[]).find(function(x){return x.id===id;}); if(!_mm)return;
+        _mm.likedBy=_mm.likedBy||[];
+        if(_mm.likedBy.includes('him'))return;
+        _mm.likedBy.push('him');
+        try{ yzTopNotice(yzChNick(_mm&&_mm.cid)+' 赞了你的动态','',function(){ try{ openMoment(_mm.id); }catch(e){} },2400,yzChAvatar(_mm&&_mm.cid)||''); }catch(e){}
+        save();
+        if($('#moments').classList.contains('active')){ try{ if(!yzMomRefreshOne(id)) renderMoments(); }catch(e){} }
+      }catch(e){}
+    },4000);
+  }
+  /* 评论：延 8 秒 */
+  if(Math.random()*100<_cr){
+    setTimeout(function(){
+      try{ var _m2=(D.moments||[]).find(function(x){return x.id===id;}); if(_m2&&!_m2.himReplied)momReply(_m2,true); }catch(e){}
+    },8000);
+  }
 }
 /* 只重画指定那一条动态，避免点个赞就全量重绘导致卡 */
 function yzMomRefreshOne(id){
@@ -9129,50 +9164,8 @@ function momReply(m,skipRate){
   try{ yzTopNotice(_isReply?(yzChNick(m&&m.cid)+' 回复了你的评论'):(yzChNick(m&&m.cid)+' 评论了你的动态'),(last||'').slice(0,30),null,2600); }catch(e){}
 }
 function maybeMomInteract(){
-  /* 点赞和评论分开选：已评论过的动态仍可被点赞，不再整条出局 */
-  var _mine=(D.moments||[]).filter(function(m){return m.from==='me';});
-  if(!_mine.length)return;
-  var _canCmt=_mine.filter(function(m){return !m.himReplied;});
-  var _canLike=_mine.filter(function(m){return !(m.likedBy||[]).includes('him');});
-  if(!_canCmt.length&&!_canLike.length)return;
-  var m=_canCmt.length?_canCmt[Math.floor(Math.random()*_canCmt.length)]:_canLike[Math.floor(Math.random()*_canLike.length)];
-  if(!m)return;
-  var _lr=(D.momLikeRate===undefined||D.momLikeRate==='')?50:(parseFloat(D.momLikeRate)||0);
-  var _cr=(D.commentRate===undefined||D.commentRate==='')?50:(parseFloat(D.commentRate)||0);
-  var did=false;
-  if(_canLike.length&&Math.random()*100<_lr){
-    did=true;
-    var _lm=_canLike[Math.floor(Math.random()*_canLike.length)];
-    m=_lm;
-    m.likedBy=m.likedBy||[];
-    if(!m.likedBy.includes('him')){
-      var _lkId=m.id;
-      /* 点赞固定延迟 2 秒 */
-      setTimeout(function(){
-        try{
-          var _mm=(D.moments||[]).find(function(x){return x.id===_lkId;}); if(!_mm)return;
-          _mm.likedBy=_mm.likedBy||[];
-          if(_mm.likedBy.includes('him'))return;
-          _mm.likedBy.push('him');
-          try{ yzTopNotice(yzChNick(_mm&&_mm.cid)+' 赞了你的动态','',function(){ try{ openMoment(_mm.id); }catch(e){} },2400,yzChAvatar(_mm&&_mm.cid)||''); }catch(e){}
-          save();
-          if($('#moments').classList.contains('active')){ try{ if(!yzMomRefreshOne(_lkId)) renderMoments(); }catch(e){} }
-        }catch(e){}
-      },2000);
-    }
-  }
-  if(_canCmt.length&&Math.random()*100<_cr){
-    did=true;
-    var _cm0=_canCmt[Math.floor(Math.random()*_canCmt.length)];
-    var _cmId=_cm0.id;
-    /* 评论固定延迟 4 秒 */
-    setTimeout(function(){
-      try{ var _m2=(D.moments||[]).find(function(x){return x.id===_cmId;}); if(_m2&&!_m2.himReplied)momReply(_m2,true); }catch(e){}
-    },4000);
-  }
-  if(!did){
-    /* 两个概率都没中，就不互动 */
-  }
+  /* 只看新发的动态：发出去那一刻就掷过骰子，这里不再回头翻旧动态 */
+  return;
 }
 function startListenLoop(){
   if(listenTimer)clearInterval(listenTimer);
