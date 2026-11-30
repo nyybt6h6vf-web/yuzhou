@@ -1709,12 +1709,6 @@ svg [fill="currentColor"]{stroke:none;}
   <div class="screen" id="letters">
     <div class="statusbar apple" id="letterBar"><span id="letTimeTop">9:41</span><span class="right">100%</span></div>
     <div class="navbar"><div class="back" onclick="go('home')">‹</div><div class="title">来信</div><div class="act" onclick="markAllLettersRead()" style="margin-right:12px;font-size:13px">一键已读</div><div class="act" onclick="writeLetter()">＋ 写信</div></div>
-    <div class="cattabs sub" id="letterCats" style="padding:2px 14px 8px">
-      <div class="cattab on" data-lcat="all" onclick="yzLetterCat(this)">总信封</div>
-      <div class="cattab" data-lcat="him" onclick="yzLetterCat(this)">梦角的信封</div>
-      <div class="cattab" data-lcat="me" onclick="yzLetterCat(this)">我的信封</div>
-      <div class="cattab" id="letterCharaTab" style="display:none"></div>
-    </div>
     <div class="letter-list" id="letterList"></div>
   </div>
 
@@ -2317,7 +2311,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="156";
+window.__YZ_BUILD="155";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -6435,14 +6429,6 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
-{ v:'156', items:[
-  '修好写信列表：我写给梦角的信不再露出正文，改为显示「我的昵称 给 梦角昵称 写了一封信」',
-  '来信页新增分类按钮：总信封、梦角的信封、我的信封',
-  '总信封：我和梦角写的信按时间混排',
-  '梦角的信封：只显示梦角写的信，按时间排序',
-  '我的信封：只显示我写的信，按时间排序',
-  '多梦角时可切换梦角，只查看该梦角与我的往来信件'
-] },
 { v:'155', items:[
   '聊天区底部留白收紧，最后一条消息紧贴输入栏',
   '输入栏上边距减小，与聊天区衔接',
@@ -6888,57 +6874,10 @@ if(!window.__yzLetterDelDeleg){
     }catch(_){}
   },true);
 }
-function yzLetterCat(el){
-  try{
-    var v=(el&&el.getAttribute)?el.getAttribute('data-lcat'):'all';
-    D.letterCat=(v==='him'||v==='me')?v:'all';
-    save();
-    var box=document.getElementById('letterCats');
-    if(box){ [].slice.call(box.querySelectorAll('[data-lcat]')).forEach(function(x){ x.classList.toggle('on',x.getAttribute('data-lcat')===D.letterCat); }); }
-    renderLetters();
-  }catch(e){}
-}
-function yzLetterCatName(cid){
-  var ch=(D.charas||[]).find(function(c){return String(c.id)===String(cid);});
-  return ch?(ch.nick||'梦角'):'梦角';
-}
-function yzLetterPickChar(){
-  try{
-    var list=(D.charas||[]);
-    if(!list.length){ toast('还没有梦角'); return; }
-    yzChPick('viewLetterId');
-  }catch(e){}
-}
-function yzLetterSyncCat(){
-  try{
-    var box=document.getElementById('letterCats'); if(!box)return;
-    [].slice.call(box.querySelectorAll('[data-lcat]')).forEach(function(x){ x.classList.toggle('on',x.getAttribute('data-lcat')===(D.letterCat||'all')); });
-    var tab=document.getElementById('letterCharaTab');
-    if(!tab)return;
-    var many=((D.charas||[]).length>1);
-    if(many){
-      tab.style.display='';
-      tab.textContent=yzLetterCatName(yzChCur('viewLetterId'))+' ›';
-      tab.setAttribute('onclick','yzLetterPickChar()');
-      tab.removeAttribute('data-lcat');
-    }else{
-      tab.style.display='none';
-    }
-  }catch(e){}
-}
 function renderLetters(){
   const l=$('#letterList');if(!l)return;l.innerHTML='';
-  try{ yzLetterSyncCat(); }catch(e){}
-  var all=(D.letters||[]).slice();
-  /* 多梦角：只看当前选中梦角的信 */
-  try{ if(((D.charas||[]).length)>1){ var _cid=yzChCur('viewLetterId'); if(_cid) all=all.filter(function(x){return String(x.cid)===String(_cid);}); } }catch(e){}
-  var cat=D.letterCat||'all';
-  if(cat==='him')all=all.filter(function(x){return String(x.from)==='him';});
-  else if(cat==='me')all=all.filter(function(x){return String(x.from)==='me';});
-  /* 按时间排序：有 _t 用 _t，没有就保持原顺序不倒 */
-  all.sort(function(a,b){ return (Number(a._t)||0)-(Number(b._t)||0); });
-  var list=all.reverse();
-  if(!list.length){l.innerHTML='<div class="empty">'+(cat==='all'?'还没有来信。':(cat==='him'?'梦角还没有给你写信。':'你还没有写过信。'))+'</div>';return;}
+  var list=(D.letters||[]).slice().reverse();
+  if(!list.length){l.innerHTML='<div class="empty">还没有来信。</div>';return;}
   list.forEach(lt=>{
     /* 已读判定：我写的信 → 只有梦角回复了才算已读；梦角写的信 → 我看了就算已读 */
     var _rd=!!lt.read;
@@ -6948,7 +6887,7 @@ function renderLetters(){
     l.insertAdjacentHTML('beforeend',
       `<div class="letter-item" onclick="openLetter('${lt.id}')">
         <div class="lh">${esc(lt.from==='me'?(D.myNick||'我')+' 写给 '+yzChNick(lt.cid):yzChNick(lt.cid)+' 写给你')} · ${esc(lt.time||'')} · <span style="color:${_rdColor};font-weight:${_rdWeight}">${_rdText}</span></div>
-        <div class="lt">${esc(lt.isReply?(lt.from==='me'?('我回复了'+yzChNick(lt.cid)+'的信'):(yzChNick(lt.cid)+'回复了你的信')):(lt.from==='him'?(yzChNick(lt.cid)+'给你写了一封信'):((D.myNick||'我')+' 给 '+yzChNick(lt.cid)+' 写了一封信')))}</div>
+        <div class="lt">${esc(lt.isReply?(lt.from==='me'?('我回复了'+yzChNick(lt.cid)+'的信'):(yzChNick(lt.cid)+'回复了你的信')):(lt.from==='him'?(yzChNick(lt.cid)+'给你写了一封信'):(lt.preview||'（空信）')))}</div>
         <div><span class="lfav favbtn" data-favbtn="1" data-favtype="letter" data-favid="${lt.id}">☆ 收藏</span><span class="lfav ldel" data-ldelbtn="1" data-ldelid="${lt.id}">删除</span></div>
       </div>`);
   });
