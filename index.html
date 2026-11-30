@@ -2259,7 +2259,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="135";
+window.__YZ_BUILD="136";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -11078,7 +11078,7 @@ function importCards(inp){
       D.cards=_dd.list;
       var add=D.cards.length-_before;
       if(add<0)add=0;
-      save();renderCards();yzCardToast(add,_dd.dup);
+      yzCardCommit();renderCards();yzCardToast(add,_dd.dup);
     }catch(e){toast('导入失败：'+e.message);}
     inp.value='';
   };
@@ -11218,6 +11218,15 @@ function _yzToastBind(el){
 function toast(t){
   _yzToastShow(t);
 }
+/* 把 D.cards 写回当前梦角的当前分类（D.cards 只是引用，赋值不会同步） */
+function yzCardCommit(){
+  try{
+    var lib=yzCardLib();
+    var t=D.cardLibCurType||'main';
+    lib[t]=D.cards||[];
+    save();
+  }catch(e){}
+}
 /* 字卡去重：严格逐字比对（不 trim 内部、不忽略标点），完全相同才算重复 */
 function yzCardDedup(list){
   var seen=Object.create(null);
@@ -11235,6 +11244,19 @@ function yzCardDedup(list){
 function yzCardToast(added,dup){
   var msg='已添加'+added+'张字卡'+(dup>0?('，去除了'+dup+'条重复'):'');
   try{ _yzToastShow(msg,3000); }catch(e){ try{ toast(msg); }catch(e2){} }
+  /* 保险：确保提示真的出来了 */
+  try{
+    setTimeout(function(){
+      var el=document.getElementById('yzToast');
+      if(!el){
+        var d=document.createElement('div');
+        d.textContent=msg;
+        d.style.cssText='position:fixed;left:50%;bottom:16%;transform:translateX(-50%);background:rgba(28,30,36,.86);color:#fff;font-size:13.5px;padding:11px 18px;border-radius:16px;z-index:2147483647;max-width:80%;text-align:center;';
+        document.body.appendChild(d);
+        setTimeout(function(){ try{d.parentNode.removeChild(d);}catch(e){} },3000);
+      }
+    },30);
+  }catch(e){}
 }
 function addCardPrompt(){
   askMulti('添加字卡','',function(t){
@@ -11247,11 +11269,11 @@ function addCardPrompt(){
     var _b2=D.cards.length;
     D.cards=_dd2.list;
     var _add2=D.cards.length-_b2; if(_add2<0)_add2=0;
-    save();renderCards();yzCardToast(_add2,_dd2.dup);
+    yzCardCommit();renderCards();yzCardToast(_add2,_dd2.dup);
   },'每条一行，可以一次加很多条，重复的会自动去掉。');
 }
-function delCard(i){D.cards.splice(i,1);save();renderCards();}
-function resetCards(){D.cards=DEFAULT_CARDS.slice();save();renderCards();}
+function delCard(i){D.cards.splice(i,1);yzCardCommit();renderCards();}
+function resetCards(){D.cards=DEFAULT_CARDS.slice();yzCardCommit();renderCards();}
 
 function tileValue(t){
   if(t.mode==='days'||t.mode==='count'){
