@@ -2310,7 +2310,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="150";
+window.__YZ_BUILD="151";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -6400,6 +6400,7 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+ {v:'151',d:'录音不再每次都要权限：音频通道保留复用，不再每次录完就彻底关掉'},
  {v:'150',d:'引用框改成占满整行、图片放大；录音上滑取消不再全屏变红，只有那四个字变红；输入框点击加了守护，点一下就能弹键盘'},
  {v:'149',d:'修正“对方正在输入中”压到工具栏上的位置问题；录音上滑取消改为按手指位移判定，滑出去再滑回来可以继续录音并正常发送'},
  {v:'148',d:'工具栏四个按钮换成图标并各自带框；语音改为长按 300 毫秒才开始录音、不足 1 秒不发；“对方正在输入中”不再遮住输入栏；引用信息改为先昵称再类型再图片，图片引用不再重复显示［图片］'},
@@ -6565,18 +6566,26 @@ function closeSheet2(id){const s=$('#'+id);if(s)s.classList.remove('show');}
 
 let recStart=0,recTimer=null,recCancel=false,recStartY=0;
 var _yzRec=null,_yzRecChunks=[],_yzRecStream=null,_yzRecData=null;
+function _yzGetStream(){
+  if(_yzRecStream){
+    try{ var tr=_yzRecStream.getAudioTracks(); var live=false; for(var i=0;i<tr.length;i++){ if(tr[i].readyState==='live'){ live=true; break; } } if(live) return Promise.resolve(_yzRecStream); }catch(e){}
+    _yzRecStream=null;
+  }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ return Promise.reject('unsupported'); }
+  return navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){ _yzRecStream=st; return st; });
+}
 function _yzStartRec(){
   try{
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ _yzRecData='unsupported'; return; }
     if(!window.MediaRecorder){ _yzRecData='unsupported'; return; }
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
-      if(!recStart){ try{ st.getTracks().forEach(function(t){t.stop();}); }catch(e){} return; }
-      _yzRecStream=st; _yzRecChunks=[];
+    _yzGetStream().then(function(st){
+      if(!recStart){ return; }
+      _yzRecChunks=[];
       var mt=''; try{
         var cands=['audio/mp4','audio/aac','audio/webm;codecs=opus','audio/webm'];
         for(var i=0;i<cands.length;i++){ if(MediaRecorder.isTypeSupported(cands[i])){ mt=cands[i]; break; } }
       }catch(e){}
-      try{ _yzRec = mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st); }catch(e){ _yzRec=new MediaRecorder(st); }
+      try{ _yzRec = mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st); }catch(e){ try{ _yzRec=new MediaRecorder(st); }catch(e2){ _yzRec=null; } }
+      if(!_yzRec){ _yzRecData='error'; return; }
       _yzRec.ondataavailable=function(ev){ if(ev&&ev.data&&ev.data.size) _yzRecChunks.push(ev.data); };
       _yzRec.start();
     }).catch(function(){ _yzRecData='denied'; });
@@ -6585,12 +6594,9 @@ function _yzStartRec(){
 function _yzStopRec(cancelled){
   return new Promise(function(resolve){
     try{
-      if(_yzRecStream){ try{ _yzRecStream.getTracks().forEach(function(t){t.stop();}); }catch(e){} }
-      if(!_yzRec||cancelled){ _yzRec=null; _yzRecChunks=[]; _yzRecStream=null; resolve(null); return; }
+      if(!_yzRec||cancelled){ _yzRec=null; _yzRecChunks=[]; resolve(null); return; }
       var rr=_yzRec; _yzRec=null;
       rr.onstop=function(){
-        try{ if(_yzRecStream){ _yzRecStream.getTracks().forEach(function(t){t.stop();}); } }catch(e){}
-        _yzRecStream=null;
         try{
           var blob=new Blob(_yzRecChunks,{type:(rr.mimeType||'audio/mp4')});
           _yzRecChunks=[];
