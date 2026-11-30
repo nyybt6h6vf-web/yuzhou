@@ -1845,6 +1845,7 @@ svg [fill="currentColor"]{stroke:none;}
     <div class="list">
       <div style="padding:4px 16px 10px" id="yzSetCharaTabs"></div>
       <div class="group">
+        <h4>外观</h4>
         <div class="row" onclick="yzOpenBeautySub('设置各功能背景')"><div class="lab">设置各功能背景</div><div class="chip">›</div></div>
         <div class="row" onclick="yzOpenBeautySub('锁屏')"><div class="lab">锁屏</div><div class="chip">›</div></div>
         <div class="row" onclick="yzOpenBeautySub('各美化设置')"><div class="lab">各美化设置</div><div class="chip">›</div></div><div class="row" onclick="yzOpenIconMenu()"><div class="lab">图标样式</div><div class="chip">›</div></div><div class="row"><div class="lab">头像形状</div><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><div class="chip" id="avShapeRound" onclick="setAvatarShape('round')">圆角</div><div class="chip" id="avShapeSquare" onclick="setAvatarShape('square')">方形</div></div></div><div class="row"><div class="lab">主题模式</div>
@@ -2310,7 +2311,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="152";
+window.__YZ_BUILD="153";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -6417,6 +6418,15 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{ v:'153', items:[
+  '一起听播放顺序按钮换成网易云风格的三态图标（顺序/单曲循环/随机）',
+  '一起听计时改为小时制，不足一小时仍显示分钟',
+  '设置页美化区最前面新增「外观」标题',
+  '美化方案补齐遗漏项：头像显示方式、图标样式与图标颜色，全部纳入保存与恢复',
+  '美化方案应用时全面刷新：头像规则、气泡形状、字体、信封背景一并生效',
+  '美化方案快照改为深拷贝，避免后续改动污染已存方案',
+  '应用方案时对方案中缺失的字段强制清空，确保真正覆盖旧方案'
+] },
  {v:'152',d:'输入框后半段空白区域点不动的问题：输入框强制铺满，并且点整条输入栏的任何位置都能弹键盘'},
  {v:'151',d:'录音不再每次都要权限：音频通道保留复用，不再每次录完就彻底关掉'},
  {v:'150',d:'引用框改成占满整行、图片放大；录音上滑取消不再全屏变红，只有那四个字变红；输入框点击加了守护，点一下就能弹键盘'},
@@ -9168,9 +9178,11 @@ function lisMetaText(){
   var ch=lisBoundChara(); var nm=ch?((ch.nick)||'梦角'):'梦角';
   var dist=(D.lisDistance||'').trim();
   var ms=lisElapsedMs();
-  var mins=Math.floor(ms/60000);
+  var hrs=Math.floor(ms/3600000);
+  var min=Math.floor((ms%3600000)/60000);
   var dpart = dist? ('当前距离'+nm+' '+dist+'，') : '';
-  return dpart+'已一起听 '+nm+' <b>'+mins+'</b> 分钟';
+  var tpart = hrs>0 ? (hrs+' 小时 '+min+' 分钟') : (min+' 分钟');
+  return dpart+'已一起听 '+nm+' <b>'+tpart+'</b>';
 }
 function yzLisTickMeta(){
   try{
@@ -9353,9 +9365,9 @@ function cycleListenMode(){
 }
 function yzCycleModeQuick(){ cycleListenMode(); }
 function yzModeSvg(m){
-  if(m==='single')return '<svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><text x="10" y="15.5" font-size="8" fill="currentColor" stroke="none" font-weight="700">1</text></svg>';
-  if(m==='random')return '<svg viewBox="0 0 24 24"><path d="M3 6h13"/><path d="M3 12h13"/><path d="M3 18h9"/><path d="M18 15l3 3-3 3"/><circle cx="19" cy="7" r="2"/></svg>';
-  return '<svg viewBox="0 0 24 24"><path d="M3 6h13"/><path d="M3 12h13"/><path d="M3 18h9"/><path d="M18 15l3 3-3 3"/></svg>';
+  if(m==='single')return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5l3.5 3.5L17 9.5"/><path d="M20.5 6H7a4 4 0 0 0-4 4v1"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M3.5 18H17a4 4 0 0 0 4-4v-1"/><text x="12" y="14.5" font-size="7" fill="currentColor" stroke="none" font-weight="700" text-anchor="middle">1</text></svg>';
+  if(m==='random')return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h4l10 11h4"/><path d="M3 17.5h4l3-3.3"/><path d="M14 9.6l1-1.1h6"/><path d="M18.5 5.5L21 8l-2.5 2.5"/><path d="M18.5 14.5L21 17l-2.5 2.5"/></svg>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h14"/><path d="M3 11.5h14"/><path d="M3 17h8"/><path d="M13 17h8"/><path d="M18.5 14.5l3 3-3 3"/></svg>';
 }
 function yzRefreshModeUI(){
   var m=_lisMode();
@@ -12402,10 +12414,15 @@ function scheduleApply(){
 _applyTimer=setTimeout(()=>{_applyTimer=null;applyCustom();},800);
 }
 /* ===== 美化方案槽位 ===== */
-var YZ_BEAUTY_KEYS=['favicon','avatarShape','accentColor','theme','themeAuto','lockName','lockBg','himLetterBg','meLetterBg','lockFg','slogan','pageBg','page2Bg','chatBg','fontColor','bubbleHim','bubbleMe','tranColor','himFontColor','meFontColor','bubbleSize','chatFontSize','tranSize','momBg','bubble','fingerBg','autoDotColor','ecgColor','bubShape'];
+var YZ_BEAUTY_KEYS=['favicon','avatarShape','accentColor','theme','themeAuto','lockName','lockBg','himLetterBg','meLetterBg','lockFg','slogan','pageBg','page2Bg','chatBg','fontColor','bubbleHim','bubbleMe','tranColor','himFontColor','meFontColor','bubbleSize','chatFontSize','tranSize','momBg','bubble','fingerBg','autoDotColor','ecgColor','bubShape','avMode','appIcons','appIconColors'];
 function yzBeautySnap(){
   var o={};
-  YZ_BEAUTY_KEYS.forEach(function(k){ o[k]=(D[k]===undefined?'':D[k]); });
+  YZ_BEAUTY_KEYS.forEach(function(k){
+    var v=D[k];
+    if(v===undefined||v===null){ o[k]=''; return; }
+    if(typeof v==='object'){ try{ o[k]=JSON.parse(JSON.stringify(v)); }catch(e){ o[k]={}; } return; }
+    o[k]=v;
+  });
   return o;
 }
 function yzBeautySave(){ yzBeautyOpenSave(); }
@@ -12498,7 +12515,8 @@ function yzBeautyApply(i){
       try{
         YZ_BEAUTY_KEYS.forEach(function(k){
           if(s.data[k]!==undefined) D[k]=s.data[k];
-          else delete D[k];
+          else if(k==='appIcons'||k==='appIconColors') D[k]={};
+          else D[k]='';
         });
         save();
         /* 应用主题 */
@@ -12510,6 +12528,11 @@ function yzBeautyApply(i){
         try{ fillSettings(); }catch(e){}
         try{ applyFavicon(D.favicon||''); }catch(e){}
         try{ renderHome(); renderChat(); applyCustom(); }catch(e){}
+        try{ yzAvModeRender(); }catch(e){}
+        try{ yzMarkAvatarShape(); }catch(e){}
+        try{ yzBubShapeRender(); }catch(e){}
+        try{ yzChatBubMode(); }catch(e){}
+        try{ if(typeof yzApplyLetterBg==='function')yzApplyLetterBg(); }catch(e){}
         toast('已应用：'+(s.name||('美化'+(i+1))));
       }catch(e){ toast('应用失败'); }
     });
