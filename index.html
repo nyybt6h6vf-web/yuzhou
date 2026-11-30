@@ -869,6 +869,31 @@ svg [fill="currentColor"]{stroke:none;}
 .mo .motm{font-size:11px;color:var(--sub);}
 .mo .moc{font-size:14.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;}
 .mo .moc img{max-width:130px;border-radius:12px;margin-top:8px;display:block;}
+/* 动态九宫格 */
+.mogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:9px;}
+.mogrid.g1{grid-template-columns:minmax(0,72%);}
+.mogrid.g2{grid-template-columns:repeat(2,1fr);}
+.mogrid .mocell{position:relative;width:100%;padding-top:100%;border-radius:11px;overflow:hidden;background:rgba(127,127,127,.12);}
+.mogrid.g1 .mocell{grid-column:auto;}
+.mogrid .mocell img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:0;margin:0;}
+/* 动态编辑页 */
+#momEdit .me-wrap{padding:14px 16px 100px;}
+#momEdit textarea#meText{width:100%;box-sizing:border-box;min-height:130px;border:none;outline:none;background:transparent;resize:none;font-size:16px;line-height:1.7;color:var(--text);font-family:inherit;}
+#momEdit textarea#meText::placeholder{color:var(--sub);}
+.me-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.me-cell{position:relative;width:100%;padding-top:100%;border-radius:12px;overflow:hidden;background:rgba(127,127,127,.12);}
+.me-cell img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block;}
+.me-cell .me-del{position:absolute;right:5px;top:5px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;}
+.me-add{position:relative;width:100%;padding-top:100%;border-radius:12px;border:1.5px dashed rgba(127,127,127,.45);box-sizing:border-box;cursor:pointer;}
+.me-add span{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:300;color:var(--sub);}
+.me-tools{display:flex;align-items:center;gap:10px;margin-top:16px;}
+.me-tool{width:38px;height:38px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:19px;color:var(--text);border:1px solid var(--line);}
+.me-tool.on{background:var(--accent,#859ecb);color:#fff;border-color:transparent;}
+.me-tip{font-size:12px;color:var(--sub);margin-left:auto;}
+.me-foot{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 18px;background:var(--panel);display:flex;gap:10px;z-index:5;}
+.me-foot .b{flex:1;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;cursor:pointer;}
+.me-foot .b.cancel{background:var(--card);color:var(--sub);}
+.me-foot .b.ok{background:var(--bubble-me);color:var(--bubble-me-text,#fff);}
 .mo .moact{display:flex;gap:18px;margin-top:12px;font-size:13px;color:var(--sub);}
 .mo .moact div{cursor:pointer;}
 .mo .moact .on{color:#e0567a;}
@@ -2028,10 +2053,28 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
     <div class="navbar">
       <div class="back" onclick="go('home')">‹</div>
       <div class="title">动态</div>
-      <div class="actbtn" onclick="openMomentSend()">＋ 发动态</div>
+      <div class="actbtn" onclick="meOpen()">＋ 发动态</div>
     </div>
     <div class="momtop" id="momTopBg" onclick="pickMomBg()" ontouchstart="window.__mbT=setTimeout(function(){try{clearMomBg();}catch(e){}},650)" ontouchend="clearTimeout(window.__mbT)" ontouchmove="clearTimeout(window.__mbT)" onmousedown="window.__mbT=setTimeout(function(){try{clearMomBg();}catch(e){}},650)" onmouseup="clearTimeout(window.__mbT)" onmouseleave="clearTimeout(window.__mbT)"></div>
     <div class="moments-body" id="momentsBody"></div>
+  </div>
+
+  <div class="screen" id="momEdit">
+    <div class="statusbar"><span id="meTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="navbar"><div class="back" onclick="go('moments')">‹</div><div class="title">编辑动态</div><div style="width:26px"></div></div>
+    <div class="me-wrap">
+      <textarea id="meText" placeholder="这一刻的想法…" maxlength="2000"></textarea>
+      <div class="me-grid" id="meGrid"></div>
+      <div class="me-tools">
+        <div class="me-tool" id="meImgBtn" onclick="mePickImgs()">🖼</div>
+        <div class="me-tool" id="mePackBtn" onclick="mePickPack()">😀</div>
+        <div class="me-tip" id="meTip">可发 9 张图，或 1 个表情包</div>
+      </div>
+    </div>
+    <div class="me-foot">
+      <div class="b cancel" onclick="go('moments')">取消</div>
+      <div class="b ok" onclick="mePublish()">发布</div>
+    </div>
   </div>
 
   <div class="sheet" id="moSendSheet">
@@ -2318,7 +2361,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 
 
 <script id="appjs">
-window.__YZ_BUILD="164";
+window.__YZ_BUILD="165";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -6442,6 +6485,12 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{ v:'165', items:[
+  '发动态改成独立编辑页：点右上角加号直接进入，不再是弹窗',
+  '图片支持一次性多选，最多 9 张，选完在编辑页里能看到缩略图，可单张删除',
+  '表情包改成图标按钮，最多 1 个；表情包和图片二选一，互斥',
+  '发布后的动态按九宫格显示，图片按比例铺满格子，看得清整张',
+]},
 { v:'164', items:[
   '设置页改回原来的分组：数据、版本更新分开，小手机那块的容器补回来了',
   '版本更新说明修好滚动：后面的版本不会再看得到却滑不到',
@@ -6648,7 +6697,8 @@ function openPackPickerFor(use){
 function usePackFrom(i){
   const p=(D.packs||[])[i];if(!p)return;
   closePackSheet();
-  if(packUse==='mo'){const el=$('#moImg');if(el){el.value=p;const n=$('#moImgName');if(n)n.textContent='已选表情包';}}
+  if(packUse==='me'){ try{ meSetPack(p); }catch(e){} }
+  else if(packUse==='mo'){const el=$('#moImg');if(el){el.value=p;const n=$('#moImgName');if(n)n.textContent='已选表情包';}}
   else if(packUse==='listen'){pushListenImg('me',p);}
   else if(packUse==='gomoku'){gmkSendImg(p);}
   else if(packUse==='ttt'){tttSendImg(p);}
@@ -8906,7 +8956,12 @@ function renderMoments(){
     const av=m.from==='me'?D.avatarMe:yzChAvatar(m&&m.cid);
     const nm=m.from==='me'?(D.myNick||'我'):yzChNick(m&&m.cid);
     const avatar=av?`<img src="${av}">`:esc(nm[0]||'');
-    let img='';if(m.img)img=`<img src="${esc(m.img)}">`;
+    let img='';
+    if(m.imgs&&m.imgs.length){
+      const _n=m.imgs.length;
+      const _cls=_n===1?'mogrid g1':(_n===2?'mogrid g2':'mogrid');
+      img='<div class="'+_cls+'">'+m.imgs.map(u=>'<div class="mocell"><img src="'+esc(u)+'"></div>').join('')+'</div>';
+    }else if(m.img){ img='<img src="'+esc(m.img)+'">'; }
     const liked=(m.likedBy||[]).includes('me');
     let likeHtml='';
     if((m.likedBy||[]).length){
@@ -8952,6 +9007,90 @@ function favMomentById(id){
     yzMyFavInit(); yzMyFavAdd('moment',{id:m.id,cid:m.cid,text:m.text,src:m.img||''},m.time||'');
     toast('已收藏到我的收藏');
   }catch(e){}
+}
+/* ===== 动态编辑页 ===== */
+var meImgs=[];      /* 已选图片 dataURL 数组 */
+var mePack='';      /* 已选表情包 */
+function meOpen(){
+  meImgs=[]; mePack='';
+  var t=document.getElementById('meText'); if(t)t.value='';
+  meRenderGrid();
+  go('momEdit');
+}
+function meRenderGrid(){
+  var g=document.getElementById('meGrid'); if(!g)return;
+  var html='';
+  if(mePack){
+    html+='<div class="me-cell"><img src="'+esc(mePack)+'"><div class="me-del" onclick="meDelPack()">✕</div></div>';
+  }else{
+    for(var i=0;i<meImgs.length;i++){
+      html+='<div class="me-cell"><img src="'+meImgs[i]+'"><div class="me-del" onclick="meDelImg('+i+')">✕</div></div>';
+    }
+    if(meImgs.length<9) html+='<div class="me-add" onclick="mePickImgs()"><span>＋</span></div>';
+  }
+  g.innerHTML=html;
+  var b1=document.getElementById('meImgBtn'), b2=document.getElementById('mePackBtn'), tip=document.getElementById('meTip');
+  if(b1)b1.style.opacity=mePack?'0.35':'1';
+  if(b2)b2.style.opacity=(meImgs.length?'0.35':'1');
+  if(tip)tip.textContent=mePack?'已选 1 个表情包（不能再加图）':('可发 '+(9-meImgs.length)+' 张图，或 1 个表情包');
+}
+function meDelImg(i){ try{ meImgs.splice(i,1); meRenderGrid(); }catch(e){} }
+function meDelPack(){ mePack=''; meRenderGrid(); }
+function mePickImgs(){
+  if(mePack){ toast('已有表情包，不能再加图片'); return; }
+  if(meImgs.length>=9){ toast('最多 9 张图'); return; }
+  var inp=document.getElementById('meFile');
+  if(!inp){
+    inp=document.createElement('input');
+    inp.type='file'; inp.accept='image/*'; inp.id='meFile';
+    inp.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;width:1px;height:1px;';
+    inp.setAttribute('multiple','multiple');
+    document.body.appendChild(inp);
+    inp.addEventListener('change',meOnFiles);
+  }
+  inp.value='';
+  try{ inp.removeAttribute('capture'); }catch(e){}
+  inp.multiple=true;
+  inp.click();
+}
+function meOnFiles(e){
+  var files=Array.prototype.slice.call((e.target&&e.target.files)||[]);
+  if(!files.length)return;
+  var left=9-meImgs.length;
+  if(files.length>left) toast('最多 9 张，只取前 '+left+' 张');
+  files=files.slice(0,left);
+  var done=0,total=files.length;
+  files.forEach(function(f){
+    var r=new FileReader();
+    r.onload=function(){
+      try{ meImgs.push(String(r.result||'')); }catch(_){}
+      done++;
+      if(done>=total) meRenderGrid();
+    };
+    r.onerror=function(){ done++; if(done>=total) meRenderGrid(); };
+    try{ r.readAsDataURL(f); }catch(_){ done++; if(done>=total) meRenderGrid(); }
+  });
+}
+function mePickPack(){
+  if(meImgs.length){ toast('已有图片，不能再加表情包'); return; }
+  try{ openPackPickerFor('me'); }catch(e){}
+}
+function meSetPack(p){ mePack=p||''; meRenderGrid(); }
+function mePublish(){
+  var t=document.getElementById('meText');
+  var txt=((t&&t.value)||'').trim();
+  if(!txt && !meImgs.length && !mePack){ toast('写点什么或选张图吧'); return; }
+  D.moments=D.moments||[];
+  var _newId='m'+Date.now();
+  var mo={id:_newId,from:'me',cid:yzChCur('viewMomentId'),text:txt,img:'',time:nowStr(),likedBy:[],comments:[]};
+  if(mePack) mo.img=mePack;
+  else if(meImgs.length) mo.imgs=meImgs.slice(0);
+  D.moments.push(mo);
+  try{ yzFavTry('moment',mo,nowStr(),'favMomentRate'); }catch(e){}
+  save(); renderMoments();
+  meImgs=[]; mePack='';
+  go('moments');
+  try{ yzNewMomentRoll(_newId); }catch(e){}
 }
 function openMomentSend(){$('#moText').value='';$('#moImg').value='';const n=$('#moImgName');if(n)n.textContent='未选择';openSheet2('moSendSheet');}
 function confirmMoment(){
@@ -9026,7 +9165,13 @@ function yzMomItemHtml(id){
   var nm=m.from==='me'?(D.myNick||'我'):yzChNick(m&&m.cid);
   var avatar=av?('<img src="'+av+'">'):esc(nm[0]||'');
   var img='';
-  if(m.img) img='<img src="'+esc(m.img)+'">';
+  if(m.imgs&&m.imgs.length){
+    var _n=m.imgs.length;
+    var _cls=_n===1?'mogrid g1':(_n===2?'mogrid g2':'mogrid');
+    img='<div class="'+_cls+'">';
+    m.imgs.forEach(function(u){ img+='<div class="mocell"><img src="'+esc(u)+'"></div>'; });
+    img+='</div>';
+  }else if(m.img){ img='<img src="'+esc(m.img)+'">'; }
   var liked=(m.likedBy||[]).indexOf('me')>=0;
   var likeHtml='';
   if((m.likedBy||[]).length){
