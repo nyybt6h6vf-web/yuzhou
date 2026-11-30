@@ -2360,7 +2360,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 
 
 <script id="appjs">
-window.__YZ_BUILD="166";
+window.__YZ_BUILD="167";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -5219,6 +5219,25 @@ function yzEnsureSingleConv(cid){
   };
   if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",_bindBar);}else{_bindBar();}
   window.__yzInputBarGuard=_bindBar;
+  /* 工具栏：键盘弹着的时候也要能点，不抢输入框焦点、不收键盘 */
+  var _bindTools=function(){
+    var tb=document.querySelector('.toolbar');
+    if(tb===null||tb.__ytb)return;
+    tb.__ytb=1;
+    var _keep=function(ev){
+      try{
+        var t=ev.target;
+        var cell=t&&t.closest?t.closest('.tb'):null;
+        if(!cell)return;
+        /* 阻止默认的失焦行为，键盘不会收 */
+        ev.preventDefault();
+      }catch(e){}
+    };
+    tb.addEventListener('mousedown',_keep);
+    tb.addEventListener('touchstart',_keep,{passive:false});
+  };
+  if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",_bindTools);}else{_bindTools();}
+  window.__yzToolbarGuard=_bindTools;
 })();
 function sendText(){
   const i=$('#msgInput');
@@ -5240,7 +5259,7 @@ function toggleSendHold(){
   try{save();}catch(e){}
   var el=document.getElementById('holdBtn');
   if(el)el.classList.toggle('on',!!D.sendHold);
-  toast(D.sendHold?'已开启连发（梦角暂不回复）':'连发已关，梦角这就回你');
+  toast(D.sendHold?'连发已开启':'连发已关闭');
   if(!D.sendHold && D.sendHoldWasOn){
     D.sendHoldWasOn=false;
     try{ respond(); }catch(e){}
@@ -6433,7 +6452,7 @@ function yzPostUpdateCheck(){
     }else{
       setTimeout(function(){
         try{
-          _yzToastShow('还是旧版本 '+local+'，没更新到 '+want+'。长按 App 图标删掉重新添加一次就好了',9000);
+          _yzToastShow('还是旧版本 '+local+'，没更新到 '+want+'。待会再试试吧',9000);
         }catch(e){}
       },1800);
     }
@@ -6484,6 +6503,11 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{ v:'167', items:[
+  '键盘弹着的时候也能点连发按钮，不再一点就收起键盘',
+  '连发提示改成：开启时「连发已开启」，关闭时「连发已关闭」',
+  '更新失败提示改成「待会再试试吧」，不再让人删图标重加',
+]},
 { v:'166', items:[
   '删掉编辑页的图片图标按钮，直接点格子里的加号选图',
   '表情包图标换成线条笑脸，深色模式白色、浅色模式黑色',
