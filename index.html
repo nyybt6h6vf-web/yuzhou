@@ -181,6 +181,8 @@ svg [fill="currentColor"]{stroke:none;}
 .msg.me .bubble{background:var(--bubble-me);color:var(--bubble-me-text);border-top-right-radius:6px;}
 .sys{align-self:center;background:rgba(140,145,175,.16);color:var(--sub);font-size:11.5px;border-radius:12px;padding:5px 12px;text-align:center;max-width:80%;}
 .yz-timebar{display:flex;justify-content:center;margin:10px 0 6px;}
+.yz-mt{font-size:10.5px;color:var(--sub);opacity:.72;line-height:1.4;margin-top:3px;padding:0 2px;}
+.msg.me .yz-mt{text-align:right;}
 .yz-timebar span{background:rgba(140,145,175,.18);color:var(--sub);font-size:11px;border-radius:10px;padding:3px 12px;text-align:center;max-width:86%;}
 .gmk-chat .yz-timebar,.gb-chat .yz-timebar{margin:8px 0 4px;}
 /* ===== 简讯页：仿 iOS 短信（重写） ===== */
@@ -1810,15 +1812,15 @@ svg [fill="currentColor"]{stroke:none;}
       </div>
       <div class="group">
         <h4>互动概率</h4>
-        <div class="row"><div class="lab">字卡回复间隔（秒）</div><input type="number" id="setDelay" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">连发间隔（秒）</div><input type="number" id="setSendGap" oninput="saveProfile()" style="max-width:80px"></div>
+        <div class="row"><div class="lab">字卡回复间隔（秒）</div><input type="number" id="rgDelayMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px;text-align:center"><span style="margin:0 7px;color:var(--sub);font-size:14px">～</span><input type="number" id="rgDelayMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px;text-align:center"></div>
+        <div class="row"><div class="lab">连发间隔（秒）</div><input type="number" id="rgSendGapMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px;text-align:center"><span style="margin:0 7px;color:var(--sub);font-size:14px">～</span><input type="number" id="rgSendGapMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px;text-align:center"></div>
         <div class="row"><div class="lab">最少连发条数</div><input type="number" id="setMin" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">最多连发条数</div><input type="number" id="setMax" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">拼字卡触发概率（%）</div><input type="number" id="setComboRate" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">拼字卡最少张数</div><input type="number" id="setComboMin" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">拼字卡最多张数</div><input type="number" id="setComboMax" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">引用回复概率（%）</div><input type="number" id="setQuoteRate" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">回复问卷时长（秒）</div><input type="number" id="setAskDelay" oninput="saveProfile()" style="max-width:80px"></div>
+        <div class="row"><div class="lab">回复问卷时长（秒）</div><input type="number" id="rgAskDelayMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px;text-align:center"><span style="margin:0 7px;color:var(--sub);font-size:14px">～</span><input type="number" id="rgAskDelayMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="width:62px;text-align:center"></div>
         <div class="row"><div class="lab">日记间隔（分钟）</div><input type="number" id="setDiaryGap" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">日记最少句数</div><input type="number" id="setDiaryMin" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">日记最多句数</div><input type="number" id="setDiaryMax" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
@@ -2251,7 +2253,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="124";
+window.__YZ_BUILD="125";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -4731,16 +4733,14 @@ function renderChat(){
       if(!m._t)m._t=clockStr();
       var _nx2=D.msgs[i+1];
       var _isLast2=(!_nx2)||(_nx2.from!=='him')||(_nx2.type==='sept')||(_nx2.type==='sys')||(_nx2.type==='pat');
-      if(_isLast2){ himStamp=`<div class="readtag himstamp">${esc(m._t)}</div>`; }
+      himStamp=`<div class="readtag himstamp">${esc(m._t)}</div>`;
     }
     let meStamp='';
     if(me){
       if(!m._t)m._t=clockStr();
       var _nx=D.msgs[i+1];
       var _isLast=(!_nx)||(_nx.from!=='me')||(_nx.type==='sept')||(_nx.type==='sys')||(_nx.type==='pat');
-      if(_isLast){
-        meStamp=`<div class="readtag mestamp">${D.readOn?'<span class="meread">已读</span>':''}${esc(m._t)}</div>`;
-      }
+      meStamp=`<div class="readtag mestamp">${(_isLast&&D.readOn)?'<span class="meread">已读</span>':''}${esc(m._t)}</div>`;
     }
     let quoteHtml='';
     if(m.quote&&m.quote.brief){
@@ -5030,6 +5030,14 @@ function yzNeedStamp(prevMs, curMs, lastStampMs, gapMs){
   if(curMs-lastStampMs >= (gapMs||30*60*1000))return true;
   return false;
 }
+function yzShortTime(t){
+  try{
+    if(!t) return "";
+    var a=String(t).split(":");
+    if(a.length<2) return "";
+    return a[0]+":"+a[1];
+  }catch(e){ return ""; }
+}
 function yzStampHtml(ms){
   return '<div class="yz-timebar"><span>'+esc(yzFmtStamp(ms))+'</span></div>';
 }
@@ -5063,8 +5071,8 @@ function yzReadChatSettingsLive(){
     try{ if(!_setOpen){ var _sb=document.getElementById('setSub'); _setOpen=!!(_sb&&_sb.classList.contains('active')); } }catch(e){}
     if(!_setOpen)return;
     function rd(id,key,min,max){ var el=document.getElementById(id); if(!el)return; var v=String(el.value).trim(); if(v==='')return; var n=parseFloat(v); if(!isFinite(n))return; if(min!=null)n=Math.max(min,n); if(max!=null)n=Math.min(max,n); D[key]=n; }
-    rd('setDelay','delay',0);
-    rd('setSendGap','sendGap',0);
+    rgReadPair('Delay','delay');
+    rgReadPair('SendGap','sendGap');
     rd('setMin','sendMin',1);
     rd('setMax','sendMax',1);
     rd('setQuoteRate','quoteRate',0,100);
@@ -5072,11 +5080,42 @@ function yzReadChatSettingsLive(){
     /* 主字卡回复概率：不再实时从输入框读，改由输入框 change 事件显式保存（避免 iOS 输入中间态把值写坏） */
     rd('setEmojiMixRate','emojiMixRate',0,100);
     try{var _em=document.getElementById('setEmojiMix'); if(_em)_em.value=String(parseInt(D.emojiMix)||0);}catch(e){}
-    rd('setAskDelay','askDelay',0);
+    rgReadPair('AskDelay','askDelay');
   }catch(e){}
 }
-function replyDelayMs(){const d=parseFloat(D.delay);return (isFinite(d)&&d>=0?d:1.2)*1000;}
-function sendGapMs(){const d=parseFloat(D.sendGap!=null?D.sendGap:D.delay);return (isFinite(d)&&d>=0?d:(parseFloat(D.delay)||1.2))*1000;}
+/* 区间取值：有 Min/Max 就随机，否则退回单值 */
+function rgv(key,def){
+  var a=parseFloat(D[key+"Min"]), b=parseFloat(D[key+"Max"]);
+  if(!isFinite(a)) a=parseFloat(D[key]);
+  if(!isFinite(a)) a=def;
+  if(!isFinite(b)) b=a;
+  if(b<a){var t=a;a=b;b=t;}
+  if(b<=a) return a;
+  return a+Math.random()*(b-a);
+}
+/* 从两个框读取并保存到 D */
+function rgReadPair(pre,key){
+  try{
+    var em=document.getElementById("rg"+pre+"Min"), ex=document.getElementById("rg"+pre+"Max");
+    if(em){ var v=String(em.value).trim(); if(v!==""){ var f=parseFloat(v); if(isFinite(f)&&f>=0) D[key+"Min"]=f; } }
+    if(ex){ var w=String(ex.value).trim(); if(w!==""){ var g=parseFloat(w); if(isFinite(g)&&g>=0) D[key+"Max"]=g; } }
+    if(D[key+"Min"]!==undefined&&D[key+"Max"]!==undefined&&D[key+"Max"]<D[key+"Min"]){ var t=D[key+"Min"]; D[key+"Min"]=D[key+"Max"]; D[key+"Max"]=t; }
+  }catch(e){}
+}
+/* 回填两个框 */
+function rgFillPair(pre,key,def){
+  try{
+    var base=(D[key]===undefined||D[key]===null||D[key]==="")?def:parseFloat(D[key]);
+    if(!isFinite(base)) base=def;
+    var a=(D[key+"Min"]===undefined||D[key+"Min"]==="")?base:parseFloat(D[key+"Min"]);
+    var b=(D[key+"Max"]===undefined||D[key+"Max"]==="")?base:parseFloat(D[key+"Max"]);
+    if(!isFinite(a)) a=base; if(!isFinite(b)) b=base;
+    var em=document.getElementById("rg"+pre+"Min"), ex=document.getElementById("rg"+pre+"Max");
+    if(em) em.value=a; if(ex) ex.value=b;
+  }catch(e){}
+}
+function replyDelayMs(){const d=rgv("delay",1.2);return (isFinite(d)&&d>=0?d:1.2)*1000;}
+function sendGapMs(){var d=rgv("sendGap",rgv("delay",1.2));return (isFinite(d)&&d>=0?d:1.2)*1000;}
 function nextCount(){
   const minN=Math.max(1,parseInt(D.sendMin)||1);
   const maxN=Math.max(minN,parseInt(D.sendMax)||1);
@@ -5445,10 +5484,6 @@ function yzBuildPlan(opt){
 function respond(){
   // 实时读设置框，避免 D.delay 被 fillSettings 旧值覆盖导致时长不符
   try{ yzReadChatSettingsLive(); }catch(e){}
-  var el=$('#setDelay');
-  if(el&&String(el.value).trim()!==''){ var _v1=parseFloat(el.value); if(isFinite(_v1)&&_v1>=0)D.delay=_v1; }
-  var gas=$('#setSendGap');
-  if(gas&&String(gas.value).trim()!==''){ var _v2=parseFloat(gas.value); if(isFinite(_v2)&&_v2>=0)D.sendGap=_v2; }
   // 群聊：每个梦角各自判断是否发言、各自连发条数
   var _cv=yzCurConv();
   if(_cv&&_cv.type==='group'){ respondGroup(_cv); return; }
@@ -6215,7 +6250,7 @@ function sendPackFromChat(i){
   closePackSheet();
   push({from:'me',type:'img',src:p});
   if(D.sendHold) return;
-  setTimeout(function(){ if(!D.sendHold) himSay(); },Math.max(300,(D.delay||1.2)*1000));
+  setTimeout(function(){ if(!D.sendHold) himSay(); },0);
 }
 function openSheet2(id){const s=$('#'+id);if(s)s.classList.add('show');}
 function closeSheet2(id){const s=$('#'+id);if(s)s.classList.remove('show');}
@@ -8019,7 +8054,7 @@ function yzAskTyping(on){
 }
 function scheduleAskReply(idx,convId,charId,aqid){
   var _cid=(charId!==undefined&&charId!==null&&charId!=='')?charId:yzCtxCharId();
-  var sec=yzCfg(_cid,'askDelay',15);
+  var sec=rgv('askDelay',15);
   sec=parseFloat(sec); if(isNaN(sec))sec=15;
   if(sec<1)sec=1;
   var ms=Math.round(sec*1000);
@@ -9585,10 +9620,6 @@ function listenMaybePat(){
 }
 function listenReply(){
   try{ yzReadChatSettingsLive(); }catch(e){}
-  var el=document.getElementById('setDelay');
-  if(el&&String(el.value).trim()!==''){D.delay=parseFloat(el.value);}
-  var gas=document.getElementById('setSendGap');
-  if(gas&&String(gas.value).trim()!==''){D.sendGap=parseFloat(gas.value);}
   var delay=(typeof replyDelayMs==='function')?replyDelayMs():((parseFloat(D.delay)||1.2)*1000);
   if(!(delay>=0))delay=1200;
   var gap=(typeof sendGapMs==='function')?sendGapMs():delay;
@@ -11617,10 +11648,8 @@ function fillSettings(){
   try{yzBeautyRender();}catch(e){}
   try{if(yzSafeEl('themeAutoChip'))yzSafeEl('themeAutoChip').textContent=D.themeAuto?'开启':'关闭';}catch(e){}
   try{
-    var _dl2=yzSafeEl('setDelay');
-    if(_dl2){ if(D.delay===undefined||D.delay===null||D.delay===''){D.delay=1.2;} _dl2.value=D.delay; }
-    var _sg2=yzSafeEl('setSendGap');
-    if(_sg2){ if(D.sendGap===undefined||D.sendGap===null||D.sendGap===''){D.sendGap=D.delay;} _sg2.value=D.sendGap; }
+    rgFillPair('Delay','delay',1.2);
+    rgFillPair('SendGap','sendGap',(D.delay===undefined?1.2:D.delay));
     if(D.delay===undefined)D.delay=1.2;
     if(D.sendGap===undefined)D.sendGap=D.delay;
   }catch(e){}
@@ -11663,7 +11692,7 @@ function fillSettings(){
   if(yzSafeEl('setMax'))yzSafeEl('setMax').value=D.sendMax||1;
   if(yzSafeEl('setComboRate'))yzSafeEl('setComboRate').value=D.comboRate||20;
   if(yzSafeEl('setQuoteRate'))yzSafeEl('setQuoteRate').value=(D.quoteRate===undefined?30:D.quoteRate);
-  if(yzSafeEl('setAskDelay'))yzSafeEl('setAskDelay').value=(D.askDelay===undefined?15:D.askDelay);
+  rgFillPair('AskDelay','askDelay',15);
   try{ yzVerRender(); }catch(e){}
   try{ yzVerRender(); }catch(e){}
   if(yzSafeEl('setDiaryGap'))yzSafeEl('setDiaryGap').value=(D.diaryGap===undefined?30:D.diaryGap);
@@ -12022,6 +12051,7 @@ function applyBackup(txt){
   }catch(e){alert('文件不对，导不进来');}
 }
 function saveProfile(){
+  try{ rgReadPair('Delay','delay'); rgReadPair('SendGap','sendGap'); rgReadPair('AskDelay','askDelay'); }catch(e){}
   /* 关键设置优先、独立保存，防止后面任何异常导致不落盘 */
   try{
     if($('#setMomGap')&&String($('#setMomGap').value).trim()!=='')D.momGap=parseFloat($('#setMomGap').value)||1;
@@ -12038,14 +12068,6 @@ function saveProfile(){
     save();
   }catch(e){}
   if($('#setNick'))D.nick=$('#setNick').value;if($('#setMyNick'))D.myNick=$('#setMyNick').value;
-  try{
-    var _dl=$('#setDelay');
-    if(_dl){ var _dlv=String(_dl.value).trim(); if(_dlv!==''){ var _dln=parseFloat(_dlv); if(isFinite(_dln)&&_dln>=0) D.delay=_dln; } }
-  }catch(e){}
-  try{
-    var _sg=$('#setSendGap');
-    if(_sg){ var _sgv=String(_sg.value).trim(); if(_sgv!==''){ var _sgn=parseFloat(_sgv); if(isFinite(_sgn)&&_sgn>=0) D.sendGap=_sgn; } }
-  }catch(e){}
   try{ save(); }catch(e){}
   try{ if($('#setTran')){var _tv=parseFloat($('#setTran').value); if(!isNaN(_tv))D.tran=Math.max(0,Math.min(100,_tv));} }catch(e){}
   try{ if($('#setCall')){var _cv=parseFloat($('#setCall').value); if(!isNaN(_cv))D.callRate=Math.max(0,Math.min(100,_cv));} }catch(e){}
@@ -12091,7 +12113,7 @@ function saveProfile(){
   if($('#setMax'))D.sendMax=Math.max(D.sendMin||1,parseInt($('#setMax').value)||1);
   if($('#setComboRate'))D.comboRate=Math.max(0,parseFloat($('#setComboRate').value)||0);
   if($('#setQuoteRate'))D.quoteRate=Math.max(0,Math.min(100,parseFloat($('#setQuoteRate').value)||0));
-  if($('#setAskDelay'))D.askDelay=Math.max(0,parseFloat($('#setAskDelay').value)||0);
+
   if($('#setDiaryGap'))D.diaryGap=Math.max(1,parseFloat($('#setDiaryGap').value)||30);
   if($('#setDiaryMin'))D.diaryMin=Math.max(1,parseInt($('#setDiaryMin').value)||2);
   if($('#setDiaryMax'))D.diaryMax=Math.max(1,parseInt($('#setDiaryMax').value)||4);
