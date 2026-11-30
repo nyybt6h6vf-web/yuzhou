@@ -2318,7 +2318,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 
 
 <script id="appjs">
-window.__YZ_BUILD="163";
+window.__YZ_BUILD="164";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -6442,6 +6442,10 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{ v:'164', items:[
+  '设置页改回原来的分组：数据、版本更新分开，小手机那块的容器补回来了',
+  '版本更新说明修好滚动：后面的版本不会再看得到却滑不到',
+]},
 { v:'163', items:[
   '点赞评论改成只针对你新发的那条动态：发出去当场掷骰子，不再回头翻旧动态',
   '梦角点赞延迟改成 4 秒，评论延迟改成 8 秒',
@@ -6518,7 +6522,7 @@ function yzOpenVerLog(){
     mask.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.36);z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;';
     mask.onclick=function(e){ if(e.target===mask)yzCloseVerLog(); };
     var box=document.createElement('div');
-    box.style.cssText='width:100%;max-width:520px;max-height:74vh;background:var(--card,#fff);border-radius:20px 20px 0 0;padding:16px 16px 22px;box-sizing:border-box;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.18);';
+    box.style.cssText='width:100%;max-width:520px;height:74vh;max-height:74vh;background:var(--card,#fff);border-radius:20px 20px 0 0;padding:16px 16px 22px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 30px rgba(0,0,0,.18);';
     var hd=document.createElement('div');
     hd.style.cssText='display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;';
     var tt=document.createElement('div');
@@ -6531,7 +6535,7 @@ function yzOpenVerLog(){
     hd.appendChild(tt); hd.appendChild(x);
     box.appendChild(hd);
     var body=document.createElement('div');
-    body.style.cssText='overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;';
+    body.style.cssText='overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0;height:0;';
     YZ_VER_LOG.forEach(function(it){
       var card=document.createElement('div');
       card.style.cssText='padding:12px 14px;margin-bottom:10px;border-radius:14px;border:1px solid var(--line,#e5e7eb);background:var(--icon-bg,#f7f8fa);';
@@ -6539,7 +6543,10 @@ function yzOpenVerLog(){
       h.textContent='版本 '+it.v;
       h.style.cssText='font-size:13.5px;font-weight:700;color:var(--text,#222);margin-bottom:6px;';
       var p2=document.createElement('div');
-      p2.textContent=it.d;
+      var _body='';
+      if(it&&it.items&&it.items.length){ _body=it.items.map(function(x,i){ return (i+1)+'. '+x; }).join('\n'); }
+      else if(it&&it.d){ _body=String(it.d); }
+      p2.textContent=_body;
       p2.style.cssText='font-size:13px;line-height:1.62;color:var(--text,#333);white-space:pre-wrap;word-break:break-word;';
       card.appendChild(h); card.appendChild(p2);
       body.appendChild(card);
