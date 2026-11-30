@@ -250,9 +250,15 @@ svg [fill="currentColor"]{stroke:none;}
 #bubblePreview.yz-bub-default.yz-bub-round .msg.me .bubble{border-radius:18px !important;}
 
 /* ---- 引用框：气泡内嵌小卡（无论有无CSS都生效） ---- */
-#chat.yz-ios-layout .qbox{margin:0 0 4px 0 !important;padding:4px 9px !important;border-left:none !important;border-radius:10px !important;background:rgba(255,255,255,.35) !important;font-size:12.5px !important;line-height:1.3 !important;max-width:100% !important;box-sizing:border-box !important;}
-#chat.yz-ios-layout .msg.him .qbox{background:rgba(0,0,0,.06) !important;}
-#chat.yz-ios-layout .qbox .qtxt{opacity:.85 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;}
+#chat.yz-ios-layout .qbox{margin:0 0 6px 0 !important;padding:7px 11px !important;border-left:3.5px solid var(--yz-quote-line,rgba(133,158,203,.95)) !important;border-right:none !important;border-radius:9px !important;background:var(--yz-quote-bg,rgba(133,158,203,.18)) !important;font-size:12.5px !important;line-height:1.42 !important;max-width:100% !important;box-sizing:border-box !important;}
+#chat.yz-ios-layout .msg.me .qbox{border-left:none !important;border-right:3.5px solid var(--yz-quote-line-me,rgba(255,255,255,.92)) !important;background:var(--yz-quote-bg-me,rgba(255,255,255,.26)) !important;}
+#chat.yz-ios-layout .msg.him .qbox{background:var(--yz-quote-bg,rgba(133,158,203,.18)) !important;border-left:3.5px solid var(--yz-quote-line,rgba(133,158,203,.95)) !important;}
+.qbox .qtag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.4px;color:var(--yz-quote-line,#6f8cc4);background:rgba(133,158,203,.2);border-radius:5px;padding:1px 6px;margin-bottom:4px;line-height:1.5;}
+.qbox .qwho{font-weight:600;color:var(--yz-quote-line,#6f8cc4);margin-right:2px;}
+#chat.yz-ios-layout .qbox .qtag{background:rgba(133,158,203,.26) !important;color:var(--yz-quote-line,#5d7cb8) !important;}
+#chat.yz-ios-layout .msg.me .qbox .qtag{background:rgba(255,255,255,.34) !important;color:#fff !important;}
+#chat.yz-ios-layout .msg.me .qbox .qwho{color:rgba(255,255,255,.92) !important;}
+#chat.yz-ios-layout .qbox .qtxt{opacity:.95 !important;font-size:12.8px !important;color:var(--text,#222) !important;white-space:normal !important;overflow:hidden !important;display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;word-break:break-word !important;}
 #chat.yz-ios-layout .qbox img.qimg{border-radius:6px !important;max-width:40px !important;}
 #chat.yz-ios-layout .readtag{text-align:right !important;margin:2px 8px 0 !important;font-size:10.5px !important;}
 #chat.yz-ios-layout .msg.him .readtag{text-align:left !important;margin:2px 0 0 8px !important;}
@@ -896,9 +902,9 @@ svg [fill="currentColor"]{stroke:none;}
 #yzTopNotice .ytn-x{position:absolute;top:8px;right:10px;font-size:14px;opacity:.7;}
 
 /* ==== 引用回复 ==== */
-.qbox{max-width:82%;margin:0 0 4px 0;padding:6px 10px;border-left:3px solid var(--accent,#859ecb);border-radius:8px;background:var(--card,#f5f5f7);cursor:pointer;overflow:hidden;}
+.qbox{max-width:82%;margin:0 0 6px 0;padding:7px 11px;border-left:3.5px solid var(--accent,#859ecb);border-radius:9px;background:var(--card,#f5f5f7);cursor:pointer;overflow:hidden;}
 .msg.me .qbox{margin-left:auto;}
-.qbox .qtxt{font-size:12px;color:var(--sub);white-space:pre-wrap;word-break:break-word;}
+.qbox .qtxt{font-size:12.8px;color:var(--text,#333);white-space:pre-wrap;word-break:break-word;line-height:1.42;}
 .qbox .qimg{width:34px;height:34px;border-radius:6px;object-fit:cover;margin-right:6px;vertical-align:middle;float:left;}
 .flashmsg{animation:yflash 1.2s ease;}
 @keyframes yflash{0%,100%{background:transparent;}30%{background:rgba(133,158,203,.22);}}
@@ -2259,7 +2265,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="137";
+window.__YZ_BUILD="138";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -4770,7 +4776,7 @@ function renderChat(){
     if(m.quote&&m.quote.brief){
       const qsrc=(m.quote.type==='img'&&m.quote.src)?('<img class="qimg" src="'+m.quote.src+'">'):'';
       var _qw=''; try{ if(m.quote.who){ _qw=m.quote.who+'：'; } else { var _qm2=D.msgs[m.quote.i]; if(_qm2)_qw=quoteWho(_qm2)+'：'; } }catch(e){}
-      quoteHtml='<div class="qbox" onclick="jumpMsg('+(m.quote.i)+')">'+qsrc+'<div class="qtxt">'+esc(_qw)+((m.quote.type==='img')?'[图片]':esc(m.quote.brief))+'</div></div>';
+      quoteHtml='<div class="qbox" onclick="jumpMsg('+(m.quote.i)+')">'+qsrc+'<div class="qtag">引用</div><div class="qtxt">'+(_qw?('<span class="qwho">'+esc(_qw)+'</span>'):'')+((m.quote.type==='img')?'[图片]':esc(m.quote.brief))+'</div></div>';
     }
     var _showAv=true;
     try{ if(D.avMode==='first'){ var _pv=D.msgs[i-1]; _showAv=(!_pv)||(_pv.from!==m.from)||(_pv.type==='sept')||(_pv.type==='sys')||(_pv.type==='pat'); } }catch(e){}
