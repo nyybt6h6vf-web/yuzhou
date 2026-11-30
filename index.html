@@ -1905,20 +1905,20 @@ svg [fill="currentColor"]{stroke:none;}
       <div class="group">
         <h4>梦角收藏（概率 %）</h4>
         <div class="row"><div class="lab">收藏我的消息</div><input type="number" id="setFavMsg" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">回看你的消息概率（%）</div><input type="number" id="setRereadMsg" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">回看你的消息并收藏的概率（%）</div><input type="number" id="setRereadMsgFav" oninput="saveProfile()" style="max-width:80px"></div>
+<div class="row"><div class="lab">回看间隔（分钟）·消息</div><input type="number" id="setRereadMsgGap" oninput="saveProfile()" style="max-width:80px"></div>
+<div class="row"><div class="lab">收藏旧内容概率（%）·消息</div><input type="number" id="setRereadMsgFav" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">收藏我加的音乐</div><input type="number" id="setFavMusic" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">回看你的音乐概率（%）</div><input type="number" id="setRereadMusic" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">回看你的音乐并收藏的概率（%）</div><input type="number" id="setRereadMusicFav" oninput="saveProfile()" style="max-width:80px"></div>
+<div class="row"><div class="lab">回看间隔（分钟）·音乐</div><input type="number" id="setRereadMusicGap" oninput="saveProfile()" style="max-width:80px"></div>
+<div class="row"><div class="lab">收藏旧内容概率（%）·音乐</div><input type="number" id="setRereadMusicFav" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">收藏我发的动态</div><input type="number" id="setFavMoment" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">回看你的动态概率（%）</div><input type="number" id="setRereadMoment" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">回看你的动态并收藏的概率（%）</div><input type="number" id="setRereadMomentFav" oninput="saveProfile()" style="max-width:80px"></div>
+<div class="row"><div class="lab">回看间隔（分钟）·动态</div><input type="number" id="setRereadMomentGap" oninput="saveProfile()" style="max-width:80px"></div>
+<div class="row"><div class="lab">收藏旧内容概率（%）·动态</div><input type="number" id="setRereadMomentFav" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">收藏我的日记</div><input type="number" id="setFavDiary" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">回看你的日记概率（%）</div><input type="number" id="setRereadDiary" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">回看你的日记并收藏的概率（%）</div><input type="number" id="setRereadDiaryFav" oninput="saveProfile()" style="max-width:80px"></div>
+<div class="row"><div class="lab">回看间隔（分钟）·日记</div><input type="number" id="setRereadDiaryGap" oninput="saveProfile()" style="max-width:80px"></div>
+<div class="row"><div class="lab">收藏旧内容概率（%）·日记</div><input type="number" id="setRereadDiaryFav" oninput="saveProfile()" style="max-width:80px"></div>
         <div class="row"><div class="lab">收藏我的信封</div><input type="number" id="setFavLetter" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">回看你的信封概率（%）</div><input type="number" id="setRereadLetter" oninput="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">回看你的信封并收藏的概率（%）</div><input type="number" id="setRereadLetterFav" oninput="saveProfile()" style="max-width:80px"></div>
+<div class="row"><div class="lab">回看间隔（分钟）·信封</div><input type="number" id="setRereadLetterGap" oninput="saveProfile()" style="max-width:80px"></div>
+<div class="row"><div class="lab">收藏旧内容概率（%）·信封</div><input type="number" id="setRereadLetterFav" oninput="saveProfile()" style="max-width:80px"></div>
       </div>
       <div class="group">
         <h4>存储</h4>
@@ -2259,7 +2259,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="133";
+window.__YZ_BUILD="134";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -3043,7 +3043,7 @@ function tick(){
   try{yzPhTick();}catch(e){}
   try{yzCallTick();}catch(e){}
   try{ if(!window.__yzLtrAt||Date.now()-window.__yzLtrAt>30000){ window.__yzLtrAt=Date.now(); yzLetterCatchUp(); } }catch(e){}
-  try{if(!window.__yzFavLast||Date.now()-window.__yzFavLast>180000){window.__yzFavLast=Date.now();yzFavReread();}}catch(e){}
+  try{if(!window.__yzFavLast||Date.now()-window.__yzFavLast>30000){window.__yzFavLast=Date.now();yzFavReread();}}catch(e){}
 }
 
 function yzSettingsLeaveFlush(){
@@ -3497,6 +3497,8 @@ function yzFavInit(){
   if(D.favDiaryRate===undefined)D.favDiaryRate=30;
   ['Msg','Music','Moment','Diary','Letter'].forEach(function(k){
     if(D['reread'+k+'Rate']===undefined)D['reread'+k+'Rate']=20;
+    if(D['reread'+k+'Gap']===undefined)D['reread'+k+'Gap']=3;
+    if(D['reread'+k+'At']===undefined)D['reread'+k+'At']=0;
     if(D['reread'+k+'FavRate']===undefined)D['reread'+k+'FavRate']=20;
   });
   if(D.favLetterRate===undefined)D.favLetterRate=30;
@@ -3553,16 +3555,23 @@ function yzFavReread(){
       var pool=pools[t];
       if(!pool.length)return;
       var keyCap=t.charAt(0).toUpperCase()+t.slice(1);
-      var r=D['reread'+keyCap+'Rate']; if(r===undefined)r=20;
-      if(Math.random()*100>=r)return;
-      /* 随机抽一条“当前不在收藏里”的：删掉的也能重新被回看到 */
+      /* 到点才回看：每个分类自己算自己的间隔 */
+      var _gapMin=D['reread'+keyCap+'Gap']; if(_gapMin===undefined)_gapMin=3;
+      _gapMin=parseFloat(_gapMin); if(!isFinite(_gapMin)||_gapMin<=0){ _gapMin=3; }
+      var _lastAt=D['reread'+keyCap+'At']||0;
+      var _nowMs=Date.now();
+      if(_nowMs-_lastAt < _gapMin*60000) return;
+      D['reread'+keyCap+'At']=_nowMs; save();
+      /* 到点了，先按「收藏旧内容概率」掷骰子；没中就这次不收藏 */
+      var rr=D['reread'+keyCap+'FavRate']; if(rr===undefined)rr=20;
+      if(Math.random()*100>=rr)return;
+      /* 掷中了，才去翻旧内容：随机抽一条当前不在收藏里的 */
       var _curKeys={};
       try{ yzFavInit(); (D.favs[t]||[]).forEach(function(f){ var kk=(f&&f.k!==undefined&&f.k!==null)?String(f.k):String((f&&(f.id||f.url||f.title||f.text))||''); if(kk)_curKeys[kk]=1; }); }catch(e){}
       var cand=pool.filter(function(x){ var k=(x.item.id||x.item.url||x.item.title||x.item.text||'')+''; return !_curKeys[k]; });
       if(!cand.length)return;
       var pick=cand[Math.floor(Math.random()*cand.length)];
-      var rr=D['reread'+keyCap+'FavRate']; if(rr===undefined)rr=20;
-      if(Math.random()*100<rr){ pick.item.cid=_fcid; yzFavAdd(pick.type,pick.item,pick.src); }
+      pick.item.cid=_fcid; yzFavAdd(pick.type,pick.item,pick.src);
     });
   }catch(e){}
 }
@@ -4158,18 +4167,18 @@ var YZ_SET_MAP={
   'setComboRate':'回复设置','setComboMin':'回复设置','setComboMax':'回复设置',
   'setQuoteRate':'回复设置','setAskDelay':'回复设置','setMainRate':'回复设置',
   'setEmojiMix':'回复设置','setEmojiMixRate':'回复设置','setEmojiAlone':'回复设置','setEmojiAloneRate':'回复设置','setPackRate':'回复设置','setVoiceRate':'回复设置',
-  'setFavMsg':'回复设置','setRereadMsg':'回复设置','setRereadMsgFav':'回复设置',
+  'setFavMsg':'回复设置','setRereadMsg':'回复设置','setRereadMsgGap':'回复设置','setRereadMsgFav':'回复设置',
   'readToggle':'聊天显示','typingToggle':'聊天显示',
   'setCall':'通话','setCallGap':'通话','setCallHangRate':'通话',
   'setTran':'转账','setTranTo':'转账','setTranGap':'转账','setTranAmts':'转账','setTranNotes':'转账',
   'setDaifuRate':'代付','setDaifuGap':'代付','setDaifuDelay':'代付',
   'setGiftRate':'送东西','setGiftAcceptRate':'送东西','setGiftRejectRate':'送东西','setGiftGap':'送东西','setGiftDelay':'送东西',
-  'setReplyGap':'来信','setLetterMin':'来信','setLetterMax':'来信','setLetterGap':'来信','setReplyRate':'来信','setLetterRate':'来信','setFavLetter':'来信','setRereadLetter':'来信','setRereadLetterFav':'来信',
-  'setDiaryGap':'日记','setDiaryMin':'日记','setDiaryMax':'日记','setFavDiary':'日记','setRereadDiary':'日记','setRereadDiaryFav':'日记','setDiaryRate':'日记',
-  'setMomGap':'动态','setMomMin':'动态','setMomMax':'动态','setMomLikeRate':'动态','setCommentRate':'动态','setMomCmtMax':'动态','setMomCmtMax':'动态','setFavMoment':'动态','setRereadMoment':'动态','setRereadMomentFav':'动态','setMomRate':'动态',
+  'setReplyGap':'来信','setLetterMin':'来信','setLetterMax':'来信','setLetterGap':'来信','setReplyRate':'来信','setLetterRate':'来信','setFavLetter':'来信','setRereadLetter':'来信','setRereadLetterGap':'来信','setRereadLetterFav':'来信',
+  'setDiaryGap':'日记','setDiaryMin':'日记','setDiaryMax':'日记','setFavDiary':'日记','setRereadDiary':'日记','setRereadDiaryGap':'日记','setRereadDiaryFav':'日记','setDiaryRate':'日记',
+  'setMomGap':'动态','setMomMin':'动态','setMomMax':'动态','setMomLikeRate':'动态','setCommentRate':'动态','setMomCmtMax':'动态','setMomCmtMax':'动态','setFavMoment':'动态','setRereadMoment':'动态','setRereadMomentGap':'动态','setRereadMomentFav':'动态','setMomRate':'动态',
   'setFeelGap':'心情库','feelToggle':'心情库','setFeelList':'心情库',
   'setPats':'拍一拍','setPatRate':'拍一拍',
-  'setLisDistance':'一起听','setLisAskRate':'一起听','setLisAskGap':'一起听','setFavMusic':'一起听','setRereadMusic':'一起听','setRereadMusicFav':'一起听',
+  'setLisDistance':'一起听','setLisAskRate':'一起听','setLisAskGap':'一起听','setFavMusic':'一起听','setRereadMusic':'一起听','setRereadMusicGap':'一起听','setRereadMusicFav':'一起听',
   'setPhHimDrop':'小手机与电量','setPhMyDrop':'小手机与电量','setPhHimChgRate':'小手机与电量','phHimAutoBtn':'小手机与电量','setPhHimAutoAt':'小手机与电量','phMyAutoBtn':'小手机与电量','setPhMyAutoAt':'小手机与电量','setPhHimChgSpeed':'小手机与电量','setPhMyChgSpeed':'小手机与电量',
   'setProactiveGap':'主动消息与通知','proactiveBtn':'主动消息与通知',
   'keepAliveBtn':'主动消息与通知','_notify_':'主动消息与通知'
@@ -11685,11 +11694,11 @@ function fillSettings(){
   if(yzSafeEl('setFavMsg'))yzSafeEl('setFavMsg').value=(D.favMsgRate===undefined?30:D.favMsgRate);
   /* 回看概率回填：之前这些框既没存过也没回填过 */
   try{
-    var _rrMap2=[['setRereadMsg','rereadMsgRate',20],['setRereadMsgFav','rereadMsgFavRate',20],
-      ['setRereadMusic','rereadMusicRate',20],['setRereadMusicFav','rereadMusicFavRate',20],
-      ['setRereadMoment','rereadMomentRate',20],['setRereadMomentFav','rereadMomentFavRate',20],
-      ['setRereadDiary','rereadDiaryRate',20],['setRereadDiaryFav','rereadDiaryFavRate',20],
-      ['setRereadLetter','rereadLetterRate',20],['setRereadLetterFav','rereadLetterFavRate',20]];
+    var _rrMap2=[['setRereadMsgFav','rereadMsgFavRate',20],
+      ['setRereadMusicFav','rereadMusicFavRate',20],
+      ['setRereadMomentFav','rereadMomentFavRate',20],
+      ['setRereadDiaryFav','rereadDiaryFavRate',20],
+      ['setRereadLetterFav','rereadLetterFavRate',20]];
     _rrMap2.forEach(function(pr3){ var el=yzSafeEl(pr3[0]); if(el&&el!==_yzDummy){ el.value=(D[pr3[1]]===undefined?pr3[2]:D[pr3[1]]); } });
   }catch(e){}
   if(yzSafeEl('setFavMusic'))yzSafeEl('setFavMusic').value=(D.favMusicRate===undefined?30:D.favMusicRate);
@@ -11698,8 +11707,8 @@ function fillSettings(){
   if(yzSafeEl('setDiaryRate'))yzSafeEl('setDiaryRate').value=(D.diaryRate===undefined?100:D.diaryRate);
   if(yzSafeEl('setMomRate'))yzSafeEl('setMomRate').value=(D.momRate===undefined?50:D.momRate);
   ['Msg','Music','Moment','Diary','Letter'].forEach(function(k){
-    var a=$('#setReread'+k), b=$('#setReread'+k+'Fav');
-    if(a)a.value=(D['reread'+k+'Rate']===undefined?20:D['reread'+k+'Rate']);
+    var a=$('#setReread'+k+'Gap'), b=$('#setReread'+k+'Fav');
+    if(a)a.value=(D['reread'+k+'Gap']===undefined?3:D['reread'+k+'Gap']);
     if(b)b.value=(D['reread'+k+'FavRate']===undefined?20:D['reread'+k+'FavRate']);
   });
   if(yzSafeEl('setPass'))yzSafeEl('setPass').value=D.pass||'';
@@ -12106,11 +12115,11 @@ function saveProfile(){
   if($('#setFavMsg'))D.favMsgRate=parseFloat($('#setFavMsg').value)||0;
   /* 回看概率：此前从未被保存，导致永远用默认值 */
   try{
-    var _rrMap=[['setRereadMsg','rereadMsgRate'],['setRereadMsgFav','rereadMsgFavRate'],
-      ['setRereadMusic','rereadMusicRate'],['setRereadMusicFav','rereadMusicFavRate'],
-      ['setRereadMoment','rereadMomentRate'],['setRereadMomentFav','rereadMomentFavRate'],
-      ['setRereadDiary','rereadDiaryRate'],['setRereadDiaryFav','rereadDiaryFavRate'],
-      ['setRereadLetter','rereadLetterRate'],['setRereadLetterFav','rereadLetterFavRate']];
+    var _rrMap=[['setRereadMsgFav','rereadMsgFavRate'],
+      ['setRereadMusicFav','rereadMusicFavRate'],
+      ['setRereadMomentFav','rereadMomentFavRate'],
+      ['setRereadDiaryFav','rereadDiaryFavRate'],
+      ['setRereadLetterFav','rereadLetterFavRate']];
     _rrMap.forEach(function(pr2){ var el=document.getElementById(pr2[0]); if(!el)return; var v=parseFloat(el.value); if(!isNaN(v))D[pr2[1]]=Math.max(0,Math.min(100,v)); });
   }catch(e){}
   if($('#setFavMusic'))D.favMusicRate=parseFloat($('#setFavMusic').value)||0;
@@ -12119,8 +12128,8 @@ function saveProfile(){
   if($('#setDiaryRate'))D.diaryRate=Math.max(0,Math.min(100,parseFloat($('#setDiaryRate').value)||0));
   if($('#setMomRate'))D.momRate=Math.max(0,Math.min(100,parseFloat($('#setMomRate').value)||0));
   ['Msg','Music','Moment','Diary','Letter'].forEach(function(k){
-    var a=$('#setReread'+k), b=$('#setReread'+k+'Fav');
-    if(a)D['reread'+k+'Rate']=Math.max(0,Math.min(100,parseFloat(a.value)||0));
+    var a=$('#setReread'+k+'Gap'), b=$('#setReread'+k+'Fav');
+    if(a){var _gv=parseFloat(a.value); if(!isNaN(_gv))D['reread'+k+'Gap']=Math.max(0.5,Math.min(1440,_gv));}
     if(b)D['reread'+k+'FavRate']=Math.max(0,Math.min(100,parseFloat(b.value)||0));
   });
   if($('#setPass'))D.pass=$('#setPass').value.trim();
