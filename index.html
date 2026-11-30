@@ -2259,7 +2259,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="136";
+window.__YZ_BUILD="137";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -11078,7 +11078,7 @@ function importCards(inp){
       D.cards=_dd.list;
       var add=D.cards.length-_before;
       if(add<0)add=0;
-      yzCardCommit();renderCards();yzCardToast(add,_dd.dup);
+      yzCardCommit();renderCards();yzCardToast(add,_dd.dup,_dd.dropped);
     }catch(e){toast('导入失败：'+e.message);}
     inp.value='';
   };
@@ -11161,6 +11161,7 @@ function _yzToastShow(t,ms){
   if(!el){el=document.createElement('div');el.id='yzToast';document.body.appendChild(el);_yzToastBind(el);}
   el.textContent=t;
   el.style.pointerEvents='auto';
+  el.onclick=null;
   el.style.transform='';
   _yzToastY=0;
   void el.offsetWidth;
@@ -11199,10 +11200,16 @@ function _yzToastBind(el){
       el.style.opacity='';
       _yzToastY=0;
     }else{
-      /* 没到位 → 弹回原位，按默认时间自己消失 */
+      /* 没到位 → 弹回原位 */
       el.style.transform='';
       el.style.opacity='';
       _yzToastY=0;
+      /* 點了一下没拖动：如果是字卡去重提示，打开查看 */
+      if(!_yzToastMoved && el.__yzDupClick){
+        try{ _yzToastHide(); }catch(e){}
+        try{ yzShowDupSheet(); }catch(e){}
+        return;
+      }
       clearTimeout(window.__toastT);
       window.__toastT=setTimeout(function(){ if(!_yzToastDragging)_yzToastHide(); },2600);
     }
@@ -11230,33 +11237,87 @@ function yzCardCommit(){
 /* 字卡去重：严格逐字比对（不 trim 内部、不忽略标点），完全相同才算重复 */
 function yzCardDedup(list){
   var seen=Object.create(null);
-  var out=[]; var dup=0;
+  var out=[]; var dup=0; var dropped=[];
   for(var i=0;i<list.length;i++){
     var v=list[i];
     if(v===null||v===undefined)continue;
     var k='#'+v;
-    if(seen[k]){dup++;continue;}
+    if(seen[k]){dup++; dropped.push(v); continue;}
     seen[k]=1; out.push(v);
   }
-  return {list:out,dup:dup};
+  return {list:out,dup:dup,dropped:dropped};
 }
 /* 字卡增删提示：3 秒自动消失 */
-function yzCardToast(added,dup){
-  var msg='已添加'+added+'张字卡'+(dup>0?('，去除了'+dup+'条重复'):'');
-  try{ _yzToastShow(msg,3000); }catch(e){ try{ toast(msg); }catch(e2){} }
-  /* 保险：确保提示真的出来了 */
-  try{
-    setTimeout(function(){
+/* 被去掉的重复字卡暂存（供点击查看） */
+var _yzDupList=[];
+function yzCardToast(added,dup,dropped){
+  _yzDupList=(dropped||[]).slice();
+  if(dup>0){
+    /* 有去重：可点击查看 */
+    var msg='已添加'+added+'张字卡，去除了'+dup+'条重复，点击查看';
+    try{
+      _yzToastShow(msg,5000);
       var el=document.getElementById('yzToast');
-      if(!el){
-        var d=document.createElement('div');
-        d.textContent=msg;
-        d.style.cssText='position:fixed;left:50%;bottom:16%;transform:translateX(-50%);background:rgba(28,30,36,.86);color:#fff;font-size:13.5px;padding:11px 18px;border-radius:16px;z-index:2147483647;max-width:80%;text-align:center;';
-        document.body.appendChild(d);
-        setTimeout(function(){ try{d.parentNode.removeChild(d);}catch(e){} },3000);
+      if(el){
+        el.style.pointerEvents='auto';
+        el.style.cursor='pointer';
+        el.__yzDupClick=true;
       }
-    },30);
+    }catch(e){}
+  } else {
+    var msg2='已添加'+added+'张字卡';
+    try{
+      _yzToastShow(msg2,3000);
+      var el2=document.getElementById('yzToast');
+      if(el2){ el2.__yzDupClick=false; el2.style.cursor=''; }
+    }catch(e){ try{ toast(msg2); }catch(e2){} }
+  }
+}
+/* 查看被去掉的重复字卡 */
+function yzShowDupSheet(){
+  try{
+    var old=document.getElementById('yzDupSheet');
+    if(old&&old.parentNode)old.parentNode.removeChild(old);
+    var mask=document.createElement('div');
+    mask.id='yzDupSheet';
+    mask.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.36);z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;';
+    mask.onclick=function(e){ if(e.target===mask)yzCloseDupSheet(); };
+    var box=document.createElement('div');
+    box.style.cssText='width:100%;max-width:520px;max-height:72vh;background:var(--card,#fff);border-radius:20px 20px 0 0;padding:16px 16px 22px;box-sizing:border-box;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.18);';
+    var hd=document.createElement('div');
+    hd.style.cssText='display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;';
+    var tt=document.createElement('div');
+    tt.textContent='去除的重复字卡（'+_yzDupList.length+'）';
+    tt.style.cssText='font-size:15px;font-weight:700;color:var(--text,#222);';
+    var x=document.createElement('div');
+    x.textContent='✕';
+    x.style.cssText='width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--icon-bg,#f0f2f6);color:var(--text,#333);font-size:14px;cursor:pointer;';
+    x.onclick=yzCloseDupSheet;
+    hd.appendChild(tt); hd.appendChild(x);
+    box.appendChild(hd);
+    var body=document.createElement('div');
+    body.style.cssText='overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;';
+    if(!_yzDupList.length){
+      body.innerHTML='<div style="padding:30px 0;text-align:center;color:var(--sub,#888);font-size:13px;">没有记录</div>';
+    } else {
+      _yzDupList.forEach(function(txt,idx){
+        var it=document.createElement('div');
+        it.style.cssText='padding:11px 13px;margin-bottom:8px;border-radius:13px;border:1px solid var(--line,#e5e7eb);background:var(--icon-bg,#f7f8fa);font-size:13.5px;line-height:1.5;color:var(--text,#222);white-space:pre-wrap;word-break:break-word;';
+        var n=document.createElement('span');
+        n.textContent=(idx+1)+'. ';
+        n.style.cssText='color:var(--sub,#999);margin-right:4px;';
+        it.appendChild(n);
+        it.appendChild(document.createTextNode(String(txt)));
+        body.appendChild(it);
+      });
+    }
+    box.appendChild(body);
+    mask.appendChild(box);
+    document.body.appendChild(mask);
   }catch(e){}
+}
+function yzCloseDupSheet(){
+  try{ var el=document.getElementById('yzDupSheet'); if(el&&el.parentNode)el.parentNode.removeChild(el); }catch(e){}
 }
 function addCardPrompt(){
   askMulti('添加字卡','',function(t){
@@ -11269,7 +11330,7 @@ function addCardPrompt(){
     var _b2=D.cards.length;
     D.cards=_dd2.list;
     var _add2=D.cards.length-_b2; if(_add2<0)_add2=0;
-    yzCardCommit();renderCards();yzCardToast(_add2,_dd2.dup);
+    yzCardCommit();renderCards();yzCardToast(_add2,_dd2.dup,_dd2.dropped);
   },'每条一行，可以一次加很多条，重复的会自动去掉。');
 }
 function delCard(i){D.cards.splice(i,1);yzCardCommit();renderCards();}
