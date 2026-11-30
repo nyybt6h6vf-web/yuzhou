@@ -2293,7 +2293,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="144";
+window.__YZ_BUILD="145";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -3012,6 +3012,18 @@ YZDB.open(function(ok){
       /* IDB 已有数据：以 IDB 为准，异步刷新内存与页面 */
       try{
         var o=JSON.parse(existing);
+        /* 关键：IDB 里的时间戳比内存里的旧 → 说明内存里有更新的改动（刚编辑/刚发消息），
+           不能拿旧数据覆盖，否则会丢最后一段。 */
+        var _idbAt=(o&&o._yzSavedAt)?o._yzSavedAt:0;
+        var _memAt=D._yzSavedAt||0;
+        if(_idbAt && _memAt && _idbAt < _memAt){
+          try{ if(typeof yzFlushMsgQueue==='function')yzFlushMsgQueue(); }catch(_){}
+          try{ save(); }catch(_){}
+          window.__yzBigReady=true; window.__yzDataReady=true;
+          try{if(window.__YZ_AFTER_IDB)window.__YZ_AFTER_IDB();}catch(_){}
+          try{if(typeof renderChat==='function'&&$('#chat')&&$('#chat').classList.contains('active'))renderChat();}catch(_){}
+          return;
+        }
         if(o&&typeof o==='object'){
           /* IDB 存的是完整数据（含图片），为权威源；localStorage 只是瘦身兜底 */
           var _t=window.__yzTouched||{};
@@ -3051,9 +3063,18 @@ function save(){
   },120);
 }
 /* 立即落盘（关键操作如退出/切页时用） */
-function saveFlush(){ try{ if(_yzSaveTimer2){clearTimeout(_yzSaveTimer2);_yzSaveTimer2=null;} _yzSavePending=false; saveNow(); }catch(e){} }
+function saveFlush(){ try{ if(_yzSaveTimer2){clearTimeout(_yzSaveTimer2);_yzSaveTimer2=null;} _yzSavePending=false; saveNow(); try{yzSaveBigsNow();}catch(e){} }catch(e){} }
+/* 立即写完大图数据：不清掉 2s 计时器的话，切后台时定时器会被系统冻死，图就丢了 */
+function yzSaveBigsNow(){
+  try{
+    var o={};for(var i=0;i<YZ_BIGKEYS.length;i++){var k=YZ_BIGKEYS[i];if(D[k])o[k]=D[k];}
+    if(_yzBigT){clearTimeout(_yzBigT);_yzBigT=null;}
+    localStorage.setItem(DKEY+'_big',JSON.stringify(o));
+    _yzBigSig='';
+  }catch(e){}
+}
 var _yzBigT=null,_yzBigSig='';function yzSaveBigs(){try{var o={},sig='';for(var i=0;i<YZ_BIGKEYS.length;i++){var k=YZ_BIGKEYS[i];if(D[k]){o[k]=D[k];sig+=k+':'+String(D[k]).length+';';}}if(sig===_yzBigSig)return; /* 没变不写 */ _yzBigSig=sig;if(_yzBigT)clearTimeout(_yzBigT);_yzBigT=setTimeout(function(){_yzBigT=null;try{localStorage.setItem(DKEY+'_big',JSON.stringify(o));}catch(e){}},2000);}catch(e){}}
-function saveNow(){var __j='';try{var _top=[];__j=JSON.stringify(D,function(k,v){ if(k&&YZ_BIGKEYS.indexOf(k)>=0&&_top.indexOf(k)<0&&this===D)return undefined; return v;});}catch(e){return;}try{yzSaveBigs();}catch(e){}try{YZDB.set(DKEY,__j);}catch(e){}try{if(D&&D.appVer)localStorage.setItem('yzAppVer',D.appVer);}catch(e){}window.__yzSaveErr=false;try{var _m={};_m.appVer=D.appVer;_m.bubble=D.bubble;_m.bubbleSize=D.bubbleSize;_m.bubbleHim=D.bubbleHim;_m.bubbleMe=D.bubbleMe;_m.chatFontSize=D.chatFontSize;_m.accentColor=D.accentColor;_m.fontColor=D.fontColor;_m.theme=D.theme;_m.setCurChar=D.setCurChar;_m.lockName=D.lockName;_m.slogan=D.slogan;_m.phHimDrop=D.phHimDrop;_m.phMyDrop=D.phMyDrop;_m.phHimChgRate=D.phHimChgRate;_m.phHimAutoAt=D.phHimAutoAt;_m.phMyAutoAt=D.phMyAutoAt;_m.phHimChgSpeed=D.phHimChgSpeed;_m.phMyChgSpeed=D.phMyChgSpeed;_m.phAutoHim=D.phAutoHim;_m.phAutoMy=D.phAutoMy;localStorage.setItem(DKEY+'_min',JSON.stringify(_m));}catch(e){window.__yzSaveErr=true;}}
+function saveNow(){var __j='';try{D._yzSavedAt=Date.now();}catch(e){};try{var _top=[];__j=JSON.stringify(D,function(k,v){ if(k&&YZ_BIGKEYS.indexOf(k)>=0&&_top.indexOf(k)<0&&this===D)return undefined; return v;});}catch(e){return;}try{yzSaveBigs();}catch(e){}try{YZDB.set(DKEY,__j);}catch(e){}try{if(D&&D.appVer)localStorage.setItem('yzAppVer',D.appVer);}catch(e){}window.__yzSaveErr=false;try{var _m={};_m.appVer=D.appVer;_m.bubble=D.bubble;_m.bubbleSize=D.bubbleSize;_m.bubbleHim=D.bubbleHim;_m.bubbleMe=D.bubbleMe;_m.chatFontSize=D.chatFontSize;_m.accentColor=D.accentColor;_m.fontColor=D.fontColor;_m.theme=D.theme;_m.setCurChar=D.setCurChar;_m.lockName=D.lockName;_m.slogan=D.slogan;_m.phHimDrop=D.phHimDrop;_m.phMyDrop=D.phMyDrop;_m.phHimChgRate=D.phHimChgRate;_m.phHimAutoAt=D.phHimAutoAt;_m.phMyAutoAt=D.phMyAutoAt;_m.phHimChgSpeed=D.phHimChgSpeed;_m.phMyChgSpeed=D.phMyChgSpeed;_m.phAutoHim=D.phAutoHim;_m.phAutoMy=D.phAutoMy;localStorage.setItem(DKEY+'_min',JSON.stringify(_m));}catch(e){window.__yzSaveErr=true;}}
 function $(s){return document.querySelector(s);}
 function pad(n){return n<10?'0'+n:''+n;}
 
@@ -6343,6 +6364,7 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+ {v:'145',d:'切后台丢数据修复：读写时带时间戳，启动时旧数据不再覆盖新数据；切后台时图片立即写完，不再等 2 秒定时器'},
  {v:'144',d:'修复聊天记录丢最后一段（启动时数据未就绪就发消息，被本地库旧数据冲掉）；通话卡顿修复（省性能模式从来没真正开启过）；挂断后 3 秒从全部字卡里随机发一条；语音条再点一下可暂停、再点继续播'},
  {v:'143',d:'语音消息：录音真实录入声音，发出后点一下可以听；语音条换成微信样式，带三格声波；去掉语音、相册、动态三处的重复延迟'},
   {v:'142',d:'修正自己引用时的「引用」标签和昵称颜色，浅色黑字、深色白字，两边都对齐；版本说明里补齐每一版记录。'},
