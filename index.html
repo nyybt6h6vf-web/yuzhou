@@ -256,8 +256,8 @@ svg [fill="currentColor"]{stroke:none;}
 .qbox .qtag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.4px;color:#111;background:rgba(0,0,0,.07);border-radius:5px;padding:1px 6px;margin-bottom:4px;line-height:1.5;}
 .qbox .qwho{font-weight:600;color:#111;margin-right:2px;}
 #chat.yz-ios-layout .qbox .qtag{background:rgba(0,0,0,.07) !important;color:#111 !important;}
-#chat.yz-ios-layout .msg.me .qbox .qtag{background:rgba(255,255,255,.34) !important;color:#fff !important;}
-#chat.yz-ios-layout .msg.me .qbox .qwho{color:rgba(255,255,255,.92) !important;}
+#chat.yz-ios-layout .msg.me .qbox .qtag{background:rgba(0,0,0,.07) !important;color:#111 !important;}
+#chat.yz-ios-layout .msg.me .qbox .qwho{color:#111 !important;}
 #chat.yz-ios-layout .qbox .qtxt{opacity:.95 !important;font-size:12.8px !important;color:#111 !important;white-space:normal !important;overflow:hidden !important;display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;word-break:break-word !important;}
 #chat.yz-ios-layout .qbox img.qimg{border-radius:6px !important;max-width:40px !important;}
 #chat.yz-ios-layout .readtag{text-align:right !important;margin:2px 8px 0 !important;font-size:10.5px !important;}
@@ -914,6 +914,9 @@ svg [fill="currentColor"]{stroke:none;}
 [data-theme="dark"] .qbox .qwho{color:#fff;}
 [data-theme="dark"] #chat.yz-ios-layout .qbox .qtag{color:#fff !important;background:rgba(255,255,255,.16) !important;}
 [data-theme="dark"] #chat.yz-ios-layout .qbox .qwho{color:#fff !important;}
+/* 自己引用的小标签与昵称：深色白字 */
+[data-theme="dark"] #chat.yz-ios-layout .msg.me .qbox .qtag{background:rgba(255,255,255,.16) !important;color:#fff !important;}
+[data-theme="dark"] #chat.yz-ios-layout .msg.me .qbox .qwho{color:#fff !important;}
 .qbox .qimg{width:34px;height:34px;border-radius:6px;object-fit:cover;margin-right:6px;vertical-align:middle;float:left;}
 .flashmsg{animation:yflash 1.2s ease;}
 @keyframes yflash{0%,100%{background:transparent;}30%{background:rgba(133,158,203,.22);}}
@@ -2275,7 +2278,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="141";
+window.__YZ_BUILD="142";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -6265,6 +6268,8 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+  {v:'142',d:'修正自己引用时的「引用」标签和昵称颜色，浅色黑字、深色白字，两边都对齐；版本说明里补齐每一版记录。'},
+  {v:'141',d:'更新流程改造：先核对远端版本号再刷新，更新完自动验证是否真的到了新版，没到会明确提醒；删除仓库里残留的 104 版旧副本 y.html。'},
   {v:'140',d:'引用消息的「引用」标签和昵称真正随主题变色；新增「版本更新说明」；更新前会先核对远端版本号，没更到会明确提醒。'},
   {v:'139',d:'图标样式的「已设置」不再互相冲掉，切后台回来也不会消失；引用消息的「引用」标签和昵称随主题变色，浅色黑字、深色白字。'},
   {v:'138',d:'引用消息加了「引用」小标签，底色和竖线加深加粗，文字从单行截断改为最多两行。'}
