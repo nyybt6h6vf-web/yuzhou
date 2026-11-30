@@ -2275,7 +2275,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="140";
+window.__YZ_BUILD="141";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -6202,6 +6202,25 @@ function yzVerSame(a,b){
   if(!ka||!kb)return false;
   return ka===kb;
 }
+/* 启动后自检：如果刚才要求更新到 X，结果还是旧版本，直接告诉用户 */
+function yzPostUpdateCheck(){
+  try{
+    var want=''; try{ want=localStorage.getItem('yzWantVer')||''; }catch(e){}
+    if(!want)return;
+    var local=window.__YZ_BUILD||'';
+    if(yzVerSame(want,local)){
+      try{ localStorage.removeItem('yzWantVer'); }catch(e){}
+      try{ _yzToastShow('已更新到 '+local,2600); }catch(e){}
+    }else{
+      setTimeout(function(){
+        try{
+          _yzToastShow('还是旧版本 '+local+'，没更新到 '+want+'。长按 App 图标删掉重新添加一次就好了',9000);
+        }catch(e){}
+      },1800);
+    }
+  }catch(e){}
+}
+try{ setTimeout(yzPostUpdateCheck,1500); }catch(e){}
 function yzCheckVerManual(){
   var r=document.getElementById('verRemoteTxt');
   var b=document.getElementById('verCheckBtn');
@@ -6246,6 +6265,7 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+  {v:'140',d:'引用消息的「引用」标签和昵称真正随主题变色；新增「版本更新说明」；更新前会先核对远端版本号，没更到会明确提醒。'},
   {v:'139',d:'图标样式的「已设置」不再互相冲掉，切后台回来也不会消失；引用消息的「引用」标签和昵称随主题变色，浅色黑字、深色白字。'},
   {v:'138',d:'引用消息加了「引用」小标签，底色和竖线加深加粗，文字从单行截断改为最多两行。'}
 ];
@@ -6292,26 +6312,45 @@ function yzOpenVerLog(){
 function yzCloseVerLog(){
   try{ var el=document.getElementById('yzVerLogSheet'); if(el&&el.parentNode)el.parentNode.removeChild(el); }catch(e){}
 }
+/* 确定要更新到的版本：优先用刚检查到的远端号，没有就现查 */
+function yzFetchRemoteVer(){
+  return fetch('https://raw.githubusercontent.com/nyybt6h6vf-web/yuzhou/main/version.txt?t='+Date.now()+Math.random(),{cache:'no-store'})
+    .then(function(r){ return r.text(); })
+    .then(function(t){ return (t||'').trim(); })
+    .catch(function(){ return ''; });
+}
 function yzForceUpdate(){
+  try{ saveFlush(); }catch(e){}
+  var go=function(){ try{ location.replace(bust); }catch(e){ try{ location.reload(); }catch(_){} } };
   var u=location.href.split("#")[0].split("?")[0];
   var bust=u+"?v="+Date.now()+"&r="+Math.random().toString(36).slice(2);
-  try{ toast('正在更新…'); }catch(e){}
-  try{ saveFlush(); }catch(e){}
-  var jumped=false;
-  var go=function(){
-    if(jumped)return; jumped=true;
-    try{ location.replace(bust); }catch(e){ try{ location.reload(); }catch(_){} }
-  };
-  setTimeout(go,1500);
-  try{
-    var jobs=[];
-    if(window.caches&&caches.keys){ jobs.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); })); }
-    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){
-      jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ try{ return r.unregister(); }catch(e){ return null; } })); }));
+  var tn=_yzToastShow;
+  try{ _yzToastShow('正在获取最新版本号…',8000); }catch(e){}
+  yzFetchRemoteVer().then(function(remote){
+    var local=window.__YZ_BUILD||'';
+    if(!remote){
+      try{ _yzToastShow('没获取到版本号，检查下网络',4000); }catch(e){}
+      return;
     }
-    if(jobs.length){ Promise.all(jobs).then(go).catch(go); return; }
-  }catch(e){}
-  go();
+    if(yzVerSame(remote,local)){
+      try{ _yzToastShow('已是最新版本 '+local+'，正在刷新',3000); }catch(e){}
+    }else{
+      try{ _yzToastShow('正在更新到 '+remote+'（当前 '+local+'）…',6000); }catch(e){}
+      try{ D._verPending=remote; save(); }catch(e){}
+      try{ localStorage.setItem('yzWantVer',remote); }catch(e){}
+    }
+    var jumped=false;
+    var jump=function(){ if(jumped)return; jumped=true; go(); };
+    setTimeout(jump,1200);
+    try{
+      var jobs=[];
+      if(window.caches&&caches.keys){ jobs.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); })); }
+      if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ try{ return r.unregister(); }catch(e){ return null; } })); }));
+      }
+      if(jobs.length){ Promise.all(jobs).then(jump).catch(jump); }
+    }catch(e){}
+  });
 }
 function yzShowUpdate(){ /* 已改为设置页手动更新，此函数保留为空避免报错 */ }
 
