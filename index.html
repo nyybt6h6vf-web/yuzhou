@@ -34,6 +34,8 @@
   --accent-soft:#6f88b8;
   --yz-btn-fg:#000000;
   --yz-field-line:rgba(0,0,0,.22);
+  --yz-quote-fg:#111;
+  --yz-quote-tag-bg:rgba(0,0,0,.07);
   /* 新增：真实感的层次变量 */
   --lift-1:0 1px 2px rgba(20,24,35,.05), 0 4px 10px rgba(20,24,35,.045);
   --lift-2:0 2px 4px rgba(20,24,35,.055), 0 10px 24px rgba(20,24,35,.06);
@@ -64,6 +66,8 @@
   --accent-soft:#9db2d6;
   --yz-btn-fg:#ffffff;
   --yz-field-line:rgba(255,255,255,.28);
+  --yz-quote-fg:#ffffff;
+  --yz-quote-tag-bg:rgba(255,255,255,.14);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0;}
 html,body{overscroll-behavior:none!important;-webkit-overflow-scrolling:auto!important;overscroll-behavior:none;height:100%;background:var(--page-bg);}
@@ -253,12 +257,12 @@ svg [fill="currentColor"]{stroke:none;}
 #chat.yz-ios-layout .qbox{margin:0 0 6px 0 !important;padding:7px 11px !important;border-left:3.5px solid var(--yz-quote-line,rgba(133,158,203,.95)) !important;border-right:none !important;border-radius:9px !important;background:var(--yz-quote-bg,rgba(133,158,203,.18)) !important;font-size:12.5px !important;line-height:1.42 !important;max-width:100% !important;box-sizing:border-box !important;}
 #chat.yz-ios-layout .msg.me .qbox{border-left:none !important;border-right:3.5px solid var(--yz-quote-line-me,rgba(255,255,255,.92)) !important;background:var(--yz-quote-bg-me,rgba(255,255,255,.26)) !important;}
 #chat.yz-ios-layout .msg.him .qbox{background:var(--yz-quote-bg,rgba(133,158,203,.18)) !important;border-left:3.5px solid var(--yz-quote-line,rgba(133,158,203,.95)) !important;}
-.qbox .qtag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.4px;color:#111;background:rgba(0,0,0,.07);border-radius:5px;padding:1px 6px;margin-bottom:4px;line-height:1.5;}
-.qbox .qwho{font-weight:600;color:#111;margin-right:2px;}
-#chat.yz-ios-layout .qbox .qtag{background:rgba(0,0,0,.07) !important;color:#111 !important;}
-#chat.yz-ios-layout .msg.me .qbox .qtag{background:rgba(0,0,0,.07) !important;color:#111 !important;}
-#chat.yz-ios-layout .msg.me .qbox .qwho{color:#111 !important;}
-#chat.yz-ios-layout .qbox .qtxt{opacity:.95 !important;font-size:12.8px !important;color:#111 !important;white-space:normal !important;overflow:hidden !important;display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;word-break:break-word !important;}
+.qbox .qtag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.4px;color:var(--yz-quote-fg,#111);background:var(--yz-quote-tag-bg,rgba(0,0,0,.07));border-radius:5px;padding:1px 6px;margin-bottom:4px;line-height:1.5;}
+.qbox .qwho{font-weight:600;color:var(--yz-quote-fg,#111);margin-right:2px;}
+#chat.yz-ios-layout .qbox .qtag{background:var(--yz-quote-tag-bg,rgba(0,0,0,.07)) !important;color:var(--yz-quote-fg,#111) !important;}
+#chat.yz-ios-layout .msg.me .qbox .qtag{background:var(--yz-quote-tag-bg,rgba(0,0,0,.07)) !important;color:var(--yz-quote-fg,#111) !important;}
+#chat.yz-ios-layout .msg.me .qbox .qwho{color:var(--yz-quote-fg,#111) !important;}
+#chat.yz-ios-layout .qbox .qtxt{opacity:.95 !important;font-size:12.8px !important;color:var(--yz-quote-fg,#111) !important;white-space:normal !important;overflow:hidden !important;display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;word-break:break-word !important;}
 #chat.yz-ios-layout .qbox img.qimg{border-radius:6px !important;max-width:40px !important;}
 #chat.yz-ios-layout .readtag{text-align:right !important;margin:2px 8px 0 !important;font-size:10.5px !important;}
 #chat.yz-ios-layout .msg.him .readtag{text-align:left !important;margin:2px 0 0 8px !important;}
@@ -950,7 +954,7 @@ svg [fill="currentColor"]{stroke:none;}
 /* ==== 引用回复 ==== */
 .qbox{width:100%;max-width:100%;box-sizing:border-box;margin:0 0 6px 0;padding:7px 11px;border-left:3.5px solid var(--accent,#859ecb);border-radius:9px;background:var(--card,#f5f5f7);cursor:pointer;overflow:hidden;}
 .msg.me .qbox{margin-left:auto;}
-.qbox .qtxt{font-size:12.8px;color:#111;white-space:pre-wrap;word-break:break-word;line-height:1.42;}
+.qbox .qtxt{font-size:12.8px;color:var(--yz-quote-fg,#111);white-space:pre-wrap;word-break:break-word;line-height:1.42;}
 [data-theme="dark"] .qbox .qtxt{color:#fff;}
 /* 自己气泡里的引用：浅色模式黑字、深色模式白字 */
 #chat.yz-ios-layout .msg.me .qbox .qtxt{color:#111 !important;opacity:1 !important;}
@@ -2360,7 +2364,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 
 
 <script id="appjs">
-window.__YZ_BUILD="169";
+window.__YZ_BUILD="170";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -5253,7 +5257,7 @@ function sendText(){
   push(_msg);
   try{ updateQuoteBar(); }catch(e){}
   /* 免打扰模式：只发，不回。等关闭按钮时再一起回 */
-  if(D.sendHold){ return; }
+  if(D.sendHold){ D.sendHoldSent=1; return; }
   respond();
 }
 /* 免打扰（连发）按钮：开启时发送不触发回复 */
@@ -5264,10 +5268,13 @@ function toggleSendHold(){
   if(el)el.classList.toggle('on',!!D.sendHold);
   toast(D.sendHold?'连发已开启':'连发已关闭');
   if(!D.sendHold && D.sendHoldWasOn){
+    /* 连发期间一条都没发，就什么都不做 */
+    var _sent=!!D.sendHoldSent;
     D.sendHoldWasOn=false;
-    try{ respond(); }catch(e){}
+    D.sendHoldSent=0;
+    if(_sent){ try{ respond(); }catch(e){} }
   }
-  if(D.sendHold) D.sendHoldWasOn=true;
+  if(D.sendHold){ D.sendHoldWasOn=true; D.sendHoldSent=0; }
 }
 /* textarea 自动增高 */
 (function(){
@@ -6506,6 +6513,11 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{ v:'170', items:[
+  '引用区域整体跟着主题变色：浅色模式黑字，深色模式白字，包括引用标签、名字和引用的内容',
+  '只影响引用那一小块，被引用的原消息内容颜色不变',
+  '连发期间一条消息都没发的话，关闭连发时梦角不会回复',
+]},
 { v:'169', items:[
   '加号和表情包按钮恢复原样：点了先收起键盘，不再被键盘挡着',
   '语音和连发保持不弹键盘、随时可点',
