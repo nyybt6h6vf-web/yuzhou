@@ -2316,7 +2316,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="159";
+window.__YZ_BUILD="160";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -3174,7 +3174,7 @@ function go(id){
   if(id==='together')renderTiles();
   if(id==='setSub'){ try{yzBuildSetGroups();}catch(e){} try{fillSettings();}catch(e){} }
   if(id==='settings'){try{yzSetRenderTabs();}catch(e){} try{yzBuildSetGroups();}catch(e){} fillSettings();try{yzPhCondRows();}catch(e){}try{yzBeautyRender();}catch(e){}try{if($('#themeAutoChip'))$('#themeAutoChip').textContent=D.themeAuto?'开启':'关闭';}catch(e){}try{ yzMarkSetStatus(); }catch(e){}}
-  if(id==='moments'){ try{ var _ch=0; (D.moments||[]).forEach(function(m){ if(m.from==='him'&&!m.read){ m.read=true; _ch=1; } }); if(_ch)save(); }catch(e){} try{yzChSyncBtns();}catch(e){} renderMoments(); try{renderHome();}catch(e){} }
+  if(id==='moments'){ try{ var _ch=0; (D.moments||[]).forEach(function(m){ if(m.from==='him'&&!m.read){ m.read=true; _ch=1; } }); if(_ch)saveSoon(); }catch(e){} try{yzChSyncBtns();}catch(e){} try{ scheduleHomeBadges(); }catch(e){} }
   if(id==='listen'){ D._yzLisEnterMs=Date.now(); try{window.__yzStampArmedLis=true;}catch(e){} hideLisFloat(); if(!D.lisBound){ try{ lisOpenPick(); }catch(e){} } else { try{ lisShowPlayer(); }catch(e){} } try{ renderListen(); }catch(e){} try{ yzBindProgress(); }catch(e){} }
   if(id!=='listen'){ try{ setTimeout(yzMaybeShowFloat,60); }catch(e){} }
   if(id==='letters'){try{yzChSyncBtns();}catch(e){}if(D.letterCat!=='all'&&D.letterCat!=='him'&&D.letterCat!=='me')D.letterCat='all';renderLetters();}
@@ -6434,6 +6434,11 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{ v:'160', items:[
+  '退出动态页不再卡顿：去掉退出时的整体重绘和同步写库',
+  '梦角评论或回复评论改为固定延迟 4 秒',
+  '梦角点赞改为固定延迟 2 秒'
+] },
 { v:'159', items:[
   '总信封排序修正：新旧信统一按信上时间比较，不再出现整段堆在一起',
   '进入来信页默认显示总信封'
@@ -9057,7 +9062,7 @@ function momentCmtSend(id){
     if(!yzMomRefreshOne(id)) renderMoments();
     var box=document.getElementById('moInline_'+id); if(box)box.style.display='flex';
     var i2=document.getElementById('moInput_'+id); if(i2)i2.value='';
-    setTimeout(function(){ momReply(mm); },400);
+    setTimeout(function(){ momReply(mm); },4000);
   }catch(e){}
 }
 function commentMoment(id,ci){
@@ -9116,18 +9121,31 @@ function maybeMomInteract(){
   var _lr=(D.momLikeRate===undefined?50:parseFloat(D.momLikeRate))||0;
   var _cr=(D.commentRate===undefined?50:parseFloat(D.commentRate))||0;
   var did=false;
+  var _mid2=m.id;
   if(Math.random()*100<_lr){
-    m.likedBy=m.likedBy||[];
-    if(!m.likedBy.includes('him')){ m.likedBy.push('him'); try{ yzTopNotice(yzChNick(m&&m.cid)+' 赞了你的动态','',function(){ try{ openMoment(m.id); }catch(e){} },2400,yzChAvatar(m&&m.cid)||''); }catch(e){} }
-    save(); did=true;
+    did=true;
+    setTimeout(function(){
+      try{
+        var _mm=(D.moments||[]).find(function(x){return x.id===_mid2;}); if(!_mm)return;
+        _mm.likedBy=_mm.likedBy||[];
+        if(!_mm.likedBy.includes('him')){
+          _mm.likedBy.push('him');
+          try{ yzTopNotice(yzChNick(_mm&&_mm.cid)+' 赞了你的动态','',function(){ try{ openMoment(_mm.id); }catch(e){} },2400,yzChAvatar(_mm&&_mm.cid)||''); }catch(e){}
+          save();
+          if($('#moments').classList.contains('active')){ try{ if(!yzMomRefreshOne(_mid2)) renderMoments(); }catch(e){} }
+        }
+      }catch(e){}
+    },2000);
   }
   if(Math.random()*100<_cr){
-    momReply(m,true); did=true;
+    did=true;
+    setTimeout(function(){
+      try{ var _mm2=(D.moments||[]).find(function(x){return x.id===_mid2;}); if(_mm2)momReply(_mm2,true); }catch(e){}
+    },4000);
   }
   if(!did){
     /* 两个概率都没中，就不互动 */
   }
-  if($('#moments').classList.contains('active'))renderMoments();
 }
 function startListenLoop(){
   if(listenTimer)clearInterval(listenTimer);
