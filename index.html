@@ -253,9 +253,9 @@ svg [fill="currentColor"]{stroke:none;}
 #chat.yz-ios-layout .qbox{margin:0 0 6px 0 !important;padding:7px 11px !important;border-left:3.5px solid var(--yz-quote-line,rgba(133,158,203,.95)) !important;border-right:none !important;border-radius:9px !important;background:var(--yz-quote-bg,rgba(133,158,203,.18)) !important;font-size:12.5px !important;line-height:1.42 !important;max-width:100% !important;box-sizing:border-box !important;}
 #chat.yz-ios-layout .msg.me .qbox{border-left:none !important;border-right:3.5px solid var(--yz-quote-line-me,rgba(255,255,255,.92)) !important;background:var(--yz-quote-bg-me,rgba(255,255,255,.26)) !important;}
 #chat.yz-ios-layout .msg.him .qbox{background:var(--yz-quote-bg,rgba(133,158,203,.18)) !important;border-left:3.5px solid var(--yz-quote-line,rgba(133,158,203,.95)) !important;}
-.qbox .qtag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.4px;color:var(--yz-quote-line,#6f8cc4);background:rgba(133,158,203,.2);border-radius:5px;padding:1px 6px;margin-bottom:4px;line-height:1.5;}
-.qbox .qwho{font-weight:600;color:var(--yz-quote-line,#6f8cc4);margin-right:2px;}
-#chat.yz-ios-layout .qbox .qtag{background:rgba(133,158,203,.26) !important;color:var(--yz-quote-line,#5d7cb8) !important;}
+.qbox .qtag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.4px;color:#111;background:rgba(0,0,0,.07);border-radius:5px;padding:1px 6px;margin-bottom:4px;line-height:1.5;}
+.qbox .qwho{font-weight:600;color:#111;margin-right:2px;}
+#chat.yz-ios-layout .qbox .qtag{background:rgba(0,0,0,.07) !important;color:#111 !important;}
 #chat.yz-ios-layout .msg.me .qbox .qtag{background:rgba(255,255,255,.34) !important;color:#fff !important;}
 #chat.yz-ios-layout .msg.me .qbox .qwho{color:rgba(255,255,255,.92) !important;}
 #chat.yz-ios-layout .qbox .qtxt{opacity:.95 !important;font-size:12.8px !important;color:#111 !important;white-space:normal !important;overflow:hidden !important;display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;word-break:break-word !important;}
@@ -909,6 +909,11 @@ svg [fill="currentColor"]{stroke:none;}
 /* 自己气泡里的引用：浅色模式黑字、深色模式白字 */
 #chat.yz-ios-layout .msg.me .qbox .qtxt{color:#111 !important;opacity:1 !important;}
 [data-theme="dark"] #chat.yz-ios-layout .msg.me .qbox .qtxt{color:#fff !important;}
+/* 引用标签与昵称：深色模式白字 */
+[data-theme="dark"] .qbox .qtag{color:#fff;background:rgba(255,255,255,.16);}
+[data-theme="dark"] .qbox .qwho{color:#fff;}
+[data-theme="dark"] #chat.yz-ios-layout .qbox .qtag{color:#fff !important;background:rgba(255,255,255,.16) !important;}
+[data-theme="dark"] #chat.yz-ios-layout .qbox .qwho{color:#fff !important;}
 .qbox .qimg{width:34px;height:34px;border-radius:6px;object-fit:cover;margin-right:6px;vertical-align:middle;float:left;}
 .flashmsg{animation:yflash 1.2s ease;}
 @keyframes yflash{0%,100%{background:transparent;}30%{background:rgba(133,158,203,.22);}}
@@ -1951,6 +1956,7 @@ svg [fill="currentColor"]{stroke:none;}
         <div class="row"><div class="lab">线上最新版本</div><div class="val" id="verRemoteTxt">未检查</div></div>
         <div class="row"><div class="lab">检查更新</div><div class="chip" id="verCheckBtn" onclick="yzCheckVerManual()">检查</div></div>
         <div class="row"><div class="lab">清缓存并更新</div><div class="chip" onclick="yzForceUpdate()">更新</div></div>
+        <div class="row" id="yzVerLogRow"><div class="lab">版本更新说明</div><div class="chip" onclick="yzOpenVerLog()">查看</div></div>
       </div>
       <div class="group">
         <h4>__ph__</h4>
@@ -2269,7 +2275,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="139";
+window.__YZ_BUILD="140";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -4177,7 +4183,7 @@ var YZ_SET_MAP={
   'setComboRate':'回复设置','setComboMin':'回复设置','setComboMax':'回复设置',
   'setQuoteRate':'回复设置','setAskDelay':'回复设置','setMainRate':'回复设置',
   'setEmojiMix':'回复设置','setEmojiMixRate':'回复设置','setEmojiAlone':'回复设置','setEmojiAloneRate':'回复设置','setPackRate':'回复设置','setVoiceRate':'回复设置',
-  'setFavMsg':'回复设置','setRereadMsg':'回复设置','setRereadMsgGap':'回复设置','setRereadMsgFav':'回复设置',
+  'yzVerLogRow':'版本更新','setFavMsg':'回复设置','setRereadMsg':'回复设置','setRereadMsgGap':'回复设置','setRereadMsgFav':'回复设置',
   'readToggle':'聊天显示','typingToggle':'聊天显示',
   'setCall':'通话','setCallGap':'通话','setCallHangRate':'通话',
   'setTran':'转账','setTranTo':'转账','setTranGap':'转账','setTranAmts':'转账','setTranNotes':'转账',
@@ -6237,6 +6243,54 @@ function yzVerRender(){
     var c=document.getElementById('verRemoteTxt');
     if(c&&window.__yzRemoteVer)c.textContent=window.__yzRemoteVer;
   }catch(e){}
+}
+/* 版本更新记录（新的往上加，最新在最前） */
+var YZ_VER_LOG=[
+  {v:'139',d:'图标样式的「已设置」不再互相冲掉，切后台回来也不会消失；引用消息的「引用」标签和昵称随主题变色，浅色黑字、深色白字。'},
+  {v:'138',d:'引用消息加了「引用」小标签，底色和竖线加深加粗，文字从单行截断改为最多两行。'}
+];
+function yzOpenVerLog(){
+  try{
+    var old=document.getElementById('yzVerLogSheet');
+    if(old&&old.parentNode)old.parentNode.removeChild(old);
+    var mask=document.createElement('div');
+    mask.id='yzVerLogSheet';
+    mask.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.36);z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;';
+    mask.onclick=function(e){ if(e.target===mask)yzCloseVerLog(); };
+    var box=document.createElement('div');
+    box.style.cssText='width:100%;max-width:520px;max-height:74vh;background:var(--card,#fff);border-radius:20px 20px 0 0;padding:16px 16px 22px;box-sizing:border-box;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.18);';
+    var hd=document.createElement('div');
+    hd.style.cssText='display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;';
+    var tt=document.createElement('div');
+    tt.textContent='版本更新说明';
+    tt.style.cssText='font-size:15px;font-weight:700;color:var(--text,#222);';
+    var x=document.createElement('div');
+    x.textContent='✕';
+    x.style.cssText='width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--icon-bg,#f0f2f6);color:var(--text,#333);font-size:14px;cursor:pointer;';
+    x.onclick=yzCloseVerLog;
+    hd.appendChild(tt); hd.appendChild(x);
+    box.appendChild(hd);
+    var body=document.createElement('div');
+    body.style.cssText='overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;';
+    YZ_VER_LOG.forEach(function(it){
+      var card=document.createElement('div');
+      card.style.cssText='padding:12px 14px;margin-bottom:10px;border-radius:14px;border:1px solid var(--line,#e5e7eb);background:var(--icon-bg,#f7f8fa);';
+      var h=document.createElement('div');
+      h.textContent='版本 '+it.v;
+      h.style.cssText='font-size:13.5px;font-weight:700;color:var(--text,#222);margin-bottom:6px;';
+      var p2=document.createElement('div');
+      p2.textContent=it.d;
+      p2.style.cssText='font-size:13px;line-height:1.62;color:var(--text,#333);white-space:pre-wrap;word-break:break-word;';
+      card.appendChild(h); card.appendChild(p2);
+      body.appendChild(card);
+    });
+    box.appendChild(body);
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+  }catch(e){}
+}
+function yzCloseVerLog(){
+  try{ var el=document.getElementById('yzVerLogSheet'); if(el&&el.parentNode)el.parentNode.removeChild(el); }catch(e){}
 }
 function yzForceUpdate(){
   var u=location.href.split("#")[0].split("?")[0];
