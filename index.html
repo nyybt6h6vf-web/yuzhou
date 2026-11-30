@@ -325,7 +325,7 @@ svg [fill="currentColor"]{stroke:none;}
 .msg.patrow{justify-content:center;width:100%;}
 .inputbar{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:9px 12px 2px;background:var(--panel);backdrop-filter:blur(8px);border-top:1px solid var(--line);}
 .inputbar .ib{width:38px;height:38px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--card);box-shadow:0 2px 8px rgba(20,24,35,.07);cursor:pointer;flex:0 0 38px;}
-.inputbar input,.inputbar textarea{flex:1;border:none;outline:none;background:var(--card);border-radius:16px;padding:11px 15px;font-size:14.5px;color:var(--text);font-family:inherit;box-shadow:inset 0 0 0 1px var(--line);}
+.inputbar input,.inputbar textarea{flex:1 1 auto;width:100%;min-width:0;box-sizing:border-box;border:none;outline:none;background:var(--card);border-radius:16px;padding:11px 15px;font-size:14.5px;color:var(--text);font-family:inherit;box-shadow:inset 0 0 0 1px var(--line);-webkit-appearance:none;appearance:none;}
 .inputbar textarea{resize:none;line-height:1.45;max-height:96px;overflow-y:auto;}
 .inputbar .holdbtn{font-size:16px;background:var(--card);color:var(--sub);opacity:.75;transition:.15s;position:relative;box-shadow:0 2px 8px rgba(20,24,35,.06);}
 .inputbar .holdbtn.on{background:var(--accent,#859ecb);color:#fff;opacity:1;box-shadow:0 4px 12px rgba(133,158,203,.5);}
@@ -2310,7 +2310,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="151";
+window.__YZ_BUILD="152";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -5146,6 +5146,23 @@ function yzEnsureSingleConv(cid){
   };
   if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",_bind);}else{_bind();}
   window.__yzInputTapGuard=_bind;
+  /* 输入栏一整行的空白处也能点进输入框：只要不是点在按钮上 */
+  var _bindBar=function(){
+    var bar=document.querySelector('.inputbar');
+    if(bar===null||bar.__ybar)return;
+    bar.__ybar=1;
+    var _hit=function(ev){
+      try{
+        var t=ev.target;
+        if(t&&t.closest&&t.closest('button'))return;
+        var el=document.getElementById("msgInput");
+        if(el){ el.readOnly=false; el.focus(); }
+      }catch(e){}
+    };
+    bar.addEventListener("click",_hit);
+  };
+  if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",_bindBar);}else{_bindBar();}
+  window.__yzInputBarGuard=_bindBar;
 })();
 function sendText(){
   const i=$('#msgInput');
@@ -6400,6 +6417,7 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+ {v:'152',d:'输入框后半段空白区域点不动的问题：输入框强制铺满，并且点整条输入栏的任何位置都能弹键盘'},
  {v:'151',d:'录音不再每次都要权限：音频通道保留复用，不再每次录完就彻底关掉'},
  {v:'150',d:'引用框改成占满整行、图片放大；录音上滑取消不再全屏变红，只有那四个字变红；输入框点击加了守护，点一下就能弹键盘'},
  {v:'149',d:'修正“对方正在输入中”压到工具栏上的位置问题；录音上滑取消改为按手指位移判定，滑出去再滑回来可以继续录音并正常发送'},
