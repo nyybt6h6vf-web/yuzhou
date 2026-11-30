@@ -2307,7 +2307,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="146";
+window.__YZ_BUILD="147";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -3029,7 +3029,7 @@ YZDB.open(function(ok){
         var _idbAt=(o&&o._yzSavedAt)?o._yzSavedAt:0;
         var _memAt=_idbAt;
         try{ var _lsAt=parseInt(localStorage.getItem(DKEY+'_at')||'0')||0; if(_lsAt>_idbAt)_memAt=_lsAt; }catch(e){}
-        if(_memAt>0 && (!_idbAt || _idbAt < _memAt)){
+        if(_idbAt>0 && _memAt>0 && _idbAt < _memAt){
           try{ if(typeof yzFlushMsgQueue==='function')yzFlushMsgQueue(); }catch(_){}
           try{ save(); }catch(_){}
           window.__yzBigReady=true; window.__yzDataReady=true;
@@ -6381,6 +6381,7 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+ {v:'147',d:'修复146版因判断逻辑写错导致本地库数据没被加载、看起来全没了的问题（146的数据可能还在，更新到这版会自动读回）'},
  {v:'146',d:'引用框重排：图片、昵称、类型不再挤成竖排，改成一行横向；输入栏拉长占满左侧，发送不变；下方新增工具栏（加号、连发、表情、语音），表情包和语音从加号里移除'},
  {v:'145',d:'切后台丢数据修复：读写时带时间戳，启动时旧数据不再覆盖新数据；切后台时图片立即写完，不再等 2 秒定时器'},
  {v:'144',d:'修复聊天记录丢最后一段（启动时数据未就绪就发消息，被本地库旧数据冲掉）；通话卡顿修复（省性能模式从来没真正开启过）；挂断后 3 秒从全部字卡里随机发一条；语音条再点一下可暂停、再点继续播'},
