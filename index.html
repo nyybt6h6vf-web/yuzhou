@@ -923,7 +923,7 @@ svg [fill="currentColor"]{stroke:none;}
 #yzTopNotice .ytn-x{position:absolute;top:8px;right:10px;font-size:14px;opacity:.7;}
 
 /* ==== 引用回复 ==== */
-.qbox{max-width:82%;margin:0 0 6px 0;padding:7px 11px;border-left:3.5px solid var(--accent,#859ecb);border-radius:9px;background:var(--card,#f5f5f7);cursor:pointer;overflow:hidden;}
+.qbox{width:100%;max-width:100%;box-sizing:border-box;margin:0 0 6px 0;padding:7px 11px;border-left:3.5px solid var(--accent,#859ecb);border-radius:9px;background:var(--card,#f5f5f7);cursor:pointer;overflow:hidden;}
 .msg.me .qbox{margin-left:auto;}
 .qbox .qtxt{font-size:12.8px;color:#111;white-space:pre-wrap;word-break:break-word;line-height:1.42;}
 [data-theme="dark"] .qbox .qtxt{color:#fff;}
@@ -941,7 +941,7 @@ svg [fill="currentColor"]{stroke:none;}
 .qbox .qhead{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px;}
 .qbox .qhead .qimg{width:26px;height:26px;border-radius:5px;object-fit:cover;flex:0 0 auto;}
 .qbox .qbody{margin-top:4px;}
-.qbox .qbody .qimg{width:56px;height:56px;border-radius:7px;object-fit:cover;display:block;}
+.qbox .qbody .qimg{width:100%;max-width:220px;height:auto;border-radius:8px;object-fit:cover;display:block;}
 .qbox .qhead .qwho{margin-right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;}
 .qbox .qic{font-size:10.5px;color:#111;background:rgba(0,0,0,.07);border-radius:4px;padding:0 4px;line-height:1.6;flex:0 0 auto;}
 [data-theme="dark"] .qbox .qic{color:#fff;background:rgba(255,255,255,.16);}
@@ -2310,7 +2310,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="149";
+window.__YZ_BUILD="150";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -5131,6 +5131,22 @@ function yzEnsureSingleConv(cid){
   }catch(e){ return null; }
 }
 
+/** 输入框点击守护 */
+(function bindInputTapGuard(){
+  var _bind=function(){
+    var el=document.getElementById("msgInput");
+    if(el===null||el.__ytap)return;
+    el.__ytap=1;
+    var _focus=function(){
+      try{ if(document.activeElement!==el){ el.readOnly=false; el.focus(); } }catch(e){}
+    };
+    el.addEventListener("touchstart",_focus,{passive:true});
+    el.addEventListener("mousedown",_focus);
+    el.addEventListener("click",_focus);
+  };
+  if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",_bind);}else{_bind();}
+  window.__yzInputTapGuard=_bind;
+})();
 function sendText(){
   const i=$('#msgInput');
   if(!i)return;
@@ -6384,6 +6400,7 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+ {v:'150',d:'引用框改成占满整行、图片放大；录音上滑取消不再全屏变红，只有那四个字变红；输入框点击加了守护，点一下就能弹键盘'},
  {v:'149',d:'修正“对方正在输入中”压到工具栏上的位置问题；录音上滑取消改为按手指位移判定，滑出去再滑回来可以继续录音并正常发送'},
  {v:'148',d:'工具栏四个按钮换成图标并各自带框；语音改为长按 300 毫秒才开始录音、不足 1 秒不发；“对方正在输入中”不再遮住输入栏；引用信息改为先昵称再类型再图片，图片引用不再重复显示［图片］'},
  {v:'147',d:'修复146版因判断逻辑写错导致本地库数据没被加载、看起来全没了的问题（146的数据可能还在，更新到这版会自动读回）'},
@@ -6607,9 +6624,9 @@ function watchMove(ev){
   var dy=(recStartY-p.clientY);
   recCancel=(dy>80);
   var ov=document.getElementById("recOverlay");
-  if(ov)ov.style.background=recCancel?"rgba(120,20,30,.6)":"rgba(20,22,34,.55)";
+  if(ov)ov.style.background="rgba(20,22,34,.55)";
   var tip=document.getElementById("recTip");
-  if(tip)tip.textContent=recCancel?"松手取消":"松开发送 · 上滑取消";
+  if(tip){tip.textContent=recCancel?"松手取消":"松开发送 · 上滑取消";tip.style.color=recCancel?"#ff5a5a":"#fff";tip.style.fontWeight=recCancel?"700":"400";}
 }
 function endVoice(){
   if(!recStart)return;
