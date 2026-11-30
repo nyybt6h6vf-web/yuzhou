@@ -323,13 +323,19 @@ svg [fill="currentColor"]{stroke:none;}
 .bubble.patb{background:var(--card);color:var(--text);font-size:13px;border-radius:16px;box-shadow:0 2px 8px rgba(20,24,35,.06);}
 .patline{align-self:center;text-align:center;font-size:12px;color:#fff;background:rgba(140,145,175,.9);border-radius:14px;padding:6px 16px;max-width:82%;margin:0 auto;}
 .msg.patrow{justify-content:center;width:100%;}
-.inputbar{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:10px 12px 16px;background:var(--panel);backdrop-filter:blur(8px);border-top:1px solid var(--line);}
+.inputbar{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:9px 12px 2px;background:var(--panel);backdrop-filter:blur(8px);border-top:1px solid var(--line);}
 .inputbar .ib{width:38px;height:38px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--card);box-shadow:0 2px 8px rgba(20,24,35,.07);cursor:pointer;flex:0 0 38px;}
 .inputbar input,.inputbar textarea{flex:1;border:none;outline:none;background:var(--card);border-radius:16px;padding:11px 15px;font-size:14.5px;color:var(--text);font-family:inherit;box-shadow:inset 0 0 0 1px var(--line);}
 .inputbar textarea{resize:none;line-height:1.45;max-height:96px;overflow-y:auto;}
 .inputbar .holdbtn{font-size:16px;background:var(--card);color:var(--sub);opacity:.75;transition:.15s;position:relative;box-shadow:0 2px 8px rgba(20,24,35,.06);}
 .inputbar .holdbtn.on{background:var(--accent,#859ecb);color:#fff;opacity:1;box-shadow:0 4px 12px rgba(133,158,203,.5);}
 .inputbar .holdbtn.on::after{content:"连发";position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:9px;background:var(--accent,#859ecb);color:#fff;padding:1px 5px;border-radius:6px;white-space:nowrap;}
+.toolbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-around;padding:2px 18px 10px;background:var(--panel);border-top:none;}
+.toolbar .tb{width:44px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub);background:transparent;cursor:pointer;transition:.15s;position:relative;}
+.toolbar .tb svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.toolbar .tb:active{background:var(--card);}
+.toolbar .holdbtn.on{background:var(--accent,#859ecb);color:#fff;}
+.toolbar .holdbtn.on::after{content:"连发";position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:9px;background:var(--accent,#859ecb);color:#fff;padding:1px 5px;border-radius:6px;white-space:nowrap;}
 .inputbar .send{padding:0 16px;height:38px;border-radius:14px;background:var(--bubble-me);color:#fff;font-weight:700;font-size:14px;border:none;cursor:pointer;box-shadow:0 4px 12px rgba(120,140,255,.35);font-family:inherit;}
 .quotebar{flex:0 0 auto;display:flex;align-items:flex-start;gap:8px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line);}
 .quotebar .qb-txt{flex:1;font-size:12.5px;color:var(--sub);line-height:1.4;white-space:pre-wrap;word-break:break-word;border-left:3px solid var(--accent,#859ecb);padding-left:8px;max-height:80px;overflow-y:auto;}
@@ -932,7 +938,11 @@ svg [fill="currentColor"]{stroke:none;}
 /* 自己引用的小标签与昵称：深色白字 */
 [data-theme="dark"] #chat.yz-ios-layout .msg.me .qbox .qtag{background:rgba(255,255,255,.16) !important;color:#fff !important;}
 [data-theme="dark"] #chat.yz-ios-layout .msg.me .qbox .qwho{color:#fff !important;}
-.qbox .qimg{width:34px;height:34px;border-radius:6px;object-fit:cover;margin-right:6px;vertical-align:middle;float:left;}
+.qbox .qhead{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px;}
+.qbox .qhead .qimg{width:26px;height:26px;border-radius:5px;object-fit:cover;flex:0 0 auto;}
+.qbox .qhead .qwho{margin-right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;}
+.qbox .qic{font-size:10.5px;color:#111;background:rgba(0,0,0,.07);border-radius:4px;padding:0 4px;line-height:1.6;flex:0 0 auto;}
+[data-theme="dark"] .qbox .qic{color:#fff;background:rgba(255,255,255,.16);}
 .flashmsg{animation:yflash 1.2s ease;}
 @keyframes yflash{0%,100%{background:transparent;}30%{background:rgba(133,158,203,.22);}}
 .mo.mo-flash{animation:yflash 1.4s ease;}
@@ -1512,10 +1522,14 @@ svg [fill="currentColor"]{stroke:none;}
     <div class="chat-body" id="chatBody"></div>
     <div class="quotebar" id="quoteBar" style="display:none"><div class="qb-txt" id="quoteBarTxt"></div><div class="qb-x" onclick="clearQuote()">✕</div></div>
     <div class="inputbar">
-      <div class="ib" onclick="togglePlus()">＋</div>
-      <div class="ib holdbtn" id="holdBtn" onclick="toggleSendHold()" title="连发（梦角暂不回复）"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
       <input id="msgInput" type="text" placeholder="说点什么…" onkeydown="if(event.key==='Enter')sendText()">
       <button class="send" onclick="sendText()">发送</button>
+    </div>
+    <div class="toolbar">
+      <div class="tb" onclick="togglePlus()">＋</div>
+      <div class="tb holdbtn" id="holdBtn" onclick="toggleSendHold()" title="连发"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <div class="tb" onclick="yzOpenPackFromBar()">表情</div>
+      <div class="tb" onclick="yzVoiceFromBar()">语音</div>
     </div>
     <div class="mask" id="mask" onclick="togglePlus()"></div>
     <div id="plusSheet">
@@ -2293,7 +2307,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="145";
+window.__YZ_BUILD="146";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -2345,10 +2359,8 @@ const PLUS=[
  {act:'balance',ic:'wallet',name:'余额'},
  {act:'transfer',ic:'transfer',name:'转账'},
  {act:'call',ic:'call',name:'通话'},
- {act:'voice',ic:'mic',name:'按住说话'},
  {act:'pat',ic:'hand',name:'拍一拍'},
  {act:'album',ic:'album',name:'相册'},
- {act:'pack',ic:'moment',name:'表情包'},
  {act:'ask',ic:'cards',name:'问卷'},
  {act:'finger',ic:'pat',name:'测一测'}
 ];
@@ -4910,9 +4922,13 @@ function renderChat(){
     }
     let quoteHtml='';
     if(m.quote&&m.quote.brief){
-      const qsrc=(m.quote.type==='img'&&m.quote.src)?('<img class="qimg" src="'+m.quote.src+'">'):'';
-      var _qw=''; try{ if(m.quote.who){ _qw=m.quote.who+'：'; } else { var _qm2=D.msgs[m.quote.i]; if(_qm2)_qw=quoteWho(_qm2)+'：'; } }catch(e){}
-      quoteHtml='<div class="qbox" onclick="jumpMsg('+(m.quote.i)+')">'+qsrc+'<div class="qtag">引用</div><div class="qtxt">'+(_qw?('<span class="qwho">'+esc(_qw)+'</span>'):'')+((m.quote.type==='img')?'[图片]':esc(m.quote.brief))+'</div></div>';
+      var _qType=m.quote.type||'text';
+      var _qImg=''; if(_qType==='img'&&m.quote.src)_qImg='<img class="qimg" src="'+m.quote.src+'">';
+      var _qIc=''; if(_qType==='voice')_qIc='<span class="qic">语音</span>'; else if(_qType==='transfer')_qIc='<span class="qic">转账</span>'; else if(_qType==='pat')_qIc='<span class="qic">拍一拍</span>';
+      var _qw=''; try{ if(m.quote.who){ _qw=m.quote.who; } else { var _qm2=D.msgs[m.quote.i]; if(_qm2)_qw=quoteWho(_qm2); } }catch(e){}
+      var _qBrief=esc(m.quote.brief);
+      if(_qType==='img')_qBrief='[图片]';
+      quoteHtml='<div class="qbox" onclick="jumpMsg('+(m.quote.i)+')"><div class="qhead"><span class="qtag">引用</span>'+_qImg+(_qw?('<span class="qwho">'+esc(_qw)+'：</span>'):'')+_qIc+'</div><div class="qtxt">'+_qBrief+'</div></div>';
     }
     var _showAv=true;
     try{ if(D.avMode==='first'){ var _pv=D.msgs[i-1]; _showAv=(!_pv)||(_pv.from!==m.from)||(_pv.type==='sept')||(_pv.type==='sys')||(_pv.type==='pat'); } }catch(e){}
@@ -6365,6 +6381,7 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+ {v:'146',d:'引用框重排：图片、昵称、类型不再挤成竖排，改成一行横向；输入栏拉长占满左侧，发送不变；下方新增工具栏（加号、连发、表情、语音），表情包和语音从加号里移除'},
  {v:'145',d:'切后台丢数据修复：读写时带时间戳，启动时旧数据不再覆盖新数据；切后台时图片立即写完，不再等 2 秒定时器'},
  {v:'144',d:'修复聊天记录丢最后一段（启动时数据未就绪就发消息，被本地库旧数据冲掉）；通话卡顿修复（省性能模式从来没真正开启过）；挂断后 3 秒从全部字卡里随机发一条；语音条再点一下可暂停、再点继续播'},
  {v:'143',d:'语音消息：录音真实录入声音，发出后点一下可以听；语音条换成微信样式，带三格声波；去掉语音、相册、动态三处的重复延迟'},
@@ -6483,6 +6500,10 @@ function doPlus(act){
 let _yzAvatarFor='';
 let packUse='chat';
 function openPackPicker(){openPackPickerFor('chat');}
+/* 底部工具栏：表情包 */
+function yzOpenPackFromBar(){ try{ closeSheet(); openPackPicker(); }catch(e){} }
+/* 底部工具栏：按住说话（按下即开始录音，松手结束） */
+function yzVoiceFromBar(){ try{ closeSheet(); startVoice({preventDefault:function(){},stopPropagation:function(){}}); }catch(e){} }
 function openPackPickerFor(use){
   packUse=use||'chat';
   const g=$('#psGrid');if(!g)return;g.innerHTML='';
