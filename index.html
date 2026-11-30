@@ -2259,7 +2259,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="131";
+window.__YZ_BUILD="132";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -3507,8 +3507,8 @@ function yzFavAdd(type,item,srcTime){
   try{
     yzFavInit();
     if(!item)return;
-    /* 梦角只能收藏我发的内容：没有来源标记的一律不收，避免把自己的带进来 */
-    if(item.from!=='me')return;
+    /* 梦角只能收藏我发的内容，绝不收藏自己的 */
+    if(item.from && item.from!=='me')return;
     var key=(item.id||item.url||item.title||item.text||'')+'';
     if(!key)return;
     if(D.favs.seen[type+':'+key])return;
@@ -3542,11 +3542,11 @@ function yzFavReread(){
     }catch(e){}
     _srcMsgs.forEach(function(m){ if(m.from==='me'&&m.text)pools.msg.push({type:'msg',item:Object.assign({},m,{cid:_fcid}),src:m._t||''}); });
     pools.music=[];
-    (D.listenSongs||[]).forEach(function(sg){ if(!sg)return; if(String(sg.from||'')!=='me')return; if(sg.cid&&String(sg.cid)!==String(_fcid))return; pools.music.push({type:'music',item:Object.assign({},sg,{cid:_fcid}),src:sg.time||''}); });
+    (D.listenSongs||[]).forEach(function(sg){ if(!sg)return; if(sg.cid&&String(sg.cid)!==String(_fcid))return; if(!sg.cid&&_fcid)return; pools.music.push({type:'music',item:Object.assign({},sg,{cid:_fcid}),src:sg.time||''}); });
     pools.moment=[];
     (D.moments||[]).forEach(function(x){ if(x.from==='me'&&x.text&&String(x.cid)===String(_fcid))pools.moment.push({type:'moment',item:Object.assign({},x,{cid:_fcid}),src:x.time||''}); });
     pools.diary=[];
-    (D.diaries||[]).forEach(function(d){ if(!d)return; if(String(d.from||'')!=='me')return; if(String(d.cid)===String(_fcid))pools.diary.push({type:'diary',item:Object.assign({},d,{cid:_fcid}),src:d.date||''}); });
+    (D.diaries||[]).forEach(function(d){ if((d.from||'me')==='me'&&String(d.cid)===String(_fcid))pools.diary.push({type:'diary',item:Object.assign({},d,{cid:_fcid}),src:d.date||''}); });
     pools.letter=[];
     (D.letters||[]).forEach(function(lt){ if(lt&&String(lt.cid)===String(_fcid))poolLetterPush(pools.letter,lt,_fcid); });
     Object.keys(pools).forEach(function(t){
@@ -6721,7 +6721,7 @@ function himReplyLetter(id){
   }
   lt.replied=true;
   try{ lt.read=true; }catch(e){} /* 梦角回了 → 我写的那封置已读 */
-  try{ var _ltFull=String(lt.text||'').replace(/^[\s\S]*?To[\uFF1A:][^\n]*\n+/,'').trim(); if(!_ltFull)_ltFull=String(lt.text||'').trim(); yzFavTry('letter',{from:'me',text:(_ltFull||lt.preview||''),id:lt.id},lt.time||'','favLetterRate'); }catch(e){}
+  try{ var _ltFull=String(lt.text||'').replace(/^[\s\S]*?To[\uFF1A:][^\n]*\n+/,'').trim(); if(!_ltFull)_ltFull=String(lt.text||'').trim(); yzFavTry('letter',{text:(_ltFull||lt.preview||''),id:lt.id},lt.time||'','favLetterRate'); }catch(e){}
   const rb=pickByRange(parseInt((D.letterSent||"1-2").split("-")[0])||1,parseInt((D.letterSent||"1-2").split("-")[1])||2);
   var _rid='lt'+(Date.now()+1);
   var _body=letterTo(D.myNick||'我')+'\n\n'+rb;
@@ -8937,7 +8937,7 @@ function playPlaylistIndex(i){
   var last=D.listenSongs[D.listenSongs.length-1];
   if(!last||last.title!==sg.title||last.url!==sg.url){
     D.listenSongs.push({title:sg.title,by:sg.by,url:sg.url,time:nowStr()});
-    try{yzFavTry('music',{from:'me',title:D.listenSongs[D.listenSongs.length-1].title,by:D.listenSongs[D.listenSongs.length-1].by,url:D.listenSongs[D.listenSongs.length-1].url},nowStr(),'favMusicRate');}catch(e){}
+    try{yzFavTry('music',D.listenSongs[D.listenSongs.length-1],nowStr(),'favMusicRate');}catch(e){}
     if(D.listenSongs.length>200)D.listenSongs=D.listenSongs.slice(-200);
   }
   D._lisWantPlay=true;
@@ -9481,7 +9481,7 @@ function addSongPrompt(){
         D.listenIdx=before;
         D.listenSongs=D.listenSongs||[];
         D.listenSongs.push({title:first.title,by:first.by,url:first.url,time:nowStr()});
-        try{yzFavTry('music',{from:'me',title:D.listenSongs[D.listenSongs.length-1].title,by:D.listenSongs[D.listenSongs.length-1].by,url:D.listenSongs[D.listenSongs.length-1].url},nowStr(),'favMusicRate');}catch(e){}
+        try{yzFavTry('music',D.listenSongs[D.listenSongs.length-1],nowStr(),'favMusicRate');}catch(e){}
         save();renderListen();
         if($('#lisBy'))$('#lisBy').textContent='歌单新增 '+added+' 首，共 '+D.listenPlaylist.length+' 首';
         setTimeout(function(){ pushListenMsg('him',pickCard()); },800+Math.random()*800);
@@ -9508,7 +9508,7 @@ function addSongPrompt(){
     if(!added){ toast('这首歌已经在列表里了'); return; }
     D.listenIdx=D.listenPlaylist.length-1;
     D.listenSongs.push({title:title,by:by,url:v,time:nowStr()});
-    try{yzFavTry('music',{from:'me',title:D.listenSongs[D.listenSongs.length-1].title,by:D.listenSongs[D.listenSongs.length-1].by,url:D.listenSongs[D.listenSongs.length-1].url},nowStr(),'favMusicRate');}catch(e){}
+    try{yzFavTry('music',D.listenSongs[D.listenSongs.length-1],nowStr(),'favMusicRate');}catch(e){}
     save();renderListen();
     setTimeout(()=>{
       pushListenMsg('him',pickCard());
@@ -9525,7 +9525,7 @@ function yzImportSingleSong(sg){
     D.listenIdx=D.listenPlaylist.length-1;
     D.listenSongs=D.listenSongs||[];
     D.listenSongs.push({title:sg.title,by:sg.by,url:sg.url,time:nowStr()});
-    try{yzFavTry('music',{from:'me',title:D.listenSongs[D.listenSongs.length-1].title,by:D.listenSongs[D.listenSongs.length-1].by,url:D.listenSongs[D.listenSongs.length-1].url},nowStr(),'favMusicRate');}catch(e){}
+    try{yzFavTry('music',D.listenSongs[D.listenSongs.length-1],nowStr(),'favMusicRate');}catch(e){}
     save();renderListen();
     setTimeout(function(){
       try{pushListenMsg('him',pickCard());}catch(e){}
