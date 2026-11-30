@@ -2316,7 +2316,7 @@ svg [fill="currentColor"]{stroke:none;}
 
 
 <script id="appjs">
-window.__YZ_BUILD="158";
+window.__YZ_BUILD="159";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -2989,7 +2989,7 @@ if(o.tranGap===undefined)o.tranGap=30;
     comboRate:20,comboMin:2,comboMax:3,quoteRate:30,askDelay:15,
     momMin:1,momMax:2,
     listenSongs:[],listenMsgs:[],
-    letters:[],replyGap:5,letterSent:"1-2",
+    letters:[],letterCat:'all',replyGap:5,letterSent:"1-2",
     letterGap:10,
     packs:[],feelings:[],feelGap:30,feelIdx:-1,
     charas:[],convs:[],curConv:'',
@@ -3177,7 +3177,7 @@ function go(id){
   if(id==='moments'){ try{ var _ch=0; (D.moments||[]).forEach(function(m){ if(m.from==='him'&&!m.read){ m.read=true; _ch=1; } }); if(_ch)save(); }catch(e){} try{yzChSyncBtns();}catch(e){} renderMoments(); try{renderHome();}catch(e){} }
   if(id==='listen'){ D._yzLisEnterMs=Date.now(); try{window.__yzStampArmedLis=true;}catch(e){} hideLisFloat(); if(!D.lisBound){ try{ lisOpenPick(); }catch(e){} } else { try{ lisShowPlayer(); }catch(e){} } try{ renderListen(); }catch(e){} try{ yzBindProgress(); }catch(e){} }
   if(id!=='listen'){ try{ setTimeout(yzMaybeShowFloat,60); }catch(e){} }
-  if(id==='letters'){try{yzChSyncBtns();}catch(e){}renderLetters();}
+  if(id==='letters'){try{yzChSyncBtns();}catch(e){}if(D.letterCat!=='all'&&D.letterCat!=='him'&&D.letterCat!=='me')D.letterCat='all';renderLetters();}
   if(id==='packs')renderPacks();
   if(id==='diary'){try{yzChSyncBtns();}catch(e){}renderDiary();}
   if(id==='period')renderPeriod();
@@ -6434,6 +6434,10 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{ v:'159', items:[
+  '总信封排序修正：新旧信统一按信上时间比较，不再出现整段堆在一起',
+  '进入来信页默认显示总信封'
+] },
 { v:'158', items:[
   '总信封改为真正按时间穿插排列，我的信和梦角的信混在一起',
   '旧信没有时间记录也会按信上写的时间参与排序，不再全堆在底部',
@@ -6904,6 +6908,7 @@ function yzLetterCat(el){
   try{
     var v=(el&&el.getAttribute)?el.getAttribute('data-lcat'):'all';
     D.letterCat=(v==='him'||v==='me')?v:'all';
+    window.__yzLetterCat=D.letterCat;
     save();
     var box=document.getElementById('letterCats');
     if(box){ [].slice.call(box.querySelectorAll('[data-lcat]')).forEach(function(x){ x.classList.toggle('on',x.getAttribute('data-lcat')===D.letterCat); }); }
@@ -6920,12 +6925,17 @@ function renderLetters(){
   var cat=D.letterCat||'all';
   if(cat==='him')all=all.filter(function(x){return String(x.from)==='him';});
   else if(cat==='me')all=all.filter(function(x){return String(x.from)==='me';});
-  /* 时间戳兜底：老数据没有 _t，就用时间文字换成可比较的数字，别让它掉到最底下 */
+  /* 统一按信上显示的时间排序：月-日 时:分，有年份也行，新旧同一个刻度 */
   function _lk(x){
-    if(x&&Number(x._t)>0)return Number(x._t);
-    var m=String((x&&x.time)||'').match(/(\d{4})?[^0-9]*(\d{1,2})[^0-9]+(\d{1,2})[^0-9]+(\d{1,2})?[^0-9]+(\d{1,2})/);
-    if(m){ var mo=parseInt(m[2])||1, da=parseInt(m[3])||1, hh=parseInt(m[4])||0, mi=parseInt(m[5])||0; return mo*1000000+da*10000+hh*100+mi; }
-    return 0;
+    var t=String((x&&x.time)||'');
+    var arr=(t.match(/\d{1,4}/g)||[]).map(function(v){return parseInt(v,10);});
+    if(!arr.length)return 0;
+    var y=2026, mo=1, da=1, hh=0, mi=0;
+    if(arr.length>=5){ y=arr[0]; mo=arr[1]; da=arr[2]; hh=arr[3]; mi=arr[4]; }
+    else if(arr.length===4){ mo=arr[0]; da=arr[1]; hh=arr[2]; mi=arr[3]; }
+    else if(arr.length===3){ mo=arr[0]; da=arr[1]; hh=arr[2]; }
+    else if(arr.length===2){ mo=arr[0]; da=arr[1]; }
+    return new Date(y,(mo||1)-1,(da||1),(hh||0),(mi||0)).getTime();
   }
   all.sort(function(a,b){ return _lk(a)-_lk(b); });
   var list=all.reverse();
