@@ -87,6 +87,27 @@ body{
   #phone{height:900px;max-height:96vh;border-radius:46px;box-shadow:0 30px 80px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.08);}
 }
 .screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--page-bg);}
+/* 滚动顺滑：所有列表统一惯性滚动，保留原生阻尼 */
+.grid,.convlist,.tilelist,.listen-body,.lis-pick,.listen-chat,.lis-lyr,.favwrap,.groupsheet .gdial,.chat-body,.list{
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:smooth;
+}
+/* 去掉 iOS 点击时的灰块高亮，手感更干净 */
+*{-webkit-tap-highlight-color:transparent;}
+
+/* 按下手感的统一过渡：按下快、回弹带曲线，不再是硬切 */
+.app,.navbar .act,.navbar .actbtn,.plusitem,.chip,.icon,.row,.carditem,.letter-item,.favmod,.pcard,.dlg .dbtns .b,
+.bubble.songcard,.bubble.dfbub.tap,#passSheet .pk,.convitem,.mochip,.dmchip,.tb,.cact{
+  transition:transform .16s cubic-bezier(.34,1.56,.64,1),opacity .16s ease,background-color .18s ease;
+  will-change:transform;
+}
+/* 列表与气泡按下时用更柔的曲线，避免纸张似的硬缩 */
+.row:active,.letter-item:active,.favmod:active,.convitem:active{transform:scale(.988);}
+
+/* 转场：极短淡入 + 细微上浮，够快也能摸到质感 */
+.screen.active{animation:yzScreenIn .22s cubic-bezier(.22,.61,.36,1) both;}
+@keyframes yzScreenIn{from{opacity:0;transform:translate3d(0,6px,0);}to{opacity:1;transform:translate3d(0,0,0);}}
+@media (prefers-reduced-motion:reduce){.screen.active{animation:none;}}
 .screen.active{display:flex;}
 /* 通话中：非活动屏彻底不参与渲染 */
 body.in-call .screen:not(.active){display:none!important;}
@@ -150,7 +171,7 @@ svg [fill="currentColor"]{stroke:none;}
 .navbar{display:flex;align-items:center;gap:0;}
 
 #chat{background:var(--chat-bg);}
-.chat-body{position:relative;overscroll-behavior:contain;-webkit-overflow-scrolling:auto;flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 18px 2px;display:flex;flex-direction:column;gap:5px;}
+.chat-body{position:relative;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 18px 2px;display:flex;flex-direction:column;gap:5px;}
 .chat-body::-webkit-scrollbar{width:0;}
 .msg{display:flex;gap:9px;max-width:100%;}
 .msg.me{flex-direction:row-reverse;}
@@ -183,7 +204,7 @@ svg [fill="currentColor"]{stroke:none;}
 .bubble{padding:10px 14px;border-radius:20px;font-size:14.5px;line-height:1.5;word-break:break-word;white-space:pre-wrap;box-shadow:0 1px 2px rgba(20,24,35,.06),0 2px 8px rgba(20,24,35,.04);background:var(--bubble-him);color:var(--bubble-him-text);}
 .msg.him .bubble{background:var(--bubble-him);color:var(--bubble-him-text);border-top-left-radius:6px;}
 .msg.me .bubble{background:var(--bubble-me);color:var(--bubble-me-text);border-top-right-radius:6px;}
-.sys{align-self:center;background:rgba(140,145,175,.16);color:var(--sub);font-size:11.5px;border-radius:12px;padding:5px 12px;text-align:center;max-width:80%;}
+.sys{align-self:center;background:rgba(140,145,175,.16);color:var(--sub);font-size:11.5px;border-radius:13px;padding:6px 14px;text-align:center;max-width:80%;border:1px solid rgba(140,145,175,.28);box-shadow:0 1px 2px rgba(20,24,35,.05);line-height:1.5;}
 .yz-timebar{display:flex;justify-content:center;margin:10px 0 6px;}
 .yz-mt{font-size:10.5px;color:var(--sub);opacity:.72;line-height:1.4;margin-top:3px;padding:0 2px;}
 .msg.me .yz-mt{text-align:right;}
@@ -377,7 +398,7 @@ svg [fill="currentColor"]{stroke:none;}
 #clPlus.show{display:block;}
 .clplus-item{padding:12px 18px;font-size:14px;color:var(--text);cursor:pointer;border-radius:12px;}
 .clplus-item:active{background:rgba(127,127,127,.12);}
-.groupsheet{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(10,12,25,.45);backdrop-filter:blur(4px);}
+.groupsheet{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(10,12,25,.38);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);}
 .groupsheet.show{display:flex;}
 .groupsheet .gdial{width:82%;max-width:340px;background:var(--panel);border-radius:22px;padding:22px 20px;max-height:70%;overflow-y:auto;}
 .groupsheet .gtitle{font-size:15px;font-weight:600;color:var(--text);margin-bottom:14px;}
@@ -488,7 +509,7 @@ svg [fill="currentColor"]{stroke:none;}
 #recOverlay .sec{margin-top:16px;font-size:34px;font-weight:200;letter-spacing:2px;}
 #recOverlay .tip{margin-top:10px;font-size:13px;opacity:.85;}
 
-.list{flex:1;overflow-y:auto;padding:14px 16px 30px;overscroll-behavior:contain;-webkit-overflow-scrolling:auto;}
+.list{flex:1;overflow-y:auto;padding:14px 16px 30px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
 .group{margin-bottom:20px;}
 .group h4{font-size:12px;color:var(--sub);margin:0 6px 8px;letter-spacing:1px;font-weight:600;}
 .row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:9px;box-shadow:var(--lift-1);border:1px solid var(--hair);transition:box-shadow .22s cubic-bezier(.2,.8,.2,1), transform .18s cubic-bezier(.2,.8,.2,1);}
@@ -574,7 +595,7 @@ svg [fill="currentColor"]{stroke:none;}
 @keyframes pu{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 
 /* 通用自绘弹层 */
-.sheet{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(10,12,25,.45);backdrop-filter:blur(4px);}
+.sheet{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(10,12,25,.38);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);}
 .sheet.show{display:flex;}
 .dlg{width:86%;max-width:360px;background:var(--panel);border-radius:22px;padding:22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.35);}
 .dlg h3{font-size:16px;font-weight:700;margin-bottom:16px;text-align:center;}
@@ -906,7 +927,7 @@ svg [fill="currentColor"]{stroke:none;}
 .mo .molike .molk-heart{color:#e0567a;font-weight:700;}
 .mo .mocm{background:transparent;border-radius:12px;padding:2px 0;font-size:13px;margin-top:6px;color:var(--text);line-height:1.55;word-break:break-word;}
 .mo .mocm b{font-weight:600;color:var(--text);}
-#packSheet{position:absolute;inset:0;z-index:70;display:none;align-items:flex-end;justify-content:center;background:rgba(10,12,25,.45);backdrop-filter:blur(4px);}
+#packSheet{position:absolute;inset:0;z-index:70;display:none;align-items:flex-end;justify-content:center;background:rgba(10,12,25,.38);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);}
 #packSheet.show{display:flex;}
 #packSheet .ps-box{width:100%;max-width:430px;background:var(--panel);border-radius:22px 22px 0 0;padding:16px 14px 24px;max-height:60%;display:flex;flex-direction:column;}
 #packSheet .ps-h{font-size:14px;font-weight:700;text-align:center;margin-bottom:12px;}
@@ -914,7 +935,7 @@ svg [fill="currentColor"]{stroke:none;}
 #packSheet .ps-cell{position:relative;width:100%;height:0;padding-bottom:100%;border-radius:12px;overflow:hidden;background:var(--card);cursor:pointer;box-sizing:border-box;}
 #packSheet .ps-cell img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block;}
 
-#moSend{position:absolute;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(10,12,25,.45);backdrop-filter:blur(4px);}
+#moSend{position:absolute;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(10,12,25,.38);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);}
 #moSend.show{display:flex;}
 
 /* ==== 字卡库工具条 + toast ==== */
@@ -1529,7 +1550,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
   </div>
 
   <div class="screen" id="chatlist">
-    <div class="statusbar"><span id="clTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="statusbar"><span id="clTimeTop">9:41</span><span class="right">●●●</span></div>
     <div class="navbar">
       <div class="back" onclick="go('home')">‹</div>
       <div class="title">聊天</div>
@@ -1543,7 +1564,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
     </div>
   </div>
   <div class="screen" id="chat">
-    <div class="statusbar"><span id="chatTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="statusbar"><span id="chatTimeTop">9:41</span><span class="right">●●●</span></div>
     <div class="navbar yz-ios-top">
       <div class="back" onclick="go('chatlist')">‹</div>
       <div class="yz-ios-head">
@@ -1598,7 +1619,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
   </div>
 
   <div class="screen" id="cards">
-    <div class="statusbar"><span id="cardTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="statusbar"><span id="cardTimeTop">9:41</span><span class="right">●●●</span></div>
     <div class="navbar"><div class="back" onclick="go('home')">‹</div><div class="title">字卡库</div><div class="act" onclick="addCardPrompt()">＋ 添加</div></div>
     <div class="cattabs" id="catCharas"></div>
     <div class="cattabs sub" id="catTypes"></div>
@@ -1782,7 +1803,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
   </div>
 
   <div class="screen" id="diary">
-    <div class="statusbar"><span id="dTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="statusbar"><span id="dTimeTop">9:41</span><span class="right">●●●</span></div>
     <div class="navbar"><div class="back" onclick="go('home')">‹</div><div class="title">日记</div><span id="yzChBtn_diary"></span><div class="act" id="diaryAddBtn" onclick="diaryAskMood()">＋</div></div>
     <div class="pfbgwrap" id="dProfileWrap">
       <div class="pfbg" id="dProfBg" onclick="pickDiaryBg()"><span class="pfbgtip">点击上传背景</span></div>
@@ -1796,7 +1817,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
   </div>
 
   <div class="screen" id="himprofile">
-    <div class="statusbar"><span id="hpTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="statusbar"><span id="hpTimeTop">9:41</span><span class="right">●●●</span></div>
     <div class="navbar"><div class="back" onclick="go('diary')">‹</div><div class="title">梦角的主页</div><div class="act" onclick="yzBackMyDiary()" style="margin-right:12px;font-size:13px">回到自己的主页</div><div class="act" onclick="himWriteDiary()">＋</div></div>
     <div class="pfbgwrap" id="hProfileWrap">
       <div class="pfbg" id="hProfBg" onclick="pickHimBg()"><span class="pfbgtip">点击上传背景</span></div>
@@ -1810,7 +1831,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
   </div>
 
   <div class="screen" id="diaryWrite">
-    <div class="statusbar"><span id="dwTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="statusbar"><span id="dwTimeTop">9:41</span><span class="right">●●●</span></div>
     <div class="navbar"><div class="back" onclick="go('diary')">‹</div><div class="title">写日记</div><div class="act" onclick="saveDiaryPost()">发布</div></div>
     <div class="dwbody">
       <input class="dwtitle" id="dwTitle" placeholder="标题">
@@ -1820,7 +1841,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
   </div>
 
   <div class="screen" id="period">
-    <div class="statusbar"><span id="pTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="statusbar"><span id="pTimeTop">9:41</span><span class="right">●●●</span></div>
     <div class="navbar"><div class="back" onclick="go('home')">‹</div><div class="title">经期</div><div class="act" onclick="openPeriodAdd()">＋</div></div>
     <div class="periodbox">
       <div class="pstat" id="periodStat">还没有记录，在日历上点一下那天。</div>
@@ -1839,13 +1860,13 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
   </div>
 
   <div class="screen" id="shop">
-    <div class="statusbar"><span id="sTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="statusbar"><span id="sTimeTop">9:41</span><span class="right">●●●</span></div>
     <div class="navbar"><div class="back" onclick="go('home')">‹</div><div class="title">商城</div><div class="act" onclick="addGoodsPrompt()">＋ 添加商品</div></div>
     <div class="shopbal"><span class="gwb" onclick="openGiftWall()"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18"/><path d="M12 8v13"/><path d="M12 8s-1.5-4-4-4a2 2 0 0 0 0 4z"/><path d="M12 8s1.5-4 4-4a2 2 0 0 1 0 4z"/></svg> 礼物墙</span></div>
     <div class="shopbody" id="shopBody"></div>
   </div>
   <div class="screen" id="giftwall">
-    <div class="statusbar"><span id="gwTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="statusbar"><span id="gwTimeTop">9:41</span><span class="right">●●●</span></div>
     <div class="navbar"><div class="back" onclick="go('shop')">‹</div><div class="title">礼物墙</div><div class="act"></div></div>
     <div class="gwtabs"><div class="gwtab on" id="gwTabHim" onclick="setGiftTab('him')">梦角送我</div><div class="gwtab" id="gwTabMe" onclick="setGiftTab('me')">我送梦角</div></div>
     <div class="gwgrid" id="giftWallBody"></div>
@@ -1871,12 +1892,12 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
   </div>
 
   <div class="screen" id="phony">
-    <div class="statusbar"><span id="phTimeTop">9:41</span><span class="right">●●● 100%</span></div>
-    <div class="navbar"><div class="back" onclick="go('home')">‹</div><div class="title">小手机</div><div class="act" id="phHimBtn" onclick="yzPhOpenHim()" style="margin-right:12px;font-size:13px">梦角的手机</div><div class="act" id="phPager" onclick="yzPhToggle()">我的手机</div></div>
+    <div class="statusbar"><span id="phTimeTop">9:41</span><span class="right">●●●</span></div>
+    <div class="navbar"><div class="back" onclick="go('home')">‹</div><div class="title">收藏</div><div style="width:26px"></div></div>
     <div class="phbody" id="phBody"></div>
   </div>
   <div class="screen" id="settings">
-    <div class="statusbar"><span id="setTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="statusbar"><span id="setTimeTop">9:41</span><span class="right">●●●</span></div>
     <div class="navbar"><div class="back" onclick="go('home')">‹</div><div class="title">设置</div><div class="act" onclick="yzSetAskUniversal()" style="font-size:13px">通用</div></div>
     <div class="list">
       <div style="padding:4px 16px 10px" id="yzSetCharaTabs"></div>
@@ -2030,30 +2051,17 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
         <div class="row"><div class="lab">清缓存并更新</div><div class="chip" onclick="yzForceUpdate()">更新</div></div>
         <div class="row" id="yzVerLogRow"><div class="lab">版本更新说明</div><div class="chip" onclick="yzOpenVerLog()">查看</div></div>
       </div>
-      <div class="group">
-        <h4>__ph__</h4>
-        <div class="row"><div class="lab">梦角掉电量规则（分钟/度）</div><input type="number" id="setPhHimDrop" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">我掉电量规则（分钟/度）</div><input type="number" id="setPhMyDrop" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">梦角主动充电概率（%）</div><input type="number" id="setPhHimChgRate" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">梦角小手机自动充电</div><div class="chip" id="phHimAutoBtn" onclick="yzPhToggleHimAuto()">关闭</div></div>
-        <div class="row"><div class="lab">梦角默认掉电量到几度充电</div><input type="number" id="setPhHimAutoAt" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">我的小手机自动充电</div><div class="chip" id="phMyAutoBtn" onclick="yzPhToggleMyAuto()">关闭</div></div>
-        <div class="row"><div class="lab">我默认掉电量到几度充电</div><input type="number" id="setPhMyAutoAt" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">梦角充电速度（分钟/度）</div><input type="number" id="setPhHimChgSpeed" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
-        <div class="row"><div class="lab">我充电速度（分钟/度）</div><input type="number" id="setPhMyChgSpeed" oninput="saveProfile()" onchange="saveProfile()" onblur="saveProfile()" style="max-width:80px"></div>
-        <div id="yzPhDiagOut" style="font-size:11px;line-height:1.6;padding:8px 4px;white-space:pre-wrap;word-break:break-all;color:#666"></div>
-      </div>
     </div>
   </div>
 
   <div class="screen" id="setSub">
-    <div class="statusbar"><span id="setSubTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="statusbar"><span id="setSubTimeTop">9:41</span><span class="right">●●●</span></div>
     <div class="navbar"><div class="back" onclick="go('settings')">‹</div><div class="title" id="setSubTitle">设置</div></div>
     <div class="list" id="setSubBody"></div>
   </div>
 
   <div class="screen" id="moments">
-    <div class="statusbar"><span id="moTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="statusbar"><span id="moTimeTop">9:41</span><span class="right">●●●</span></div>
     <div class="navbar">
       <div class="back" onclick="go('home')">‹</div>
       <div class="title">动态</div>
@@ -2064,7 +2072,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
   </div>
 
   <div class="screen" id="momEdit">
-    <div class="statusbar"><span id="meTimeTop">9:41</span><span class="right">●●● 100%</span></div>
+    <div class="statusbar"><span id="meTimeTop">9:41</span><span class="right">●●●</span></div>
     <div class="navbar"><div class="back" onclick="go('moments')">‹</div><div class="title">编辑动态</div><div style="width:26px"></div></div>
     <div class="me-wrap">
       <textarea id="meText" placeholder="这一刻的想法…" maxlength="2000"></textarea>
@@ -2384,7 +2392,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 
 
 <script id="appjs">
-window.__YZ_BUILD="176";
+window.__YZ_BUILD="177";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -2429,7 +2437,7 @@ const HOME_APPS=[
    {act:'gomoku',ic:'gomoku',name:'五子棋'},
    {act:'ttt',ic:'ttt',name:'井字棋'}
  ]},
- {act:'phony',ic:'phone',name:'小手机'},
+ {act:'phony',ic:'phone',name:'收藏'},
  {act:'settings',ic:'tree',name:'设置'}
 ];
 const PLUS=[
@@ -3269,399 +3277,56 @@ function go(id){
   if(id==='letterWrite'){const to=$('#lwTo');if(to)to.textContent=letterTo(yzChNick(yzChCur('viewLetterId')));}
   if(id==='diaryWrite'){const dt=$('#dwDate');if(dt)dt.textContent=dToday();}
 }
-/* ===== 小手机 · 电量系统 ===== */
-var YZ_PH_APPLE='<svg viewBox="0 0 24 24"><path d="M16.6 12.9c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.7-3.1.7-.6 0-1.6-.7-2.7-.7-1.4 0-2.7.8-3.4 2.1-1.4 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.6 2.1 1 0 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.7 1.1 0 1.8-1 2.5-2 .8-1.2 1.1-2.3 1.1-2.4-.1 0-2.2-.9-2.2-3.2z"/><path d="M14.6 6.8c.6-.7 1-1.6 .9-2.6-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.8 2.5.9.1 1.9-.5 2.4-1.2z"/></svg>';
+/* ===== 电量系统已删除：保留极简兼容垫片，聊天行为不受影响 ===== */
 var YZ_PH={ my:100, myCharging:false, him:100, himCharging:false, himPower:true, lastTick:0, lastHimTick:0, myAcc:0, himAcc:0, meWarned:false };
-function yzPhInit(){
-  if(!D.ph){ D.ph={my:100,myCharging:false,him:100,himCharging:false,himPower:true,meWarned:false,accMy:0,accHim:0,accHimOff:0}; }
-  if(D.ph.my===undefined)D.ph.my=100;
-  if(D.ph.myCharging===undefined)D.ph.myCharging=false;
-  if(D.ph.him===undefined)D.ph.him=100;
-  if(D.ph.himCharging===undefined)D.ph.himCharging=false;
-  if(D.ph.himPower===undefined)D.ph.himPower=true;
-  if(D.ph.himChgTries===undefined)D.ph.himChgTries=0;
-  if(D.ph.meWarned===undefined)D.ph.meWarned=false;
-  if(D.ph.accMy===undefined)D.ph.accMy=0;
-  if(D.ph.accHim===undefined)D.ph.accHim=0;
-  if(D.ph.chgAcc===undefined)D.ph.chgAcc=0;
-  if(D.ph.himChgAcc===undefined)D.ph.himChgAcc=0;
-  if(!D.ph.lastTs)D.ph.lastTs=Date.now();
-  if(D.ph.himRerolled===undefined)D.ph.himRerolled=false;
-  if(D.phAutoHim===undefined)D.phAutoHim=false;
-  if(D.phMyDrop===undefined)D.phMyDrop=5;
-  if(D.phHimDrop===undefined)D.phHimDrop=2;
-  if(D.phHimChgRate===undefined)D.phHimChgRate=25;
-  if(D.phHimAutoAt===undefined)D.phHimAutoAt=20;
-  if(D.phMyAutoAt===undefined)D.phMyAutoAt=20;
-  if(D.phHimChgSpeed===undefined)D.phHimChgSpeed=1;
-  if(D.phMyChgSpeed===undefined)D.phMyChgSpeed=1;
-  if(D.phAutoMy===undefined)D.phAutoMy=false;
-  /* 多梦角：每个梦角一份小手机状态 */
-  if(!D.ph.hims)D.ph.hims={};
-  if(!D.phHimId){
-    try{ var _ids=(D.charas||[]).map(function(c){return c.id;}); D.phHimId=_ids[0]||''; }catch(e){ D.phHimId=''; }
-  }
-}
-/* 取/建当前查看梦角的小手机状态（首次用旧的 him* 字段做初始值） */
-function yzPhHimState(cid){
-  yzPhInit();
-  cid=cid||D.phHimId||'';
-  if(!cid)return null;
-  if(!D.ph.hims[cid]){
-    D.ph.hims[cid]={
-      pct:(D.ph.him===undefined?100:D.ph.him),
-      charging:!!D.ph.himCharging,
-      power:(D.ph.himPower===undefined?true:D.ph.himPower),
-      chgTries:D.ph.himChgTries||0,
-      acc:D.ph.accHim||0,
-      chgAcc:D.ph.himChgAcc||0,
-      rerolled:!!D.ph.himRerolled,
-      helped:false
-    };
-  }
-  var _st=D.ph.hims[cid]; if(_st&&_st.helped===undefined)_st.helped=false;
-  return _st;
-}
-function yzPhTick(){
-  try{
-    yzSetMigrate();
-    yzTickAccFix();
-    yzPatRateFix();
-    try{ yzSanitizeAvatars(); }catch(e){}
-    /* 一次性清理：历史遗留下来、已被删除但数据还在的梦角 */
-    try{ yzPurgeOrphans(); }catch(e){} try{ yzLetterFixRead(); }catch(e){} try{ yzFavFixCid(); }catch(e){} try{ yzAskDelayFix(); }catch(e){} try{ save(); }catch(e){}
-    yzPhInit();
-    var now=Date.now();
-    var realDt=now-D.ph.lastTs;      /* 真实时间差：梦角用它（离线也掉） */
-    if(realDt<0)realDt=0;
-    D.ph.lastTs=now;
-    /* 我的：只在网站可见时累计（在线才计） */
-    var dt=document.hidden?0:Math.min(realDt,3000);
-    if(!document.hidden){
-    /* ==== 我的手机 · 掉电（累计在线计时） ==== */
-    var myDropMin=Math.max(1,parseFloat(D.phMyDrop)||5);
-    if(!D.ph.myCharging){
-      D.ph.accMy+=dt;
-      var myDropMs=myDropMin*60000;
-      while(D.ph.accMy>=myDropMs){
-        D.ph.accMy-=myDropMs;
-        D.ph.my=Math.max(0,D.ph.my-1);
-        if(D.ph.my<=20 && !D.ph.meWarned){ D.ph.meWarned=true; try{yzPhWarn();}catch(e){} }
-        /* 我的自动充电：掉到设定值 → 自动开始充 */
-        if(D.phAutoMy && D.ph.my>0 && D.ph.my<=(parseFloat(D.phMyAutoAt)||20)){ D.ph.myCharging=true; D.ph.chgAcc=0; break; }
-      }
-    } else {
-      /* 充电：按“我充电速度（分钟/度）”，只在网站里计时 */
-      D.ph.chgAcc+=dt;
-      var myChgMs=Math.max(1,parseFloat(D.phMyChgSpeed)||1)*60000;
-      while(D.ph.chgAcc>=myChgMs){ D.ph.chgAcc-=myChgMs; D.ph.my=Math.min(100,D.ph.my+1); }
-      if(D.ph.my>20)D.ph.meWarned=false; /* 电量回到 20% 以上→下次可再提醒 */
-      /* 满 100%：我不自动拔，保持充电中（等手动拔） */
-    }
-    } /* end 我的（仅在线） */
-    /* ==== 梦角的手机 · 每个梦角各自掉电（离线也掉，用 realDt） ==== */
-    var _hdt=Math.min(realDt,86400000); /* 上限 1 天，防止长时间离线一次巨大 */
-    var himDropMin=Math.max(1,parseFloat(D.phHimDrop)||2);
-    (D.charas||[]).forEach(function(_c){
-      var st=yzPhHimState(_c.id); if(!st)return;
-      if(!st.power){ return; } /* 关机不掉 */
-      if(st.charging){
-        st.chgAcc=(st.chgAcc||0)+_hdt;
-        var hcm=Math.max(1,parseFloat(D.phHimChgSpeed)||1)*60000;
-        while(st.chgAcc>=hcm){ st.chgAcc-=hcm; st.pct=Math.min(100,(st.pct||0)+1); }
-        if(st.pct>=100){ st.charging=false; st.chgAcc=0; st.rerolled=false; }
-      } else {
-        st.acc=(st.acc||0)+_hdt;
-        var hdm=himDropMin*60000;
-        while(st.acc>=hdm){
-          st.acc-=hdm;
-          st.pct=Math.max(0,(st.pct||0)-1);
-          if(st.pct>30){ st.rerolled=false; }
-          if(!D.phAutoHim && st.pct>0 && st.pct<=30 && !st.rerolled){
-            st.rerolled=true;
-            var _hr=(D.phHimChgRate===undefined?25:parseFloat(D.phHimChgRate));
-            if(Math.random()*100<_hr){ st.charging=true; st.chgAcc=0; break; }
-          }
-          if(D.phAutoHim && st.pct>0 && st.pct<=(parseFloat(D.phHimAutoAt)||20)){ st.charging=true; st.chgAcc=0; break; }
-          if(st.pct<=0){ st.pct=0; st.power=false; st.charging=false; break; }
-        }
-      }
-    });
-    /* 兼容：把当前查看梦角的状态同步到旧的 him* 字段 */
-    try{ var _cst=yzPhHimState(D.phHimId); if(_cst){ D.ph.him=_cst.pct; D.ph.himCharging=_cst.charging; D.ph.himPower=_cst.power; D.ph.accHim=_cst.acc; D.ph.himChgAcc=_cst.chgAcc; D.ph.himRerolled=_cst.rerolled; } }catch(e){}
-    /* 各项循环全局只跑一次（计数器共用，绝不能按梦角重复累加） */
-    try{ yzDaifuTick(dt); }catch(e){}   /* 代付累计计时 */
-    try{ yzGiftTick(dt); }catch(e){}    /* 送东西累计计时 */
-    try{ yzLisAskTick(dt); }catch(e){}  /* 一起听邀请累计计时 */
-    try{ yzProactiveTick(dt); }catch(e){} /* 主动发消息累计计时 */
-    try{ yzTranTick(dt); }catch(e){}    /* 主动转账累计计时 */
-    try{ yzDiaryTick(dt); }catch(e){}   /* 日记累计计时 */
-    try{ yzMomTick(dt); }catch(e){}     /* 动态累计计时 */
-    try{ yzLetterTick(dt); }catch(e){}  /* 来信累计计时 */
-    /* 计时器定期落盘：退出/刷新后接着上次继续计 */
-    try{ var _nas=window.__yzAccSaveAt||0; if(Date.now()-_nas>30000){ window.__yzAccSaveAt=Date.now(); save(); } }catch(e){}
-    /* 电量没变就不写库：避免每秒全量序列化 → 越用越卡 */
-    var _phSig=D.ph.my+'/'+D.ph.him+'/'+(D.ph.myCharging?1:0)+'/'+(D.ph.himCharging?1:0)+'/'+(D.ph.himPower?1:0);
-    if(window.__yzPhSig!==_phSig){ window.__yzPhSig=_phSig; save(); }
-    try{ yzPhStatusIcon(); }catch(e){}
-    if($('#phony') && $('#phony').classList.contains('active') && !D.phFavOpen){ try{ yzPhRender(); }catch(e){} }
-  }catch(e){}
-}
-
-function yzPhDiag(){
-  var out=document.getElementById('yzPhDiagOut');
-  function w(t){ if(out){ out.textContent+=t+'\n'; } }
-  if(out) out.textContent='';
-  var ks=['phHimDrop','phMyDrop','phHimChgRate','phHimAutoAt','phMyAutoAt','phHimChgSpeed','phMyChgSpeed','phAutoHim','phAutoMy'];
-  var ids={phHimDrop:'setPhHimDrop',phMyDrop:'setPhMyDrop',phHimChgRate:'setPhHimChgRate',phHimAutoAt:'setPhHimAutoAt',phMyAutoAt:'setPhMyAutoAt',phHimChgSpeed:'setPhHimChgSpeed',phMyChgSpeed:'setPhMyChgSpeed',phAutoHim:'phHimAutoBtn',phAutoMy:'phMyAutoBtn'};
-  var cid=(typeof yzSetCurChar==='function')?yzSetCurChar():'';
-  w('当前梦角='+cid);
-  var mn={}; try{ mn=JSON.parse(localStorage.getItem(DKEY+'_min')||'{}')||{}; }catch(e){}
-  var sp={}; try{ sp=(D.setPer&&D.setPer[cid])||{}; }catch(e){}
-  w('--- 输入框 / 内存D / _min / setPer ---');
-  for(var i=0;i<ks.length;i++){
-    var k=ks[i]; var el=document.getElementById(ids[k]);
-    var iv='(无此项)'; var dv=String(D[k]);
-    if(el){ iv=(el.tagName==='INPUT')?String(el.value):String(el.textContent); var dv2=(el.tagName==='INPUT')?null:null; }
-    w(k+' | 框='+iv+' | D='+dv+' | min='+mn[k]+' | setPer='+sp[k]);
-  }
-  var _bk=Object.keys(sp).filter(function(x){return x.indexOf('ph')===0;});
-  w('setPer 里的 ph 键：'+( _bk.length?_bk.join(','):'(一个都没有)' ));
-  w('--- _min 里是否存在九项 ---');
-  var cnt=0; for(var j=0;j<ks.length;j++){ if(mn[ks[j]]!==undefined)cnt++; }
-  w('_min 命中 '+cnt+'/9');
-  w('_min 键总数='+Object.keys(mn).length);
-  try{
-    if(window.YZDB&&YZDB.get){
-      YZDB.get(DKEY,function(v){
-        var o={}; try{ o=JSON.parse(v||'{}')||{}; }catch(e){}
-        var c2=0; for(var j2=0;j2<ks.length;j2++){ if(o[ks[j2]]!==undefined)c2++; }
-        w('--- IDB ---');
-        w('IDB 命中 '+c2+'/9  如 phHimChgSpeed='+o.phHimChgSpeed);
-        w('IDB 键总数='+Object.keys(o).length);
-      });
-    } else { w('YZDB 不可用'); }
-  }catch(e){ w('IDB读失败:'+e.message); }
-}
-function yzPhForceSync(){
-  try{
-    var c=(typeof yzSetCurChar==='function')?yzSetCurChar():'';
-    if(!c){ toast('还没有梦角'); return; }
-    var ks=['phHimDrop','phMyDrop','phHimChgRate','phHimAutoAt','phMyAutoAt','phHimChgSpeed','phMyChgSpeed','phAutoHim','phAutoMy'];
-    if(!D.setPer)D.setPer={}; if(!D.setPer[c])D.setPer[c]={};
-    for(var i=0;i<ks.length;i++){ if(D[ks[i]]!==undefined) D.setPer[c][ks[i]]=D[ks[i]]; }
-    save();
-    toast('九项已写入当前梦角');
-    try{ yzPhDiag(); }catch(e){}
-  }catch(e){ toast('写入失败'); }
-}
-function yzPhSyncPer(k){ try{ var c=(typeof yzSetCurChar==='function')?yzSetCurChar():''; if(!c)return; if(!D.setPer)D.setPer={}; if(!D.setPer[c])D.setPer[c]={}; D.setPer[c][k]=D[k]; }catch(e){} }
-function yzPhToggleHimAuto(){ D.phAutoHim=!D.phAutoHim; yzPhSyncPer('phAutoHim'); try{ yzSetCommit(yzSetCurChar()); }catch(e){} save(); yzPhCondRows(); toast(D.phAutoHim?'已开启梦角小手机自动充电':'已关闭梦角小手机自动充电'); }
-function yzPhToggleMyAuto(){ D.phAutoMy=!D.phAutoMy; yzPhSyncPer('phAutoMy'); try{ yzSetCommit(yzSetCurChar()); }catch(e){} save(); yzPhCondRows(); toast(D.phAutoMy?'已开启我的小手机自动充电':'已关闭我的小手机自动充电'); }
-function yzPhCurPager(){ var v=parseInt(D.phPage,10); if(!v||v<1||v>2)v=1; D.phPage=v; return v; }
-/* 选一个梦角的小手机查看 */
-function yzPhPickHim(){
-  try{
-    var list=(D.charas||[]);
-    if(!list.length){ toast('还没有梦角'); return; }
-    var OLD=document.getElementById('yzPhPickSheet');
-    if(OLD&&OLD.parentNode)OLD.parentNode.removeChild(OLD);
-    var el=document.createElement('div');
-    el.id='yzPhPickSheet';
-    el.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(10,12,25,.45);';
-    var box=document.createElement('div');
-    box.style.cssText='width:86%;max-width:360px;max-height:70vh;overflow:auto;background:var(--panel,#fff);border-radius:22px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);';
-    var tt=document.createElement('div');
-    tt.style.cssText='font-size:16px;font-weight:700;margin-bottom:12px;';
-    tt.textContent='看谁的手机';
-    box.appendChild(tt);
-    list.forEach(function(c){
-      var row=document.createElement('div');
-      row.style.cssText='display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line,rgba(0,0,0,.08));cursor:pointer;';
-      var av=document.createElement('div');
-      av.style.cssText='width:34px;height:34px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--icon-bg,#eee);font-size:14px;flex:0 0 34px;';
-      if(c.avatar){ av.innerHTML='<img src="'+c.avatar+'" style="width:100%;height:100%;object-fit:cover">'; }
-      else { av.textContent=(c.nick||'他')[0]; }
-      var nm=document.createElement('div');
-      nm.style.cssText='flex:1;font-size:15px;text-align:left;';
-      nm.textContent=(c.nick||'他');
-      var ar=document.createElement('div');
-      ar.style.cssText='color:var(--sub,#999);font-size:16px;';
-      ar.textContent='›';
-      row.appendChild(av); row.appendChild(nm); row.appendChild(ar);
-      var _cid=c.id;
-      row.addEventListener('click',function(ev){
-        ev.stopPropagation();
-        try{ if(el.parentNode)el.parentNode.removeChild(el); }catch(e){}
-        yzPhViewHim(_cid);
-      });
-      box.appendChild(row);
-    });
-    var cc=document.createElement('div');
-    cc.style.cssText='text-align:center;padding:13px 0;border-radius:14px;font-size:14.5px;font-weight:600;color:var(--sub,#888);cursor:pointer;margin-top:10px;background:var(--card,#f0f0f4);';
-    cc.textContent='取消';
-    cc.addEventListener('click',function(ev){
-      ev.stopPropagation();
-      try{ if(el.parentNode)el.parentNode.removeChild(el); }catch(e){}
-    });
-    box.appendChild(cc);
-    el.appendChild(box);
-    el.addEventListener('click',function(ev){
-      if(ev.target===el){ try{ if(el.parentNode)el.parentNode.removeChild(el); }catch(e){} }
-    });
-    document.body.appendChild(el);
-  }catch(e){}
-}
-function yzPhViewHim(cid){
-  try{
-    if(!cid)return;
-    D.phHimId=cid;
-    D.phPage=2;
-    try{ window.__yzOffPlayed=false; window.__yzPhHelpedOnce=false; window.__yzPhHelping=false; var _sv=yzPhHimState(cid); if(_sv){ if(!_sv.power)_sv.helped=false; } }catch(e){}
-    try{ save(); }catch(e){}
-    var _old=document.getElementById('yzPhPickSheet');
-    if(_old&&_old.parentNode)_old.parentNode.removeChild(_old);
-    yzPhRender();
-  }catch(e){}
-}
-function yzPhToggle(){ D.phFavOpen=false; D.phPage=1; try{ window.__yzOffPlayed=false; }catch(e){} save(); yzPhRender(); }
-/* 页面里那行“查看梦角的手机 ›”：只有一个梦角时直接进去，多个时弹选择 */
-function yzPhOpenHim(){
-  try{
-    var list=(D.charas||[]);
-    if(!list.length){ toast('还没有梦角'); return; }
-    if(list.length===1){ yzPhViewHim(list[0].id); }
-    else { yzPhPickHim(); }
-  }catch(e){}
-}
-function yzPhPct(v){ return Math.max(0,Math.min(100,Math.round(v))); }
-function yzPhBatteryHtml(pct,charging,big){
-  var w=big?150:96, h=big?76:48;
-  var fillW=Math.round((w-8)*pct/100);
-  return '<div class="phbat"><div class="phbatbody" style="width:'+w+'px;height:'+h+'px">'+
-    '<div class="phbatfill" style="width:'+fillW+'px"></div>'+
-    (charging?'<div class="phbolt">'+yzi('bolt',12)+'</div>':'')+
-    '</div><div class="phbatcap" style="height:'+(h*0.34)+'px"></div></div>'+
-    '<div class="phpct">'+pct+'%'+(charging?' · 充电中':'')+'</div>';
-}
+function yzPhInit(){ if(!D.ph)D.ph={my:100,myCharging:false,him:100,himCharging:false,himPower:true,meWarned:false,accMy:0,accHim:0,accHimOff:0}; D.ph.my=100; D.ph.him=100; D.ph.himPower=true; D.ph.myCharging=false; D.ph.himCharging=false; }
+function yzPhHimState(cid){ return {pct:100,charging:false,power:true,helped:false,chgTries:0,chgAcc:0,acc:0}; }
+function yzPhTick(){}
 function yzPhRender(){
-  yzPhInit();
-  var body=$('#phBody'); if(!body)return;
-  var pg=$('#phPager');
-  var hb=$('#phHimBtn');
-  var _isMine=(yzPhCurPager()===1);
-  var _many=((D.charas||[]).length>1);
-  if(pg)pg.textContent=(_isMine?'我的手机':'‹ 回到我的手机');
-  if(pg)pg.style.display=((_isMine&&!_many)?'none':'');
-  if(hb){ hb.style.display=(_isMine?'':'none'); hb.textContent=(_many?'梦角的手机':'查看梦角的手机'); }
-  if(yzPhCurPager()===2){ yzPhRenderHim(body); return; }
-  var my=yzPhPct(D.ph.my);
-  var h='<div class="phcard phmy">';
-  h+='<div class="phname">我的手机</div>';
-  h+=yzPhBatteryHtml(my,D.ph.myCharging,true);
-  h+='<div class="phbtns">';
-  if(D.ph.myCharging){
-    h+='<div class="phbtn" onclick="yzPhUnplug()">拔充电器</div>';
-  } else {
-    h+='<div class="phbtn on" onclick="yzPhCharge()">充电</div>';
-  }
-  h+='</div>';
-  h+='<div class="phbtns"><div class="phbtn on" onclick="yzMyFavHtml()">我的收藏 ›</div></div>';
-  h+='<div class="phmini" onclick="yzPhOpenHim()">查看梦角的手机 ›</div>';
-  h+='</div>';
-  body.innerHTML=h;
+  try{
+    var body=document.getElementById('phBody'); if(!body)return;
+    if(D.phFavOpen) return;   /* 已进子页：由子页自己渲染 */
+    var h='<div class="favwrap">';
+    h+='<div class="favmod" onclick="yzFavShowMine()">';
+    h+='<span class="fmicon">'+String.fromCodePoint(0x2B50)+'</span>';
+    h+='<span class="fmname">我的收藏</span>';
+    h+='<span class="fmarr">'+String.fromCodePoint(0x203A)+'</span></div>';
+    h+='<div class="favmod" onclick="yzFavShowHim()">';
+    h+='<span class="fmicon">'+String.fromCodePoint(0x1F43E)+'</span>';
+    h+='<span class="fmname">梦角收藏</span>';
+    h+='<span class="fmarr">'+String.fromCodePoint(0x203A)+'</span></div>';
+    h+='</div>';
+    body.innerHTML=h;
+  }catch(e){}
 }
-function yzPhHimName(){ try{ var id=D.phHimId||yzCurKaoCharId(); var ch=(D.charas||[]).find(function(c){return c.id===id;}); if(ch&&ch.nick)return ch.nick; }catch(e){} return D.nick||'他'; }
-function yzPhHimCard(){ try{ var id=D.phHimId||yzCurKaoCharId(); if(typeof pickCardFor==='function')return pickCardFor(id); }catch(e){} return ''; }
-function yzPhRenderHim(body){
-  var _hst=yzPhHimState(D.phHimId)||{pct:100,charging:false,power:true,helped:false,chgTries:0,chgAcc:0,acc:0};
-  var him=yzPhPct(_hst.pct===undefined?100:_hst.pct);
-  if(!_hst.power){ if(_hst.helped){ _hst.helped=false; try{ save(); }catch(e){} }
-    body.innerHTML='<div class="phoff" id="phOff">'
-      +'<div class="phofflogo"></div>'
-      +'<div class="phofftxt">'+esc(yzPhHimName())+'的手机关机了</div>'
-      +'<div class="phoffbtns">'
-      +((window.__yzPhHelpedOnce)?'':'<div class="phbtn on" id="phHelpBtn" onclick="yzPhHelpCharge()">帮'+esc(yzPhHimName())+'充电</div>')
-      +'<div class="phbtn" id="phLeaveBtn" onclick="yzPhLeave()">不管他，离开</div>'
-      +'</div></div>';
-    /* 关机动画：白屏→渐渐变黑屏→显示提示文字→3秒后弹出选项（每次进入只播一次） */
-    try{
-      var off=document.getElementById('phOff');
-      if(off){
-        if(window.__yzOffPlayed){
-          /* 已播过（tick 重渲染）→ 直接定态，不再重播动画 */
-          off.classList.add('phoff-dark','show','btns-show');
-        }else{
-          window.__yzOffPlayed=true;
-          setTimeout(function(){ off.classList.add('phoff-dark'); },40);
-          setTimeout(function(){ off.classList.add('show'); },1150);
-          setTimeout(function(){ off.classList.add('btns-show'); }, 1150+3000);
-        }
-      }
-    }catch(e){}
-    return;
-  }
-  var h='<div class="phcard phhim">';
-  h+='<div class="phname">'+esc(yzPhHimName())+'的手机</div>';
-  h+=yzPhBatteryHtml(him,_hst.charging,true);
-  h+='<div class="phstate">'+(_hst.charging?'正在充电':'未充电')+'</div>';
-  h+='<div class="phbtns"><div class="phbtn on" onclick="yzPhHtml()">查看梦角收藏 ›</div></div>';
-  h+='</div>';
-  body.innerHTML=h;
-}
-function yzPhHelpCharge(){
-  var body=$('#phBody'); if(!body)return;
-  /* 立即锁住：按钮马上消失，重复点击直接忽略 */
-  if(window.__yzPhHelping)return;
-  window.__yzPhHelping=true; window.__yzPhHelpedOnce=true;
-  var _s0=yzPhHimState(D.phHimId);
-  if(!_s0){ try{ yzPhInit(); _s0=yzPhHimState(D.phHimId); }catch(e){} }
-  if(_s0){ _s0.helped=true; _s0.power=true; _s0.charging=true; _s0.chgAcc=0; _s0.chgTries=0; if((_s0.pct||0)<5)_s0.pct=5; }
-  try{ saveFlush(); }catch(e){ try{save();}catch(e2){} }
-  var _hb=document.getElementById('phHelpBtn'); if(_hb&&_hb.parentNode)_hb.parentNode.removeChild(_hb);
-  /* 开机动画：用独立覆盖层播放，避免被 tick 重渲染冲掉 */
-  try{ var _oldB=document.getElementById('yzPhBootLayer'); if(_oldB&&_oldB.parentNode)_oldB.parentNode.removeChild(_oldB); }catch(e){}
-  var _host=document.getElementById('phone')||document.body;
-  var _layer=document.createElement('div');
-  _layer.id='yzPhBootLayer';
-  _layer.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;z-index:9999;';
-  _layer.innerHTML='<div class="phboot"><div class="phbootlogo">'+YZ_PH_APPLE+'</div></div>';
-  _host.appendChild(_layer);
-  body.innerHTML='';
-  var lg=_layer.querySelector('.phbootlogo');
-  var bt=_layer.querySelector('.phboot');
-  setTimeout(function(){ if(lg)lg.classList.add('show'); },200);
-  setTimeout(function(){ if(bt)bt.classList.add('phboot-light'); },2600);
-  setTimeout(function(){
-    yzPhInit();
-    window.__yzOffPlayed=false;
-    var _st=yzPhHimState(D.phHimId);
-    if(_st){ _st.power=true; _st.charging=true; _st.chgAcc=0; _st.chgTries=0; _st.helped=true; if((_st.pct||0)<5)_st.pct=5; }
-    try{ saveFlush(); }catch(e){ try{save();}catch(e2){} }
-    try{ var _l2=document.getElementById('yzPhBootLayer'); if(_l2&&_l2.parentNode)_l2.parentNode.removeChild(_l2); }catch(e){}
-    window.__yzPhHelping=false;
-    yzPhRender();
-    /* 道谢弹窗 */
-    yzPhThanks();
-  },4200);
-}
-function yzPhLeave(){
-  try{ var _s=yzPhHimState(D.phHimId); if(_s)_s.helped=false; save(); }catch(e){}
-  go('home');
-}
-function yzPhThanks(){
-  var txt=yzPhHimCard();
-  if(!txt)return;
-  var name=yzPhHimName();
-  var el=$('#yzPhThanks');
-  if(!el){ el=document.createElement('div'); el.id='yzPhThanks'; document.body.appendChild(el); }
-  el.innerHTML='<div class="phtTitle">'+name+'想对你说</div><div class="phtBody">'+txt+'</div>';
-  el.classList.add('show');
-  clearTimeout(window.__phThanksT);
-  window.__phThanksT=setTimeout(function(){ el.classList.remove('show'); },5200);
-}
-function yzPhCharge(){ yzPhInit(); if(D.phAutoMy){ try{ toast('你开启了自动充电模式哦～现在还不可以充电。'); }catch(e){} return; } D.ph.myCharging=true; D.ph.chgAcc=0; save(); yzPhRender(); yzPhStatusIcon(); toast('已插上充电器'); }
-function yzPhUnplug(){ yzPhInit(); D.ph.myCharging=false; save(); yzPhRender(); yzPhStatusIcon(); toast('已拔充电器'); }
+/* 两个入口：进子页后返回都回到收藏首页 */
+function yzFavShowMine(){ try{ yzMyFavHtml(); }catch(e){} }
+function yzFavShowHim(){ try{ yzPhHtml(); }catch(e){} }
+function yzPhRenderHim(){}
+function yzPhStatusIcon(){ try{ document.querySelectorAll('.statusbar .right').forEach(function(el){ if(el.textContent.indexOf('%')>=0) el.textContent='●●●'; }); }catch(e){} }
+function yzPhLeave(){}
+function yzPhToggle(){}
+function yzPhCharge(){}
+function yzPhUnplug(){}
+function yzPhHtml(){ return ''; }
+function yzPhHimCard(){ return ''; }
+function yzPhBatteryHtml(){ return ''; }
+function yzPhPct(){ return 100; }
+function yzPhHelpCharge(){}
+function yzPhThanks(){}
+function yzPhWarn(){}
+function yzPhDiag(){ return ''; }
+function yzPhForceSync(){}
+function yzPhSyncPer(){}
+function yzPhCurPager(){ return 1; }
+function yzPhOpenHim(){}
+function yzPhViewHim(){}
+function yzPhPickHim(){}
+function yzPhToggleHimAuto(){}
+function yzPhToggleMyAuto(){}
+function yzPhCondRows(){}
+function yzPhHimName(){ try{ var c=(D.charas||[]).find(function(x){return x.id===D.phHimId;}); return c?(c.nick||'他'):(D.nick||'他'); }catch(e){ return D.nick||'他'; } }
+
 /* ===== 小手机 · 梦角收藏系统 ===== */
 function yzFavInit(){
   if(!D.favs)D.favs={msg:[],music:[],moment:[],diary:[],letter:[],seen:{}};
@@ -3964,7 +3629,7 @@ function yzPhHtml(){
   var body=$('#phBody'); if(!body)return;
   var cats=[['msg','\u{1F4AC}'],['music','\u{1F3B5}'],['moment','\u{1F4F7}'],['diary','\u{1F4D6}'],['letter','\u2709']];
   var h='<div class="favwrap">';
-  h+='<div class="favback" onclick="D.phFavOpen=false;save();go(\'home\')">\u2039 \u8fd4\u56de</div>';
+  h+='<div class="favback" onclick="D.phFavOpen=false;save();yzPhRender()">\u2039 \u8fd4\u56de</div>';
   h+='<div class="favtitle" style="margin:6px 0 12px;">\u68a6\u89d2\u7684\u6536\u85cf</div>';
   cats.forEach(function(c){
     var t=c[0]; var arr=D.favs[t]||[];
@@ -4066,35 +3731,7 @@ function yzFavDel(t,i){
 }
 
 
-function yzPhStatusIcon(){
-  yzPhInit();
-  var show=!!D.ph.myCharging;
-  var pct=Math.max(0,Math.min(100,Math.round(D.ph.my)));
-  var _sig=pct+'/'+(show?1:0);
-  if(window.__yzPhIconSig===_sig)return; /* 值没变→不重排，省开销 */
-  window.__yzPhIconSig=_sig;
-  document.querySelectorAll('.statusbar .right').forEach(function(el){
-    var b=el.querySelector('.phchg');
-    if(show && !b){
-      var s=document.createElement('span'); s.className='phchg'; s.innerHTML=yzi('bolt',12);
-      el.insertBefore(s,el.firstChild);
-    } else if(!show && b){ b.remove(); }
-    /* 把末尾的百分比数字替换成真实电量 */
-    var html=el.innerHTML;
-    html=html.replace(/\d+%/, pct+'%');
-    if(!/\d+%/.test(html)) html+=' '+pct+'%';
-    if(el.innerHTML!==html) el.innerHTML=html;
-  });
-}
 
-function yzPhWarn(){
-  var el=$('#yzPhWarn');
-  if(!el){ el=document.createElement('div'); el.id='yzPhWarn'; document.body.appendChild(el); }
-  el.textContent='电量只剩 20% 了，去小手机充电吧';
-  el.classList.add('show');
-  clearTimeout(window.__phWarnT);
-  window.__phWarnT=setTimeout(function(){el.classList.remove('show');},3000);
-}
 
 const DOCK_ACTS=['chatlist','moments','letters','diary'];
 /* ===== 未读角标 ===== */
@@ -4355,16 +3992,16 @@ var YZ_SET_MAP={
   'setFeelGap':'心情库','feelToggle':'心情库','setFeelList':'心情库',
   'setPats':'拍一拍','setPatRate':'拍一拍',
   'setLisDistance':'一起听','setLisAskRate':'一起听','setLisAskGap':'一起听','setFavMusic':'一起听','setRereadMusic':'一起听','setRereadMusicGap':'一起听','setRereadMusicFav':'一起听',
-  'setPhHimDrop':'小手机与电量','setPhMyDrop':'小手机与电量','setPhHimChgRate':'小手机与电量','phHimAutoBtn':'小手机与电量','setPhHimAutoAt':'小手机与电量','phMyAutoBtn':'小手机与电量','setPhMyAutoAt':'小手机与电量','setPhHimChgSpeed':'小手机与电量','setPhMyChgSpeed':'小手机与电量',
+  
   'setProactiveGap':'主动消息与通知','proactiveBtn':'主动消息与通知',
   'keepAliveBtn':'主动消息与通知','_notify_':'主动消息与通知'
 };
 /* 分类展示顺序 */
-var YZ_SET_ORDER=['回复设置','聊天显示','通话','转账','代付','送东西','一起听','来信','日记','动态','心情库','拍一拍','小手机与电量','主动消息与通知'];
+var YZ_SET_ORDER=['回复设置','聊天显示','通话','转账','代付','送东西','一起听','来信','日记','动态','心情库','拍一拍','主动消息与通知'];
 /* 两个大入口：大名字 → 里面包含的小组（只是重新归类展示，设置内容一行不动） */
 var YZ_SET_HUBS=[
   {name:'聊天小功能',subs:['聊天显示','通话','转账','代付','送东西']},
-  {name:'互动小功能',subs:['一起听','来信','日记','动态','心情库','拍一拍','小手机与电量']}
+  {name:'互动小功能',subs:['一起听','来信','日记','动态','心情库','拍一拍']}
 ];
 function yzSetHubOf(sub){
   for(var i=0;i<YZ_SET_HUBS.length;i++){ if(YZ_SET_HUBS[i].subs.indexOf(sub)>=0)return YZ_SET_HUBS[i].name; }
@@ -6584,6 +6221,7 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{v:'177',d:'删掉整套电量系统，小手机改成收藏页；同时做了一轮手感优化',items:['电量整块删掉：充电、耗电、开机关机、关机动画全部取消','顶栏不再显示电量百分比','设置里的掉电量、充电概率、充电速度等九项一并移除','小手机改名收藏，进去只有我的收藏和梦角收藏两个入口','页面切换加了极短淡入上浮，不再是硬切','所有按钮和卡片的按下回弹加了曲线，不再生硬','恢复列表与聊天的惯性滚动，滑动更顺','毛玻璃遮罩加强，模糊更深、透出底色','聊天里的系统提示加了边框，不再是裸文字']},
 {v:'176',d:'全站系统弹窗清空：所有确认框和提示框换成站点自己风格的弹窗，跟主题配色一致，不再用浏览器原生那个丑的',items:['自制确认弹窗，圆角、毛玻璃背景、配色跟网站一致','自制提示弹窗，只有知道了按钮','恢复梦角头像、恢复自己头像换成自制弹窗','展示在主页、删除对话换成自制弹窗','清空对像历史、歌单提示、导入提示全部换成自制','纪念日小方块点击查看也换成自制弹窗','备份导出失败时改用站点风格文本框，可一键复制']},
 {v:'175',d:'全站头像统一：主页、来电、指纹、转账、动态、日记、小手机、锁屏密码页，全部改成同一个取首字规则，昵称是符号或特殊字也能正确显示',items:['所有头像位置统一走同一个取首字规则，符号昵称也能正常显示','主页两个头像改成按字取，不再显示成几条横','来电和指纹页头像同步修正','转账、动态、日记、小手机头像同步修正','锁屏密码页头像：有图用图，没图用名字第一个字，都没才用灰色人物','灰色人物沿用原来的，没有新做']},
 {v:'174',d:'拍一拍重做成一条正常消息：只发一条，进回复队列按字卡间隔发，正在输入中不闪断；转账卡片小卡片显示你设的颜色，只有点开的大卡片才铺上传的图',items:['拍一拍每轮只发一条，不会再同时冒出两条一样的','拍一拍进本轮消息队列，严格按字卡回复间隔依次发出','正在输入中与消息同进同出，中途不反复开关，不再一卡一卡','转账卡片小卡片显示你设的颜色，不再铺图','点开的大卡片才显示上传的图片，并整张铺满','同时设了颜色和图片时，小卡片走颜色，大卡片走图片']},
@@ -12597,13 +12235,6 @@ function fillSettings(){
   try{
     var _phc=(typeof yzSetCurChar==='function')?yzSetCurChar():'';
     function _phv(k,def){ try{ if(_phc&&D.setPer&&D.setPer[_phc]&&D.setPer[_phc][k]!==undefined)return D.setPer[_phc][k]; }catch(e){} return (D[k]===undefined?def:D[k]); }
-    if(yzSafeEl('setPhHimDrop'))yzSafeEl('setPhHimDrop').value=_phv('phHimDrop',2);
-    if(yzSafeEl('setPhMyDrop'))yzSafeEl('setPhMyDrop').value=_phv('phMyDrop',5);
-    if(yzSafeEl('setPhHimChgRate'))yzSafeEl('setPhHimChgRate').value=_phv('phHimChgRate',25);
-    if(yzSafeEl('setPhHimAutoAt'))yzSafeEl('setPhHimAutoAt').value=_phv('phHimAutoAt',20);
-    if(yzSafeEl('setPhMyAutoAt'))yzSafeEl('setPhMyAutoAt').value=_phv('phMyAutoAt',20);
-    if(yzSafeEl('setPhHimChgSpeed'))yzSafeEl('setPhHimChgSpeed').value=_phv('phHimChgSpeed',1);
-    if(yzSafeEl('setPhMyChgSpeed'))yzSafeEl('setPhMyChgSpeed').value=_phv('phMyChgSpeed',1);
     if(yzSafeEl('phHimAutoBtn'))yzSafeEl('phHimAutoBtn').textContent=_phv('phAutoHim',false)?'开启':'关闭';
     if(yzSafeEl('phMyAutoBtn'))yzSafeEl('phMyAutoBtn').textContent=_phv('phAutoMy',false)?'开启':'关闭';
   }catch(e){}
@@ -12847,8 +12478,6 @@ function saveBeauty(){window.__yzTouched=window.__yzTouched||{};window.__yzTouch
   if($('#setBubbleSize')){D.bubbleSize=parseInt($('#setBubbleSize').value)||100;var _bv=document.getElementById('bubbleSizeVal');if(_bv)_bv.textContent=D.bubbleSize+'%';}
   if($('#setChatFontSize')){D.chatFontSize=parseInt($('#setChatFontSize').value)||14;var _fv=document.getElementById('chatFontSizeVal');if(_fv)_fv.textContent=D.chatFontSize+'px';}
   if($('#setTranSize')){D.tranSize=parseInt($('#setTranSize').value)||100;var _tv=document.getElementById('tranSizeVal');if(_tv)_tv.textContent=D.tranSize+'%';}
-  if($('#setPhHimDrop'))D.phHimDrop=Math.max(1,parseFloat($('#setPhHimDrop').value)||2);
-  if($('#setPhMyDrop'))D.phMyDrop=Math.max(1,parseFloat($('#setPhMyDrop').value)||5);
   if($('#setPhHimChgRate'))D.phHimChgRate=Math.max(0,Math.min(100,parseFloat($('#setPhHimChgRate').value)||0));
   if($('#setPhHimAutoAt'))D.phHimAutoAt=Math.max(0,Math.min(100,parseFloat($('#setPhHimAutoAt').value)||0));
   if($('#setPhMyAutoAt'))D.phMyAutoAt=Math.max(0,Math.min(100,parseFloat($('#setPhMyAutoAt').value)||0));
@@ -13153,8 +12782,6 @@ function saveProfile(){
   if($('#setReplyGap')&&String($('#setReplyGap').value).trim()!=='')D.replyGap=parseFloat($('#setReplyGap').value)||5;
   if($('#setLetterGap')&&String($('#setLetterGap').value).trim()!=='')D.letterGap=parseFloat($('#setLetterGap').value)||10;
   /* 小手机与电量：这9项原先只写在 saveBeauty 里，saveProfile 从未读取导致改不动 */
-  if($('#setPhMyDrop'))D.phMyDrop=Math.max(1,parseFloat($('#setPhMyDrop').value)||5);
-  if($('#setPhHimDrop'))D.phHimDrop=Math.max(1,parseFloat($('#setPhHimDrop').value)||2);
   if($('#setPhHimChgRate'))D.phHimChgRate=Math.max(0,Math.min(100,parseFloat($('#setPhHimChgRate').value)||0));
   if($('#setPhHimAutoAt'))D.phHimAutoAt=Math.max(0,Math.min(100,parseFloat($('#setPhHimAutoAt').value)||0));
   if($('#setPhMyAutoAt'))D.phMyAutoAt=Math.max(0,Math.min(100,parseFloat($('#setPhMyAutoAt').value)||0));
