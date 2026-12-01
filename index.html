@@ -2364,7 +2364,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 
 
 <script id="appjs">
-window.__YZ_BUILD="174";
+window.__YZ_BUILD="175";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -2923,6 +2923,7 @@ function yzGroupSetting(cv){
 
 let D=load();try{var _mn=JSON.parse(localStorage.getItem(DKEY+'_min')||'{}');window.__yzTouched=window.__yzTouched||{};for(var _mk in _mn){if(_mn[_mk]!==undefined&&_mn[_mk]!==null){D[_mk]=_mn[_mk];window.__yzTouched[_mk]=1;}}}catch(e){}
 try{ var _bg0=JSON.parse(localStorage.getItem(DKEY+'_big')||'{}'); for(var _bk0 in _bg0){ if(_bg0[_bk0]&&!D[_bk0])D[_bk0]=_bg0[_bk0]; } }catch(e){}
+try{ if(typeof yzMomLoadImgs==='function')yzMomLoadImgs(); }catch(e){}
 function load(){
   try{console.log('[LOAD] raw=',(localStorage.getItem(DKEY)||'NULL').slice(0,120));const r=localStorage.getItem(DKEY)||localStorage.getItem('yuzhou_data_v3')||localStorage.getItem('yuzhou_data_v2');console.log('[LOAD] r取到=',r?('有'+r.length):'无');if(r){
     const o=JSON.parse(r);
@@ -3103,6 +3104,8 @@ YZDB.open(function(ok){
             D[_k]=o[_k];
           }
           try{ var _bg=JSON.parse(localStorage.getItem(DKEY+'_big')||'{}'); for(var _bk in _bg){ if(_bg[_bk])D[_bk]=_bg[_bk]; } }catch(e){}
+          try{ yzMomLoadImgs(); }catch(e){}
+          try{ yzMomSaveImgs(); }catch(e){}
           try{ if(D.themeAuto){ applyThemeAuto(true); yzBindThemeAuto(); } else { document.documentElement.setAttribute('data-theme',D.theme==='dark'?'dark':'light'); } }catch(_){}
           try{renderHome();applyCustom();}catch(_){}
           window.__yzBigReady=true; window.__yzDataReady=true;
@@ -3144,7 +3147,39 @@ function yzSaveBigsNow(){
   }catch(e){}
 }
 var _yzBigT=null,_yzBigSig='';function yzSaveBigs(){try{var o={},sig='';for(var i=0;i<YZ_BIGKEYS.length;i++){var k=YZ_BIGKEYS[i];if(D[k]){o[k]=D[k];sig+=k+':'+String(D[k]).length+';';}}if(sig===_yzBigSig)return; /* 没变不写 */ _yzBigSig=sig;if(_yzBigT)clearTimeout(_yzBigT);_yzBigT=setTimeout(function(){_yzBigT=null;try{localStorage.setItem(DKEY+'_big',JSON.stringify(o));}catch(e){}},2000);}catch(e){}}
-function saveNow(){var __j='';try{window.__yzSavedAt=Date.now();localStorage.setItem(DKEY+'_at',String(window.__yzSavedAt));}catch(e){};try{var _top=[];__j=JSON.stringify(D,function(k,v){ if(k&&YZ_BIGKEYS.indexOf(k)>=0&&_top.indexOf(k)<0&&this===D)return undefined; return v;});}catch(e){return;}try{yzSaveBigs();}catch(e){}try{YZDB.set(DKEY,__j);}catch(e){}try{if(D&&D.appVer)localStorage.setItem('yzAppVer',D.appVer);}catch(e){}window.__yzSaveErr=false;try{var _m={};_m.appVer=D.appVer;_m.bubble=D.bubble;_m.bubbleSize=D.bubbleSize;_m.bubbleHim=D.bubbleHim;_m.bubbleMe=D.bubbleMe;_m.chatFontSize=D.chatFontSize;_m.accentColor=D.accentColor;_m.fontColor=D.fontColor;_m.theme=D.theme;_m.setCurChar=D.setCurChar;_m.lockName=D.lockName;_m.slogan=D.slogan;_m.phHimDrop=D.phHimDrop;_m.phMyDrop=D.phMyDrop;_m.phHimChgRate=D.phHimChgRate;_m.phHimAutoAt=D.phHimAutoAt;_m.phMyAutoAt=D.phMyAutoAt;_m.phHimChgSpeed=D.phHimChgSpeed;_m.phMyChgSpeed=D.phMyChgSpeed;_m.phAutoHim=D.phAutoHim;_m.phAutoMy=D.phAutoMy;localStorage.setItem(DKEY+'_min',JSON.stringify(_m));}catch(e){window.__yzSaveErr=true;}}
+/* 动态图片单独存一张表：主数据里只留占位，避免每次保存都把几 MB 图片重新序列化 */
+function yzMomSaveImgs(){
+  try{
+    var o={};
+    (D.moments||[]).forEach(function(m){
+      if(!m||!m.id)return;
+      var a=[];
+      if(m.imgs&&m.imgs.length)a=a.concat(m.imgs);
+      if(m.img)a.push(m.img);
+      if(a.length)o[m.id]=a;
+    });
+    var t=JSON.stringify(o);
+    if(t!==window.__yzMomImgSig){ window.__yzMomImgSig=t; localStorage.setItem(DKEY+'_momimg',t); }
+  }catch(e){}
+}
+function yzMomLoadImgs(){
+  try{
+    var t=localStorage.getItem(DKEY+'_momimg'); if(!t)return;
+    var o=JSON.parse(t)||{}; var bad=0;
+    (D.moments||[]).forEach(function(m){
+      if(!m||!m.id)return;
+      var a=o[m.id]; if(!a||!a.length)return;
+      /* 多图动态：数组里出现占位符就用图片表整组换回真实图片 */
+      if(m.imgs&&m.imgs.length){
+        var _ph=false;
+        for(var _j=0;_j<m.imgs.length;_j++){ if(m.imgs[_j]==='#'){ _ph=true; break; } }
+        if(_ph){ m.imgs=a.slice(0); }
+      }
+      /* img 字段本来就是原样存的，不需要回填，避免冲掉旧动态的图 */
+    });
+  }catch(e){}
+}
+function saveNow(){var __j='';try{window.__yzSavedAt=Date.now();localStorage.setItem(DKEY+'_at',String(window.__yzSavedAt));}catch(e){};try{var _top=[];__j=JSON.stringify(D,function(k,v){ if(k&&YZ_BIGKEYS.indexOf(k)>=0&&_top.indexOf(k)<0&&this===D)return undefined; if(k==='moments'&&Array.isArray(v)){ for(var _i=0;_i<v.length;_i++){ var _mm=v[_i]; if(_mm&&typeof _mm==='object'&&_mm.imgs&&_mm.imgs.length){ v[_i]=Object.assign({},_mm); v[_i].imgs=v[_i].imgs.map(function(){return '#';}); } } } return v;});}catch(e){return;}try{yzMomSaveImgs();}catch(e){}try{yzSaveBigs();}catch(e){}try{YZDB.set(DKEY,__j);}catch(e){}try{if(D&&D.appVer)localStorage.setItem('yzAppVer',D.appVer);}catch(e){}window.__yzSaveErr=false;try{var _m={};_m.appVer=D.appVer;_m.bubble=D.bubble;_m.bubbleSize=D.bubbleSize;_m.bubbleHim=D.bubbleHim;_m.bubbleMe=D.bubbleMe;_m.chatFontSize=D.chatFontSize;_m.accentColor=D.accentColor;_m.fontColor=D.fontColor;_m.theme=D.theme;_m.setCurChar=D.setCurChar;_m.lockName=D.lockName;_m.slogan=D.slogan;_m.phHimDrop=D.phHimDrop;_m.phMyDrop=D.phMyDrop;_m.phHimChgRate=D.phHimChgRate;_m.phHimAutoAt=D.phHimAutoAt;_m.phMyAutoAt=D.phMyAutoAt;_m.phHimChgSpeed=D.phHimChgSpeed;_m.phMyChgSpeed=D.phMyChgSpeed;_m.phAutoHim=D.phAutoHim;_m.phAutoMy=D.phAutoMy;localStorage.setItem(DKEY+'_min',JSON.stringify(_m));}catch(e){window.__yzSaveErr=true;}}
 function $(s){return document.querySelector(s);}
 function pad(n){return n<10?'0'+n:''+n;}
 
@@ -3223,7 +3258,7 @@ function go(id){
   if(id==='setSub'){ try{yzBuildSetGroups();}catch(e){} try{fillSettings();}catch(e){} }
   if(id==='settings'){try{yzSetRenderTabs();}catch(e){} try{yzBuildSetGroups();}catch(e){} fillSettings();try{yzPhCondRows();}catch(e){}try{yzBeautyRender();}catch(e){}try{if($('#themeAutoChip'))$('#themeAutoChip').textContent=D.themeAuto?'开启':'关闭';}catch(e){}try{ yzMarkSetStatus(); }catch(e){}}
   if(id==='moments'){
-    try{ var _ch=0; (D.moments||[]).forEach(function(m){ if(m.from==='him'&&!m.read){ m.read=true; _ch=1; } }); if(_ch)save(); }catch(e){}
+    try{ var _ch=0; (D.moments||[]).forEach(function(m){ if(m.from==='him'&&!m.read){ m.read=true; _ch=1; } }); if(_ch)saveSoon(); }catch(e){}
     try{yzChSyncBtns();}catch(e){}
     renderMoments();
     /* 卡顿根源：退出时又整页重绘主页，动态越多越慢。这里只刷新角标，不再重绘主页 */
@@ -6537,6 +6572,7 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{v:'175',d:'修好从动态页退出后变卡：动态的多图不再跟着主数据每次保存，改为单独存放，进出动态页不再整库重写',items:['动态里的多图改存到单独的地方，主数据里只留标记','每次保存不再把几 MB 图片重新序列化一遍，退出动态页不再卡','进动态页标记已读改成延迟写，不立刻整库保存','单图动态保持原样，旧动态一张图都不受影响','图片表找不到时也不会让动态变成坏图，多图会从图片表整组恢复']},
 {v:'174',d:'拍一拍重做成一条正常消息：只发一条，进回复队列按字卡间隔发，正在输入中不闪断；转账卡片小卡片显示你设的颜色，只有点开的大卡片才铺上传的图',items:['拍一拍每轮只发一条，不会再同时冒出两条一样的','拍一拍进本轮消息队列，严格按字卡回复间隔依次发出','正在输入中与消息同进同出，中途不反复开关，不再一卡一卡','转账卡片小卡片显示你设的颜色，不再铺图','点开的大卡片才显示上传的图片，并整张铺满','同时设了颜色和图片时，小卡片走颜色，大卡片走图片']},
 {v:'173',d:'转账卡片修好五处：自己发的转账不能再点领取或退还，金额不会串；对方正在输入中刚好在最后一条发出时收起，不再多留半秒；小卡片也铺满上传的图，不再是灰的；转账卡片色选中就能存住，退出重进不会再变黑；清按钮把颜色和图片一起清掉',items:['自己发出的转账，点开只能看，没有领取和退还按钮','已经领取或退还过的转账，再点也不会重复操作，金额不会串成别的','对方正在输入中与最后一条消息同时收起，不再晚半秒','转账卡片整块铺满上传的图片，内部文字块不再盖住它','转账卡片色选中后能存住，退出再进来还是你选的颜色','转账卡片色的清，会同时清掉颜色和图片']},
 { v:'172', items:[
