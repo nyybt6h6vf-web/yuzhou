@@ -2364,7 +2364,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 
 
 <script id="appjs">
-window.__YZ_BUILD="174";
+window.__YZ_BUILD="175";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -4242,13 +4242,13 @@ function syncNoteAvatars(){
   var ah=document.getElementById('noteAvMe');
   if(ah){ if(D.avatarMe){ah.innerHTML='<img src="'+D.avatarMe+'">';ah.style.background='transparent';} else{ah.innerHTML=(D.myNick||'我')[0];ah.style.background='';} }
   var bh=document.getElementById('noteAvHim');
-  if(bh){ if(D.avatarHim){bh.innerHTML='<img src="'+D.avatarHim+'">';bh.style.background='transparent';} else{bh.innerHTML=(D.nick||'他')[0];bh.style.background='';} }
+  if(bh){ if(D.avatarHim){bh.innerHTML='<img src="'+D.avatarHim+'">';bh.style.background='transparent';} else{bh.innerHTML=yzAvInitial(D.nick||'他');bh.style.background='';} }
 }
 function renderNote(){
   try{syncNoteAvatars();}catch(e){}
   const am=document.getElementById('noteAvMe'),ah=document.getElementById('noteAvHim');
   if(am){ if(D.avatarMe){am.innerHTML='<img src="'+D.avatarMe+'">';am.style.background='transparent';}else{am.innerHTML=(D.myNick||'我')[0];am.style.background='#c8ccd6';} }
-  if(ah){ if(D.avatarHim){ah.innerHTML='<img src="'+D.avatarHim+'">';ah.style.background='transparent';}else{ah.innerHTML=(D.nick||'他')[0];ah.style.background='#c8ccd6';} }
+  if(ah){ if(D.avatarHim){ah.innerHTML='<img src="'+D.avatarHim+'">';ah.style.background='transparent';}else{ah.innerHTML=yzAvInitial(D.nick||'他');ah.style.background='#c8ccd6';} }
   const im=document.getElementById('noteMe'),ih=document.getElementById('noteHim');
   if(im&&document.activeElement!==im)im.value=D.noteMe||'';
   if(ih&&document.activeElement!==ih)ih.value=D.noteHim||'';
@@ -4715,6 +4715,31 @@ function yzChAvatar(cid){
   var c=yzChOf(cid);
   if(c&&c.avatar)return c.avatar;
   return '';
+}
+/* ===== 统一的头像渲染：有图用图，没图用昵称第一个字，连名字都没有就用灰色人物 =====
+   全站所有头像位置都走这里，保证到处长得一样 */
+function yzAvHtml(cid,opt){
+  opt=opt||{};
+  var isMe=!!opt.me;
+  var img=isMe?(D.avatarMe||''):(yzChAvatar(cid)||D.avatarHim||'');
+  if(img) return '<img src="'+img+'">';
+  var nm='';
+  try{ nm=isMe?(D.myNick||''):yzChNick(cid,''); }catch(e){ nm=''; }
+  /* 取第一个真正有意义的字符：跳过空格、零宽字符、emoji 变体选择符等 */
+  var ch='';
+  try{
+    var arr=Array.from(String(nm||''));
+    for(var i=0;i<arr.length;i++){
+      var c1=arr[i];
+      if(!c1) continue;
+      if(/\s/.test(c1)) continue;
+      if(c1.charCodeAt(0)===0x200D) continue;
+      if(c1.charCodeAt(0)===0xFE0F) continue;
+      ch=c1; break;
+    }
+  }catch(e){ ch=''; }
+  if(ch) return '<span class="yzav-txt">'+esc(ch)+'</span>';
+  return '<span class="yzav-ph">'+yzi('person',18)+'</span>';
 }
 /* 当前正在“做事”的梦角：优先显式传入，其次该梦角单人会话 */
 function yzCtxCharId(){
@@ -6537,6 +6562,7 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{v:'175',d:'全站头像统一：主页、来电、指纹、转账、动态、日记、小手机、锁屏密码页，全部改成同一个取首字规则，昵称是符号或特殊字也能正确显示',items:['所有头像位置统一走同一个取首字规则，符号昵称也能正常显示','主页两个头像改成按字取，不再显示成几条横','来电和指纹页头像同步修正','转账、动态、日记、小手机头像同步修正','锁屏密码页头像：有图用图，没图用名字第一个字，都没才用灰色人物','灰色人物沿用原来的，没有新做']},
 {v:'174',d:'拍一拍重做成一条正常消息：只发一条，进回复队列按字卡间隔发，正在输入中不闪断；转账卡片小卡片显示你设的颜色，只有点开的大卡片才铺上传的图',items:['拍一拍每轮只发一条，不会再同时冒出两条一样的','拍一拍进本轮消息队列，严格按字卡回复间隔依次发出','正在输入中与消息同进同出，中途不反复开关，不再一卡一卡','转账卡片小卡片显示你设的颜色，不再铺图','点开的大卡片才显示上传的图片，并整张铺满','同时设了颜色和图片时，小卡片走颜色，大卡片走图片']},
 {v:'173',d:'转账卡片修好五处：自己发的转账不能再点领取或退还，金额不会串；对方正在输入中刚好在最后一条发出时收起，不再多留半秒；小卡片也铺满上传的图，不再是灰的；转账卡片色选中就能存住，退出重进不会再变黑；清按钮把颜色和图片一起清掉',items:['自己发出的转账，点开只能看，没有领取和退还按钮','已经领取或退还过的转账，再点也不会重复操作，金额不会串成别的','对方正在输入中与最后一条消息同时收起，不再晚半秒','转账卡片整块铺满上传的图片，内部文字块不再盖住它','转账卡片色选中后能存住，退出再进来还是你选的颜色','转账卡片色的清，会同时清掉颜色和图片']},
 { v:'172', items:[
@@ -6960,7 +6986,7 @@ function tranAct(i){
   if(av){
     var _tav=yzChAvatar(_tcid)||D.avatarHim;
     if(_tav){av.innerHTML='<img src="'+_tav+'">';av.style.background='transparent';}
-    else{av.textContent=nm[0]||'他';}
+    else{av.innerHTML=yzAvInitial(nm||'他');}
   }
   $('#tranNm').textContent=nm;
   $('#tranAmtBox').textContent='¥'+m.amt;
@@ -9038,7 +9064,7 @@ function renderMoments(){
   list.forEach(m=>{
     const av=m.from==='me'?D.avatarMe:yzChAvatar(m&&m.cid);
     const nm=m.from==='me'?(D.myNick||'我'):yzChNick(m&&m.cid);
-    const avatar=av?`<img src="${av}">`:esc(nm[0]||'');
+    const avatar=av?`<img src="${av}">`:yzAvInitial(nm);
     let img='';
     if(m.imgs&&m.imgs.length){
       const _n=m.imgs.length;
@@ -9245,7 +9271,7 @@ function yzMomItemHtml(id){
   var out='';
   var av=m.from==='me'?D.avatarMe:yzChAvatar(m&&m.cid);
   var nm=m.from==='me'?(D.myNick||'我'):yzChNick(m&&m.cid);
-  var avatar=av?('<img src="'+av+'">'):esc(nm[0]||'');
+  var avatar=av?('<img src="'+av+'">'):yzAvInitial(nm);
   var img='';
   if(m.imgs&&m.imgs.length){
     var _n=m.imgs.length;
@@ -9572,7 +9598,7 @@ function renderListen(){
     if($('#lisNmHim'))$('#lisNmHim').textContent=_bnm;
     if(him){
       if(_bc&&_bc.avatar){ him.innerHTML='<img src="'+_bc.avatar+'">'; }
-      else{ him.innerHTML=(_bnm[0]||'他'); }
+      else{ him.innerHTML=yzAvInitial(_bnm||'他'); }
     }
     if($('#lisNmMe'))$('#lisNmMe').textContent=D.myNick||'我';
     /* 头像慢慢挨在一起 */
@@ -9598,7 +9624,7 @@ function renderListen(){
     var _lcid=D.lisBound||yzCtxCharId();
     const av=isMe?D.avatarMe:(yzChAvatar(_lcid)||D.avatarHim);
     const nm=isMe?(D.myNick||'我'):yzChNick(_lcid);
-    const avh=av?`<img src="${av}">`:esc(nm[0]||'');
+    const avh=av?`<img src="${av}">`:yzAvInitial(nm);
     const inner=(m.type==='img')?`<div class="lb lbimg"><img src="${esc(m.src||'')}"></div>`:((m.type==='voice')?`<div class="lb voice">${yzi('mic',13)} <span>${esc(m.sec||'')}″</span></div>${m.text?('<div class="vtt">'+esc(m.text)+'</div>'):''}`:`<div class="lb">${esc(m.text)}</div>`);
     c.insertAdjacentHTML('beforeend',`<div class="lm ${isMe?'me':''}"><div class="lav">${avh}</div><div>${inner}<div class="lts ${isMe?'ltsme':''}">${esc(m.time||'')}</div></div></div>`);
   });
@@ -10459,8 +10485,8 @@ function gmkRenderPlayers(){
   var yn=$('#gmkPYouNm'), ya=$('#gmkPYouAv'), mn=$('#gmkPMeNm'), ma=$('#gmkPMeAv');
   if(yn)yn.textContent=youName;
   if(mn)mn.textContent=meName;
-  if(ya)ya.innerHTML=youAv?('<img src="'+youAv+'">'):((youName||'')[0]||'TA');
-  if(ma)ma.innerHTML=meAv?('<img src="'+meAv+'">'):((meName||'')[0]||'我');
+  if(ya)ya.innerHTML=youAv?('<img src="'+youAv+'">'):yzAvInitial(youName||'TA');
+  if(ma)ma.innerHTML=meAv?('<img src="'+meAv+'">'):yzAvInitial(meName||'我');
   var yb=$('#gmkPYouBadge'), mb=$('#gmkPMeBadge');
   if(yb){ yb.className='gp-badge'+( _gmk.youColor===_gmk.black?' black':(_gmk.youColor===_gmk.white?' white':'')); }
   if(mb){ mb.className='gp-badge'+( _gmk.meColor===_gmk.black?' black':(_gmk.meColor===_gmk.white?' white':'')); }
@@ -13103,13 +13129,13 @@ function updateHomeAvatar(){
   const a=$('#homeAvatar');
   if(a){
     if(_himAv){a.innerHTML=`<img src="${_himAv}">`;a.style.background='transparent';}
-    else if(String(_himNm).trim()){a.innerHTML=esc(String(_himNm).trim().charAt(0));a.style.background='';}
+    else if(String(_himNm).trim()){a.innerHTML=yzAvInitial(_himNm);a.style.background='';}
     else{a.innerHTML=`<img src="${DEFAV}">`;a.style.background='transparent';}
   }
   const b=$('#homeAvatar2');
   if(b){
     if(D.avatarMe){b.innerHTML=`<img src="${D.avatarMe}">`;b.style.background='transparent';}
-    else if(String(D.myNick||'').trim()){b.innerHTML=esc(String(D.myNick).trim().charAt(0));b.style.background='';}
+    else if(String(D.myNick||'').trim()){b.innerHTML=yzAvInitial(D.myNick);b.style.background='';}
     else{b.innerHTML=`<img src="${DEFAV}">`;b.style.background='transparent';}
   }
   try{syncNoteAvatars();}catch(e){}
@@ -13715,9 +13741,14 @@ function openPass(){
   if(nm)nm.textContent=(D.lockName&&D.lockName.trim())?D.lockName:'输入密码';
   var av=document.getElementById('passAvatar');
   if(av){
-    /* 锁屏只用我自己的头像，不显示梦角 */
+    /* 锁屏只用我自己的头像，不显示梦角：有图用图，没图用我名字第一个字，都没才用灰色人物 */
     var img=D.avatarMe||'';
-    av.innerHTML=img?('<img src="'+img+'">'):String.fromCharCode(0x1F512);
+    if(img){ av.innerHTML='<img src="'+img+'">'; av.style.background='transparent'; }
+    else{
+      var _mn=String(D.myNick||'').trim();
+      if(_mn){ av.innerHTML=yzAvInitial(_mn); av.style.background=''; }
+      else{ av.innerHTML='<img src="'+YZ_DEFAV+'">'; av.style.background='transparent'; }
+    }
   }
   var ek=document.getElementById('passErr');if(ek)ek.textContent='';
   yzPassDots();
