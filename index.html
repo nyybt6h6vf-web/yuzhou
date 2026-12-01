@@ -2364,7 +2364,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 
 
 <script id="appjs">
-window.__YZ_BUILD="171";
+window.__YZ_BUILD="172";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -3120,7 +3120,7 @@ YZDB.open(function(ok){
     }
   });
 });
-var YZ_BIGKEYS=['packs','heroImg','avatarMe','avatarHim','himBg','himAv','diaryBg','diaryAv','photo1','photo2','photo3','photo4','pageBg','page2Bg','chatBg','momBg','lockBg','himLetterBg','meLetterBg'];
+var YZ_BIGKEYS=['packs','heroImg','avatarMe','avatarHim','himBg','himAv','diaryBg','diaryAv','photo1','photo2','photo3','photo4','pageBg','page2Bg','chatBg','momBg','lockBg','himLetterBg','meLetterBg','tranColorImg'];
 function yzSlender(){try{var o={};for(var k in D){if(YZ_BIGKEYS.indexOf(k)>=0)continue;if(k==='charas'||k==='convs'){continue;}o[k]=D[k];}if(D.charas)o.charas=(D.charas||[]).map(function(c){var x={};for(var k in c){if(k==='avatar')continue;x[k]=c[k];}return x;});if(D.convs)o.convs=(D.convs||[]).map(function(cv){var x={};for(var k in cv){if(k==='msgs')continue;x[k]=cv[k];}x.msgs=(cv.msgs||[]).map(function(m){var y={};for(var k in m){if(k==='src')continue;y[k]=m[k];}if(m.type==='img')y.src='';return y;});return x;});return JSON.stringify(o);}catch(e){return '';}}
 var _yzSavePending=false, _yzSaveTimer2=null;
 function save(){
@@ -4544,7 +4544,7 @@ var YZ_BEAUTY_SUBS=[
             <div class="msg him" style="display:block"><div class="bubble" style="display:inline-block;max-width:76%">梦角消息示例</div></div>
             <div class="msg me" style="display:block;text-align:right"><div class="bubble" style="display:inline-block;max-width:76%">我的消息示例</div></div>
           </div>
-        </div><div class="row"><div class="lab">气泡大小</div><div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;flex:1"><input type="range" id="setBubbleSize" min="80" max="140" step="5" value="100" oninput="saveBeauty()" style="flex:1;max-width:150px"><span class="val" id="bubbleSizeVal" style="min-width:38px;text-align:right">100%</span></div></div><div class="row"><div class="lab">聊天字体大小</div><div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;flex:1"><input type="range" id="setChatFontSize" min="11" max="22" step="1" value="14" oninput="saveBeauty()" style="flex:1;max-width:150px"><span class="val" id="chatFontSizeVal" style="min-width:38px;text-align:right">14px</span></div></div><div class="row"><div class="lab">转账卡片大小</div><div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;flex:1"><input type="range" id="setTranSize" min="80" max="150" step="5" value="100" oninput="saveBeauty()" style="flex:1;max-width:150px"><span class="val" id="tranSizeVal" style="min-width:38px;text-align:right">100%</span></div></div><div class="row"><div class="lab">转账卡片色</div><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><input type="color" id="setTranColor" oninput="setColor('tranColor',this.value)" style="width:36px;height:30px;padding:0;border:1px solid var(--sub);background:var(--card);cursor:pointer"><div class="chip" onclick="setColor('tranColor','')">清</div></div></div><div class="row"><div class="lab">梦角消息字色</div><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><div class="chip" onclick="setColor('himFontColor','#000000')" style="background:#000;color:#fff;border:1px solid var(--sub)">黑</div><div class="chip" onclick="setColor('himFontColor','#ffffff')" style="background:#fff;color:#000;border:1px solid var(--sub)">白</div><input type="color" id="setHimFontColorColor" oninput="setColor('himFontColor',this.value)" style="width:36px;height:30px;padding:0;border:1px solid var(--sub);background:var(--card);cursor:pointer"><div class="chip" onclick="setColor('himFontColor','')">清</div></div></div><div class="row"><div class="lab">我的消息字色</div><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><div class="chip" onclick="setColor('meFontColor','#000000')" style="background:#000;color:#fff;border:1px solid var(--sub)">黑</div><div class="chip" onclick="setColor('meFontColor','#ffffff')" style="background:#fff;color:#000;border:1px solid var(--sub)">白</div><input type="color" id="setMeFontColorColor" oninput="setColor('meFontColor',this.value)" style="width:36px;height:30px;padding:0;border:1px solid var(--sub);background:var(--card);cursor:pointer"><div class="chip" onclick="setColor('meFontColor','')">清</div></div></div><div class="row"><div class="lab">头像显示</div><div style="display:flex;gap:6px;align-items:center"><div class="chip" id="yzAvModeEach" onclick="yzSetAvMode('each')">逐条显示</div><div class="chip" id="yzAvModeFirst" onclick="yzSetAvMode('first')">只在第一条</div></div></div><div class="row"><div class="lab">主动消息标记颜色</div><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><div class="chip" onclick="setColor('autoDotColor','#859ecb')" style="background:#859ecb;color:#fff;border:1px solid var(--sub)">默认</div><input type="color" id="setAutoDotColorColor" oninput="setColor('autoDotColor',this.value)" style="width:36px;height:30px;padding:0;border:1px solid var(--sub);background:var(--card);cursor:pointer"><div class="chip" onclick="setColor('autoDotColor','')">清</div></div></div><div class="row"><div class="lab">主页心电图颜色</div><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><div class="chip" onclick="setColor('ecgColor','#e0567a')" style="background:#e0567a;color:#fff;border:1px solid var(--sub)">默认</div><input type="color" id="setEcgColorColor" oninput="setColor('ecgColor',this.value)" style="width:36px;height:30px;padding:0;border:1px solid var(--sub);background:var(--card);cursor:pointer"><div class="chip" onclick="setColor('ecgColor','')">清</div></div></div>`},
+        </div><div class="row"><div class="lab">气泡大小</div><div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;flex:1"><input type="range" id="setBubbleSize" min="80" max="140" step="5" value="100" oninput="saveBeauty()" style="flex:1;max-width:150px"><span class="val" id="bubbleSizeVal" style="min-width:38px;text-align:right">100%</span></div></div><div class="row"><div class="lab">聊天字体大小</div><div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;flex:1"><input type="range" id="setChatFontSize" min="11" max="22" step="1" value="14" oninput="saveBeauty()" style="flex:1;max-width:150px"><span class="val" id="chatFontSizeVal" style="min-width:38px;text-align:right">14px</span></div></div><div class="row"><div class="lab">转账卡片大小</div><div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;flex:1"><input type="range" id="setTranSize" min="80" max="150" step="5" value="100" oninput="saveBeauty()" style="flex:1;max-width:150px"><span class="val" id="tranSizeVal" style="min-width:38px;text-align:right">100%</span></div></div><div class="row"><div class="lab">转账卡片色</div><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><input type="color" id="setTranColor" oninput="setColor('tranColor',this.value)" style="width:36px;height:30px;padding:0;border:1px solid var(--sub);background:var(--card);cursor:pointer"><div class="chip" onclick="pickBg('tranColorImg')">图</div><div class="chip" onclick="setColor('tranColor','')">清</div></div></div><div class="row"><div class="lab">梦角消息字色</div><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><div class="chip" onclick="setColor('himFontColor','#000000')" style="background:#000;color:#fff;border:1px solid var(--sub)">黑</div><div class="chip" onclick="setColor('himFontColor','#ffffff')" style="background:#fff;color:#000;border:1px solid var(--sub)">白</div><input type="color" id="setHimFontColorColor" oninput="setColor('himFontColor',this.value)" style="width:36px;height:30px;padding:0;border:1px solid var(--sub);background:var(--card);cursor:pointer"><div class="chip" onclick="setColor('himFontColor','')">清</div></div></div><div class="row"><div class="lab">我的消息字色</div><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><div class="chip" onclick="setColor('meFontColor','#000000')" style="background:#000;color:#fff;border:1px solid var(--sub)">黑</div><div class="chip" onclick="setColor('meFontColor','#ffffff')" style="background:#fff;color:#000;border:1px solid var(--sub)">白</div><input type="color" id="setMeFontColorColor" oninput="setColor('meFontColor',this.value)" style="width:36px;height:30px;padding:0;border:1px solid var(--sub);background:var(--card);cursor:pointer"><div class="chip" onclick="setColor('meFontColor','')">清</div></div></div><div class="row"><div class="lab">头像显示</div><div style="display:flex;gap:6px;align-items:center"><div class="chip" id="yzAvModeEach" onclick="yzSetAvMode('each')">逐条显示</div><div class="chip" id="yzAvModeFirst" onclick="yzSetAvMode('first')">只在第一条</div></div></div><div class="row"><div class="lab">主动消息标记颜色</div><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><div class="chip" onclick="setColor('autoDotColor','#859ecb')" style="background:#859ecb;color:#fff;border:1px solid var(--sub)">默认</div><input type="color" id="setAutoDotColorColor" oninput="setColor('autoDotColor',this.value)" style="width:36px;height:30px;padding:0;border:1px solid var(--sub);background:var(--card);cursor:pointer"><div class="chip" onclick="setColor('autoDotColor','')">清</div></div></div><div class="row"><div class="lab">主页心电图颜色</div><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><div class="chip" onclick="setColor('ecgColor','#e0567a')" style="background:#e0567a;color:#fff;border:1px solid var(--sub)">默认</div><input type="color" id="setEcgColorColor" oninput="setColor('ecgColor',this.value)" style="width:36px;height:30px;padding:0;border:1px solid var(--sub);background:var(--card);cursor:pointer"><div class="chip" onclick="setColor('ecgColor','')">清</div></div></div>`},
 
 ];
 function yzBeautySubOf(name){
@@ -5860,18 +5860,34 @@ function respond(){
   }
   setTyping(true);
   var _last=plan.length-1;
+  /* 拍一拍也算一条消息：占一个时间档，按时卡回复间隔依次发 */
+  var _patDone=false;
   plan.forEach(function(item,idx){
     var t=delay+gap*idx;
+    if(_patAt>=0 && idx===_patAt){
+      /* 这里先拍一拍，再发本条；拍之前重新显示正在输入 */
+      setTimeout(function(){
+        setTyping(false);
+        _emitPat();
+        setTimeout(function(){ setTyping(true); },Math.max(120,gap*0.5));
+      },Math.max(0,t-gap*0.5));
+    }
     if(idx===_last){
       setTimeout(function(){
         setTyping(false); if(idx===0)markRead(); _emit(item,idx);
-        /* 拍一拍排在最后面：等这条发完再拍 */
-        if(_patAt===plan.length){ setTimeout(_emitPat,Math.max(300,gap)); }
       },t);
+      /* 拍一拍排在最后面：它自己占最后一档 */
+      if(_patAt===plan.length){
+        setTimeout(function(){
+          _emitPat();
+        },t+gap);
+      }
     }else{
       setTimeout(function(){ _emit(item,idx); },t);
     }
   });
+  /* 若本轮只剩拍一拍（没有文字计划），单独兜底 */
+  if(_patAt===plan.length&&!_last){ }
 }
 function respondGroup(cv){
   var delay=replyDelayMs();
@@ -6524,6 +6540,12 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{ v:'172', items:[
+  '拍一拍算一条消息：每轮只掷一次，掷中后随机插位，并按字卡回复间隔依次发出',
+  '拍一拍发送前也会显示「对方正在输入中」',
+  '转账卡片色在设置里不再显示成黑色，选了白色就是白色',
+  '转账卡片新增上传图片：小卡片和大卡片背景都用这张图铺满',
+]},
 { v:'171', items:[
   '梦角回信后桌面信件图标会正常出角标了',
   '拍一拍改成随机插在一轮回复中的任意位置：最前、中间、最后都可能',
@@ -12663,7 +12685,7 @@ function setColor(k,v){
   D[k]=v||'';
   if(k==='lockBg'){setTimeout(()=>$,0);}
   const cid={lockFg:'setLockFgColor',fontColor:'setFontColorColor',himFontColor:'setHimFontColorColor',meFontColor:'setMeFontColorColor',autoDotColor:'setAutoDotColorColor',ecgColor:'setEcgColorColor',bubbleHim:'setBubbleHimColor',bubbleMe:'setBubbleMeColor',tranColor:'setTranColor',pageBg:null,chatBg:null,momBg:null,lockBg:null}[k];
-  if(cid){const inp=$('#'+cid);if(inp)inp.value=v||'#000000';}
+  if(cid){const inp=$('#'+cid);if(inp&&/^#[0-9a-fA-F]{6}$/.test(String(v||'')))inp.value=v;}
   save();
   scheduleApply();
   try{ yzApplyLetterBg(); }catch(e){}
@@ -12760,7 +12782,7 @@ function scheduleApply(){
 _applyTimer=setTimeout(()=>{_applyTimer=null;applyCustom();},800);
 }
 /* ===== 美化方案槽位 ===== */
-var YZ_BEAUTY_KEYS=['favicon','avatarShape','accentColor','theme','themeAuto','lockName','lockBg','himLetterBg','meLetterBg','lockFg','slogan','pageBg','page2Bg','chatBg','fontColor','bubbleHim','bubbleMe','tranColor','himFontColor','meFontColor','bubbleSize','chatFontSize','tranSize','momBg','bubble','fingerBg','autoDotColor','ecgColor','bubShape','avMode','appIcons','appIconColors'];
+var YZ_BEAUTY_KEYS=['favicon','avatarShape','accentColor','theme','themeAuto','lockName','lockBg','himLetterBg','meLetterBg','lockFg','slogan','pageBg','page2Bg','chatBg','fontColor','bubbleHim','bubbleMe','tranColor','tranColorImg','himFontColor','meFontColor','bubbleSize','chatFontSize','tranSize','momBg','bubble','fingerBg','autoDotColor','ecgColor','bubShape','avMode','appIcons','appIconColors'];
 function yzBeautySnap(){
   var o={};
   YZ_BEAUTY_KEYS.forEach(function(k){
@@ -13293,15 +13315,26 @@ function applyCustom(){
     }
   }
   /* 转账卡片：先给基础底色保护（不让 .bubble 背景串进来），再用用户色覆盖 */
+  const _timg=String(D.tranColorImg||'').trim();
+  if(_timg && (_timg.indexOf('data:')===0 || _timg.indexOf('http')===0)){
+    var _u='url('+JSON.stringify(_timg)+')';
+    /* 小气泡：铺满、不变形 */
+    css+='.bubble.transfer{background-image:'+_u+' !important;background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;}';
+    css+='.bubble.transfer .tt,.bubble.transfer .tamt,.bubble.transfer .td,.bubble.transfer .tstmt{background:transparent !important;background-image:none !important;}';
+    /* 大卡片：整张铺满 */
+    css+='#tranCard{background-image:'+_u+' !important;background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;}';
+    css+='[data-theme="dark"] #tranCard{background-image:'+_u+' !important;background-size:cover !important;background-position:center !important;}';
+    css+='#tranCard .trbody,#tranCard .trlab,#tranCard .tramt{background:transparent !important;background-image:none !important;}';
+  }
   const tc2=(D.tranColor||'').trim();
-  if(tc2){
+  if(tc2 && !_timg){
     css+='.bubble.transfer{background:'+tc2+' !important;color:inherit !important;}';
     css+='.bubble.transfer .tt,.bubble.transfer .tamt,.bubble.transfer .td,.bubble.transfer .tstmt,.bubble.transfer .tact span{background:'+tc2+' !important;}';
     css+='.bubble.transfer .tt,.bubble.transfer .td,.bubble.transfer .tstmt,.bubble.transfer .tact{border-color:rgba(128,128,128,0.28) !important;}';
     /* 大卡片（点开后那张）也跟着用户色走，深色模式不再强制盖掉 */
     css+='#tranCard,#tranCard .trbody,#tranCard .trlab,#tranCard .tramt{background:'+tc2+' !important;}';
     css+='[data-theme="dark"] #tranCard,[data-theme="dark"] #tranCard .trbody,[data-theme="dark"] #tranCard .tramt{background:'+tc2+' !important;}';
-  }else{
+  }else if(!_timg){
     css+='.bubble.transfer{background:#fff !important;}[data-theme="dark"] .bubble.transfer{background:#3a3d52 !important;}';
     css+='.bubble.transfer .tt{background:#f2f2f5 !important;}[data-theme="dark"] .bubble.transfer .tt{background:#4a4d63 !important;}';
     css+='.bubble.transfer .tamt{background:#fff !important;}[data-theme="dark"] .bubble.transfer .tamt{background:#3a3d52 !important;}';
