@@ -2364,7 +2364,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 
 
 <script id="appjs">
-window.__YZ_BUILD="170";
+window.__YZ_BUILD="171";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -5813,8 +5813,10 @@ function respond(){
     }
   }catch(e){}
   var plan=yzBuildPlan({cid:yzCurKaoCharId()});
-  /* 拍一拍：梦角这一轮回复只掷一次骰子（与他发几条无关） */
-  try{ maybePat(); }catch(e){}
+  /* 拍一拍：本轮只掷一次骰子；掷中后随机决定插在回复的第几个位置 */
+  var _patTxt=''; var _patAt=-1;
+  try{ _patTxt=yzRollPat()||''; }catch(e){ _patTxt=''; }
+  if(_patTxt&&plan.length){ _patAt=Math.floor(Math.random()*(plan.length+1)); }
   /* 引用回复：本轮只掷一次。只从当前会话里挑我发的消息，绝不跨会话 */
   var _quoteRef=null;
   try{
@@ -5844,8 +5846,13 @@ function respond(){
   /* 本轮挂给哪一条：按本轮条数随机挑一个位置，只挂一次 */
   var _quoteAt=-1;
   if(_quoteRef&&plan.length){ _quoteAt=Math.floor(Math.random()*plan.length); }
+  function _emitPat(){
+    try{ if(_patTxt) push({from:'him',type:'pat',text:_patTxt,auto:true,_t:clockStr()}); }catch(e){}
+  }
   function _emit(item,idx){
     try{
+      /* 到了拍一拍的位置就先拍一下，再发这条 */
+      if(_patAt>=0 && idx===_patAt) _emitPat();
       if(item.kind==='voice'){ push({from:'him',type:'voice',sec:item.sec||3,text:item.text,_t:clockStr()}); }
       else if(item.kind==='img'){ var _m2={from:'him',type:'img',src:item.src,_t:clockStr()}; if(_quoteRef&&idx===_quoteAt){ _m2.quote=_quoteRef; } push(_m2); }
       else { var _m3={from:'him',text:item.text,type:'text',_t:clockStr()}; if(_quoteRef&&idx===_quoteAt){ _m3.quote=_quoteRef; } push(_m3); }
@@ -5856,7 +5863,11 @@ function respond(){
   plan.forEach(function(item,idx){
     var t=delay+gap*idx;
     if(idx===_last){
-      setTimeout(function(){ setTyping(false); if(idx===0)markRead(); _emit(item,idx); },t);
+      setTimeout(function(){
+        setTyping(false); if(idx===0)markRead(); _emit(item,idx);
+        /* 拍一拍排在最后面：等这条发完再拍 */
+        if(_patAt===plan.length){ setTimeout(_emitPat,Math.max(300,gap)); }
+      },t);
     }else{
       setTimeout(function(){ _emit(item,idx); },t);
     }
@@ -6513,6 +6524,11 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{ v:'171', items:[
+  '梦角回信后桌面信件图标会正常出角标了',
+  '拍一拍改成随机插在一轮回复中的任意位置：最前、中间、最后都可能',
+  '转账卡片色修好：设成白色就一直是白色，深色模式也不再强制变黑',
+]},
 { v:'170', items:[
   '引用区域整体跟着主题变色：浅色模式黑字，深色模式白字，包括引用标签、名字和引用的内容',
   '只影响引用那一小块，被引用的原消息内容颜色不变',
@@ -7324,6 +7340,7 @@ function himReplyLetter(id){
   save();
   try{ var _rlc=(lt&&lt.cid)||yzCtxCharId(); sysPrivate(yzSingleConvIdOf(_rlc),yzChNick(_rlc)+' 回复了你的信'); }catch(e){}
   if($('#letters').classList.contains('active'))renderLetters();
+  try{ scheduleHomeBadges(); }catch(e){}
 }
 function letterPrompt(){writeLetter();}
 
@@ -11543,9 +11560,20 @@ function maybePat(){
     }
   }catch(e){}
   /* 在 respond() 里每轮调用一次：梦角一轮回复只掷一次骰子，与他发几条无关 */
-  if(Math.random()*100>=_patRate)return;
-  if(!(_pats||[]).length)return;
-  setTimeout(function(){ try{ if(!D.sendHold) himPat(); }catch(e){} }, Math.max(200,(typeof sendGapMs==='function'?sendGapMs():1200)));
+  if(Math.random()*100>=_patRate)return null;
+  if(!(_pats||[]).length)return null;
+  return _pats[Math.floor(Math.random()*_pats.length)];
+}
+/* 取一条拍一拍文案用于本轮随机插位，掷不中就返回空 */
+function yzRollPat(){
+  try{
+    if(D.sendHold)return '';
+    var _r=maybePat();
+    if(!_r)return '';
+    var _hn=(typeof yzPhHimName==='function')?yzPhHimName():(D.nick||'他');
+    if(!_hn)_hn=(D.nick||'他');
+    return _hn+_r;
+  }catch(e){ return ''; }
 }
 function showIncoming(){
   try{yzPerfOn();}catch(e){}
@@ -13266,11 +13294,13 @@ function applyCustom(){
   }
   /* 转账卡片：先给基础底色保护（不让 .bubble 背景串进来），再用用户色覆盖 */
   const tc2=(D.tranColor||'').trim();
-  const __hasCss3=!!String(D.bubble||'').trim();
-  if(tc2&&!__hasCss3){
+  if(tc2){
     css+='.bubble.transfer{background:'+tc2+' !important;color:inherit !important;}';
     css+='.bubble.transfer .tt,.bubble.transfer .tamt,.bubble.transfer .td,.bubble.transfer .tstmt,.bubble.transfer .tact span{background:'+tc2+' !important;}';
     css+='.bubble.transfer .tt,.bubble.transfer .td,.bubble.transfer .tstmt,.bubble.transfer .tact{border-color:rgba(128,128,128,0.28) !important;}';
+    /* 大卡片（点开后那张）也跟着用户色走，深色模式不再强制盖掉 */
+    css+='#tranCard,#tranCard .trbody,#tranCard .trlab,#tranCard .tramt{background:'+tc2+' !important;}';
+    css+='[data-theme="dark"] #tranCard,[data-theme="dark"] #tranCard .trbody,[data-theme="dark"] #tranCard .tramt{background:'+tc2+' !important;}';
   }else{
     css+='.bubble.transfer{background:#fff !important;}[data-theme="dark"] .bubble.transfer{background:#3a3d52 !important;}';
     css+='.bubble.transfer .tt{background:#f2f2f5 !important;}[data-theme="dark"] .bubble.transfer .tt{background:#4a4d63 !important;}';
