@@ -2145,6 +2145,26 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
     </div>
   </div>
 
+  <div class="sheet" id="yzBkSheet">
+    <div class="dlg" style="max-width:330px">
+      <h3 style="font-size:15px;font-weight:500;text-align:center;margin:2px 0 14px">备份内容</h3>
+      <textarea id="yzBkText" readonly style="width:100%;height:140px;box-sizing:border-box;border:1px solid var(--sub);border-radius:12px;background:var(--card);color:var(--text);font-size:12px;line-height:1.5;padding:10px;resize:none"></textarea>
+      <div class="dbtns">
+        <div class="b cancel" onclick="closeSheet2('yzBkSheet')">关闭</div>
+        <div class="b ok" onclick="yzCopyBackupText()">复制</div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet" id="yzCfmSheet">
+    <div class="dlg" style="max-width:300px">
+      <h3 style="font-size:15px;line-height:1.65;font-weight:500;text-align:center;margin:2px 6px 18px">提示</h3>
+      <div id="yzCfmTxt" style="font-size:14px;line-height:1.7;text-align:center;color:var(--text);padding:0 4px 18px;word-break:break-word"></div>
+      <div class="dbtns">
+        <div class="b cancel" onclick="yzConfirmCancel()">取消</div>
+        <div class="b ok" id="yzCfmOk" onclick="yzConfirmOk()">好</div>
+      </div>
+    </div>
+  </div>
   <div class="sheet" id="transferSheet">
     <div class="dlg">
       <h3>转账</h3>
@@ -2364,7 +2384,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 
 
 <script id="appjs">
-window.__YZ_BUILD="175";
+window.__YZ_BUILD="176";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
@@ -2492,15 +2512,16 @@ function yzPickHomeChara(){
 function yzSetHomeChara(id){
   var c=(D.charas||[]).find(function(x){return x.id===id;});
   var nm=c?(c.nick||'梦角'):'梦角';
-  if(!confirm('是否把「'+nm+'」展示在主页？'))return;
-  D.homeCharaId=id;
-  yzApplyHomeChara();
-  save();
-  var g=document.getElementById('homeCharaSheet');if(g)g.classList.remove('show');
-  var chip=document.getElementById('homeCharaChip');
-  if(chip){chip.textContent=c?(c.nick||'选择'):'选择';}
-  try{renderHome();applyCustom();}catch(e){}
-  toast('已展示在主页');
+  yzConfirm('是否把「'+nm+'」展示在主页？',function(){
+    D.homeCharaId=id;
+    yzApplyHomeChara();
+    save();
+    var g=document.getElementById('homeCharaSheet');if(g)g.classList.remove('show');
+    var chip=document.getElementById('homeCharaChip');
+    if(chip){chip.textContent=c?(c.nick||'选择'):'选择';}
+    try{renderHome();applyCustom();}catch(e){}
+    toast('已展示在主页');
+  });
 }
 function yzCardLib(){
   if(!D.cardLib)D.cardLib={};
@@ -2680,16 +2701,17 @@ function yzConvPin(cid,ev){
 function yzConvDel(cid,ev){
   if(ev)ev.stopPropagation();
   var cv=(D.convs||[]).find(function(c){return c.id===cid;});if(!cv)return;
-  if(!confirm('确定删除和「'+yzConvTitle(cv)+'」的对话？'))return;
-  var removedIds=(cv.type!=='group'&&cv.charas)?cv.charas.slice():[];
-  D.convs=(D.convs||[]).filter(function(c){return c.id!==cid;});
-  if(D.curConv===cid){D.curConv=(D.convs[0]||{}).id||'';}
-  // 删掉这个对话后，梦角本体及其名下所有数据一律彻底清空（不看群聊里是否还挂着）
-  try{
-    removedIds.forEach(function(rid){ yzPurgeChar(rid); });
-  }catch(e){}
-  save();renderChatList();
-  toast('已删除');
+  yzConfirm('确定删除和「'+yzConvTitle(cv)+'」的对话？',function(){
+    var removedIds=(cv.type!=='group'&&cv.charas)?cv.charas.slice():[];
+    D.convs=(D.convs||[]).filter(function(c){return c.id!==cid;});
+    if(D.curConv===cid){D.curConv=(D.convs[0]||{}).id||'';}
+    // 删掉这个对话后，梦角本体及其名下所有数据一律彻底清空（不看群聊里是否还挂着）
+    try{
+      removedIds.forEach(function(rid){ yzPurgeChar(rid); });
+    }catch(e){}
+    save();renderChatList();
+    toast('已删除');
+  });
 }
 /* ===== 彻底清除某个梦角的全部痕迹 ===== */
 function yzPurgeChar(rid){
@@ -6190,7 +6212,7 @@ function delFpHistory(i){
   }catch(e){}
 }
 function closeFpHistory(){closeSheet2('fpHistSheet');}
-function clearFpHistory(){try{if(!confirm('确定清空所有历史记录？'))return;D.fpHistory=[];save();openFpHistory();yzFpRenderHistory();toast('已清空');}catch(e){}}
+function clearFpHistory(){yzConfirm('确定清空所有历史记录？',function(){try{D.fpHistory=[];save();openFpHistory();yzFpRenderHistory();toast('已清空');}catch(e){}});}
 function yzFpCd(el,sec,prefix){
   var n=sec;
   function step(){
@@ -6562,6 +6584,7 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{v:'176',d:'全站系统弹窗清空：所有确认框和提示框换成站点自己风格的弹窗，跟主题配色一致，不再用浏览器原生那个丑的',items:['自制确认弹窗，圆角、毛玻璃背景、配色跟网站一致','自制提示弹窗，只有知道了按钮','恢复梦角头像、恢复自己头像换成自制弹窗','展示在主页、删除对话换成自制弹窗','清空对像历史、歌单提示、导入提示全部换成自制','纪念日小方块点击查看也换成自制弹窗','备份导出失败时改用站点风格文本框，可一键复制']},
 {v:'175',d:'全站头像统一：主页、来电、指纹、转账、动态、日记、小手机、锁屏密码页，全部改成同一个取首字规则，昵称是符号或特殊字也能正确显示',items:['所有头像位置统一走同一个取首字规则，符号昵称也能正常显示','主页两个头像改成按字取，不再显示成几条横','来电和指纹页头像同步修正','转账、动态、日记、小手机头像同步修正','锁屏密码页头像：有图用图，没图用名字第一个字，都没才用灰色人物','灰色人物沿用原来的，没有新做']},
 {v:'174',d:'拍一拍重做成一条正常消息：只发一条，进回复队列按字卡间隔发，正在输入中不闪断；转账卡片小卡片显示你设的颜色，只有点开的大卡片才铺上传的图',items:['拍一拍每轮只发一条，不会再同时冒出两条一样的','拍一拍进本轮消息队列，严格按字卡回复间隔依次发出','正在输入中与消息同进同出，中途不反复开关，不再一卡一卡','转账卡片小卡片显示你设的颜色，不再铺图','点开的大卡片才显示上传的图片，并整张铺满','同时设了颜色和图片时，小卡片走颜色，大卡片走图片']},
 {v:'173',d:'转账卡片修好五处：自己发的转账不能再点领取或退还，金额不会串；对方正在输入中刚好在最后一条发出时收起，不再多留半秒；小卡片也铺满上传的图，不再是灰的；转账卡片色选中就能存住，退出重进不会再变黑；清按钮把颜色和图片一起清掉',items:['自己发出的转账，点开只能看，没有领取和退还按钮','已经领取或退还过的转账，再点也不会重复操作，金额不会串成别的','对方正在输入中与最后一条消息同时收起，不再晚半秒','转账卡片整块铺满上传的图片，内部文字块不再盖住它','转账卡片色选中后能存住，退出再进来还是你选的颜色','转账卡片色的清，会同时清掉颜色和图片']},
@@ -6825,6 +6848,27 @@ function sendPackFromChat(i){
   setTimeout(function(){ if(!D.sendHold) himSay(); },0);
 }
 function openSheet2(id){const s=$('#'+id);if(s)s.classList.add('show');}
+/* ===== 自制确认/提示弹窗：跟网站风格一致，不再用系统原生那些丑弹窗 ===== */
+var _yzCfmCb=null;
+function yzConfirm(msg,onOk,okText){
+  try{
+    var t=document.getElementById('yzCfmTxt');
+    if(t)t.textContent=String(msg||'');
+    var b=document.getElementById('yzCfmOk');
+    if(b)b.textContent=okText||'好';
+    _yzCfmCb=(typeof onOk==='function')?onOk:null;
+    openSheet2('yzCfmSheet');
+  }catch(e){}
+}
+function yzConfirmCancel(){ _yzCfmCb=null; try{closeSheet2('yzCfmSheet');}catch(e){} }
+function yzConfirmOk(){
+  var cb=_yzCfmCb; _yzCfmCb=null;
+  try{closeSheet2('yzCfmSheet');}catch(e){}
+  try{ if(cb) cb(); }catch(e){}
+}
+/* 纯提示：只有一个知道了 */
+function yzAlert(msg){ yzConfirm(msg,null,'知道了'); }
+
 function closeSheet2(id){const s=$('#'+id);if(s)s.classList.remove('show');}
 
 let recStart=0,recTimer=null,recCancel=false,recStartY=0;
@@ -8827,29 +8871,30 @@ function yzSanitizeAvatars(){
   }catch(e){ return 0; }
 }
 function yzResetHimAvatar(){
-  try{
-    if(!confirm('确定清空所有梦角的头像，换回默认吗？'))return;
-    (D.charas||[]).forEach(function(c){ if(c)c.avatar=''; });
-    D.avatarHim=''; D.himAv='';
-    try{ D.phHimId&&(D.phHimId=D.phHimId); }catch(e){}
-    save();
-    try{renderChatList();}catch(e){}
-    try{renderChat();}catch(e){}
-    try{updateHomeAvatar();}catch(e){}
-    try{renderHimProfile();}catch(e){}
-    try{renderHero&&renderHero();}catch(e){}
-    toast('已恢复梦角默认头像');
-  }catch(e){toast('操作失败');}
+  yzConfirm('确定清空所有梦角的头像，换回默认吗？',function(){
+    try{
+      (D.charas||[]).forEach(function(c){ if(c)c.avatar=''; });
+      D.avatarHim=''; D.himAv='';
+      save();
+      try{renderChatList();}catch(e){}
+      try{renderChat();}catch(e){}
+      try{updateHomeAvatar();}catch(e){}
+      try{renderHimProfile();}catch(e){}
+      try{renderHero&&renderHero();}catch(e){}
+      toast('已恢复梦角默认头像');
+    }catch(e){toast('操作失败');}
+  });
 }
 function yzResetMeAvatar(){
-  try{
-    if(!confirm('确定清空自己的头像，换回默认吗？'))return;
-    D.avatarMe='';
-    save();
-    try{renderChat();}catch(e){}
-    try{updateHomeAvatar();}catch(e){}
-    toast('已恢复自己默认头像');
-  }catch(e){toast('操作失败');}
+  yzConfirm('确定清空自己的头像，换回默认吗？',function(){
+    try{
+      D.avatarMe='';
+      save();
+      try{renderChat();}catch(e){}
+      try{updateHomeAvatar();}catch(e){}
+      toast('已恢复自己默认头像');
+    }catch(e){toast('操作失败');}
+  });
 }
 function pickAvatar(who){pickTarget=who;$('#filePick').removeAttribute('multiple');$('#filePick').click();}
 function pickPhoto(){pickTarget=null;$('#filePick').removeAttribute('multiple');$('#filePick').click();}
@@ -10115,7 +10160,7 @@ function yzSyncFloatLyric(){
 
 function prevSong(){
   const pl=D.listenPlaylist||[];
-  if(!pl.length){alert('还没有歌单，先贴个歌单链接');return;}
+  if(!pl.length){yzAlert('还没有歌单，先贴个歌单链接');return;}
   let i=(D.listenIdx||0)-1;
   if(i<0)i=pl.length-1;
   playPlaylistIndex(i);
@@ -10223,19 +10268,19 @@ function addSongPrompt(){
     // ===== 歌单：抓整张，去重后追加 =====
     if(isPlaylistUrl(v)){
       const pid=parsePlaylistId(v);
-      if(!pid){alert('没认出歌单ID，换个链接试试');return;}
+      if(!pid){yzAlert('没认出歌单ID，换个链接试试');return;}
       if($('#lisBy'))$('#lisBy').textContent='正在拉歌单…';
       fetchPlaylist(pid,function(list){
         if(!list||!list.length){
           if($('#lisBy'))$('#lisBy').textContent='歌单没拉到，可能要换个接口';
-          alert('这个歌单没拉下来，稍后再试或换链接');
+          yzAlert('这个歌单没拉下来，稍后再试或换链接');
           return;
         }
         var before=D.listenPlaylist.length;
         var added=yzPlaylistAddBulk(list);
         if(added<=0){
           if($('#lisBy'))$('#lisBy').textContent='歌单里的歌都在列表里了';
-          alert('这个歌单里的歌已经在列表里了，没有重复添加');
+          yzAlert('这个歌单里的歌已经在列表里了，没有重复添加');
           return;
         }
         var first=list[0];
@@ -12182,14 +12227,14 @@ function setTileBg(url){
 function openTile(id){
   const t=(D.tiles||[]).find(x=>x.id===id);if(!t)return;
   if(t.mode==='days'){
-    alert(t.name+'\n\n已经 '+Math.max(0,tileValue(t))+' 天');
+    yzAlert(t.name+'，已经 '+Math.max(0,tileValue(t))+' 天');
   }else if(t.mode==='count'){
     const v=tileValue(t);
-    alert(t.name+'\n\n'+(v>=0?('还有 '+v+' 天'):('已过 '+(-v)+' 天')));
+    yzAlert(t.name+'，'+(v>=0?('还有 '+v+' 天'):('已过 '+(-v)+' 天')));
   }else if(t.mode==='text'){
-    alert(t.name+'\n\n'+(t.text||''));
+    yzAlert(t.name+'，'+(t.text||''));
   }else{
-    alert(t.name+'\n\n'+(t.date||''));
+    yzAlert(t.name+'，'+(t.date||''));
   }
 }
 let _tileMode='days';
@@ -12982,7 +13027,25 @@ function exportData(){
     a.href=URL.createObjectURL(blob);
     a.download='yuzhou_backup_'+Date.now()+'.json';
     document.body.appendChild(a);a.click();a.remove();
-  }catch(e){window.prompt('复制下面内容保存：',txt);}
+  }catch(e){ yzShowBackupText(txt); }
+}
+/* 备份没下载成功时的备用：站点风格的文本框，自己复制 */
+function yzShowBackupText(txt){
+  try{
+    var ta=document.getElementById('yzBkText');
+    if(ta)ta.value=String(txt||'');
+    openSheet2('yzBkSheet');
+    setTimeout(function(){ try{ var t=document.getElementById('yzBkText'); if(t){t.focus(); t.select();} }catch(e){} },180);
+  }catch(e){}
+}
+function yzCopyBackupText(){
+  try{
+    var t=document.getElementById('yzBkText');
+    if(!t)return;
+    t.focus(); t.select();
+    document.execCommand('copy');
+    toast('已复制');
+  }catch(e){ toast('请长按全选复制'); }
 }
 function importData(){const f=$('#backupPick');if(f)f.click();}
 function applyBackup(txt){
@@ -12996,8 +13059,8 @@ function applyBackup(txt){
     save();
     document.documentElement.setAttribute('data-theme',D.theme==='dark'?'dark':'light');
     renderHome();renderPlus();renderChat();fillSettings();applyCustom();
-    alert('导入成功');
-  }catch(e){alert('文件不对，导不进来');}
+    yzAlert('导入成功');
+  }catch(e){yzAlert('文件不对，导不进来');}
 }
 function saveProfile(){
   try{ rgReadPair('Delay','delay'); rgReadPair('SendGap','sendGap'); rgReadPair('AskDelay','askDelay'); }catch(e){}
