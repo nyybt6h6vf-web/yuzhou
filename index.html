@@ -88,10 +88,11 @@ body{
 }
 .screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--page-bg);}
 /* 滚动顺滑：所有列表统一惯性滚动，保留原生阻尼 */
-.grid,.convlist,.tilelist,.listen-body,.lis-pick,.listen-chat,.lis-lyr,.favwrap,.groupsheet .gdial,.chat-body,.list{
+.grid,.convlist,.tilelist,.listen-body,.lis-pick,.listen-chat,.lis-lyr,.favwrap,.groupsheet .gdial,.list{
   -webkit-overflow-scrolling:touch;
-  scroll-behavior:smooth;
 }
+/* 聊天区要瞬移到底，禁用平滑滚动，避免进页面时自己往上滑 */
+.chat-body{-webkit-overflow-scrolling:touch;scroll-behavior:auto;}
 /* 去掉 iOS 点击时的灰块高亮，手感更干净 */
 *{-webkit-tap-highlight-color:transparent;}
 
@@ -174,6 +175,13 @@ svg [fill="currentColor"]{stroke:none;}
 .chat-body{position:relative;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 18px 2px;display:flex;flex-direction:column;gap:5px;}
 .chat-body::-webkit-scrollbar{width:0;}
 .msg{display:flex;gap:9px;max-width:100%;}
+/* 消息入场：统一曲线、统一时长，慢且柔，不抖不眩 */
+.msg.yz-in{animation:yzMsgIn .42s cubic-bezier(.22,.68,.32,1) both;}
+@keyframes yzMsgIn{from{opacity:0;transform:translate3d(0,10px,0) scale(.985);}to{opacity:1;transform:translate3d(0,0,0) scale(1);}}
+.msg.yz-in .bubwrap{animation:yzBubIn .46s cubic-bezier(.22,.68,.32,1) both;}
+@keyframes yzBubIn{from{filter:blur(1.2px);}to{filter:blur(0);}}
+@media (prefers-reduced-motion:reduce){.msg.yz-in,.msg.yz-in .bubwrap{animation:none;}}
+
 .msg.me{flex-direction:row-reverse;}
 .avatar{width:38px;height:38px;border-radius:var(--yz-av-radius,14px);flex:0 0 38px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.18);box-shadow:0 4px 10px rgba(20,24,35,.11);}
 .avatar img{width:100%;height:100%;object-fit:cover;}
@@ -2392,10 +2400,10 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 
 
 <script id="appjs">
-window.__YZ_BUILD="177";
+window.__YZ_BUILD="178";
 const DKEY='yuzhou_data_v4';
 const ICONS={
- phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 5.5h3"/><path d="M11 10l1 3h-1.8l1.3 3"/></svg>',
+ phone:'<svg viewBox="0 0 24 24"><path d="M12 3.4l2.6 5.3 5.8.85-4.2 4.1 1 5.8-5.2-2.75-5.2 2.75 1-5.8-4.2-4.1 5.8-.85z"/></svg>',
  chat:'<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
  cards:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>',
  together:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.3-8.5A5 5 0 0 1 12 6a5 5 0 0 1 9.3 6.5C19 16.5 12 21 12 21z"/></svg>',
@@ -3247,7 +3255,7 @@ function go(id){
   if(id==='home'){try{yzApplyHomeChara();}catch(e){}
   try{yzBindLisFloatDrag();}catch(e){}}
   if(id==='chatlist')renderChatList();
-  if(id==='chat'){try{yzChatBubMode();}catch(e){} D._yzChatEnterMs=Date.now(); try{window.__yzPatRolled=false;}catch(e){} try{window.__yzStampArmed=true;}catch(e){} renderChat();$('#chat').style.background=getChatBg();try{yzChatBubMode();}catch(e){} setTimeout(scrollBottom,30); try{var _cv=yzCurConv(); if(_cv){var _nl=(_cv.msgs||[]).length; if(_cv._readLen!==_nl){ _cv._readLen=_nl; save(); }}}catch(e){} try{renderHome();}catch(e){}}
+  if(id==='chat'){try{yzChatBubMode();}catch(e){} D._yzChatEnterMs=Date.now(); try{window.__yzPatRolled=false;}catch(e){} try{window.__yzStampArmed=true;}catch(e){} window.__yzNoSmoothScroll=1; renderChat(); try{var _cb1=document.getElementById('chatBody'); if(_cb1)_cb1.scrollTop=_cb1.scrollHeight;}catch(e){} $('#chat').style.background=getChatBg();try{yzChatBubMode();}catch(e){} setTimeout(function(){try{var _cb2=document.getElementById('chatBody'); if(_cb2)_cb2.scrollTop=_cb2.scrollHeight; window.__yzNoSmoothScroll=0;}catch(e){window.__yzNoSmoothScroll=0;}},30); try{var _cv=yzCurConv(); if(_cv){var _nl=(_cv.msgs||[]).length; if(_cv._readLen!==_nl){ _cv._readLen=_nl; save(); }}}catch(e){} try{renderHome();}catch(e){}}
   if(id==='cards'){try{yzBindCards();renderCardTabs();}catch(e){}renderCards();}
   if(id==='together')renderTiles();
   if(id==='setSub'){ try{yzBuildSetGroups();}catch(e){} try{fillSettings();}catch(e){} }
@@ -3288,11 +3296,11 @@ function yzPhRender(){
     if(D.phFavOpen) return;   /* 已进子页：由子页自己渲染 */
     var h='<div class="favwrap">';
     h+='<div class="favmod" onclick="yzFavShowMine()">';
-    h+='<span class="fmicon">'+String.fromCodePoint(0x2B50)+'</span>';
+    h+='<span class="fmicon">'+yzi('phone',18)+'</span>';
     h+='<span class="fmname">我的收藏</span>';
     h+='<span class="fmarr">'+String.fromCodePoint(0x203A)+'</span></div>';
     h+='<div class="favmod" onclick="yzFavShowHim()">';
-    h+='<span class="fmicon">'+String.fromCodePoint(0x1F43E)+'</span>';
+    h+='<span class="fmicon">'+yzi('pat',18)+'</span>';
     h+='<span class="fmname">梦角收藏</span>';
     h+='<span class="fmarr">'+String.fromCodePoint(0x203A)+'</span></div>';
     h+='</div>';
@@ -4358,7 +4366,7 @@ function renderPlus(){
     }
   });
 }
-function scrollBottom(){const b=$('#chatBody');b.scrollTop=b.scrollHeight;}
+function scrollBottom(){const b=$('#chatBody');if(!b)return;try{var _old=b.style.scrollBehavior; b.style.scrollBehavior='auto'; b.scrollTop=b.scrollHeight; b.style.scrollBehavior=_old||'';}catch(e){ b.scrollTop=b.scrollHeight; }}
 
 function esc(s){return (s+'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'"'}[c]));}
 /* ===== 统一：按梦角 id 取身份（昵称/头像），杜绝串号 ===== */
@@ -4608,6 +4616,24 @@ function renderChat(){
   try{ var _cc=yzCurConv(); if(_cc&&_cc.msgs&&D.msgs!==_cc.msgs){ if(!D.msgs||!D.msgs.length||D.msgs.length<_cc.msgs.length){ D.msgs=_cc.msgs; } } }catch(e){}
   try{ if($('#call')&&$('#call').classList.contains('show')){ window.__yzLastRk=''; return; } }catch(e){}
   try{ var _rk=(D.curConv||'')+'|'+((D.msgs||[]).length)+'|'+(D._typing?1:0); if(window.__yzLastRk===_rk && document.getElementById('chatBody') && document.getElementById('chatBody').children.length){ return; } window.__yzLastRk=_rk; }catch(e){}
+  /* 决定哪些消息要播放入场动画：只有真正新到的才播，进页面/切换会话时不播 */
+  try{
+    var _ms=D.msgs||[];
+    var _key=(D.curConv||'')+'#'+_ms.length;
+    var _lastLen=window.__yzAnimLastLen||0;
+    var _lastKey=window.__yzAnimLastKey||'';
+    window.__yzAnimIds={};
+    if(_lastKey===_key){
+      /* 完全没变：不播 */
+    }else if(_lastKey && _lastKey.split('#')[0]===(D.curConv||'') && _ms.length>_lastLen && (_ms.length-_lastLen)<=8){
+      /* 同一会话新增了消息：只给新增的播 */
+      for(var _q=_lastLen;_q<_ms.length;_q++) window.__yzAnimIds[_q]=1;
+    }else{
+      /* 首次进入或切换会话：一条都不播 */
+    }
+    window.__yzAnimLastKey=_key;
+    window.__yzAnimLastLen=_ms.length;
+  }catch(e){}
   const b=$('#chatBody');b.innerHTML='';
   var _cvT=yzCurConv();$('#chatTitle').textContent=_cvT?yzConvTitle(_cvT):(D.nick||'他');
   try{ yzChatHeadSync(_cvT); }catch(e){}
@@ -4688,7 +4714,7 @@ function renderChat(){
     _bub=_bub.replace(/^<div class="bubble/, '<div class="bubble'+_tailCls);
 
     if(!me&&m.auto){ _bub='<div class="yz-bubpos" style="position:relative;display:inline-block;max-width:100%">'+_bub+'<span class="auto-dot"></span></div>'; }
-    b.insertAdjacentHTML('beforeend',`<div class="msg ${me?'me':'him'}${(!me&&m.auto)?' yz-auto':''}" data-mi="${i}">${_avH}<div class="bubwrap">${nameHtml}${quoteHtml}${_bub}${readHtml}${himStamp}${meStamp}</div></div>`);
+    b.insertAdjacentHTML('beforeend',`<div class="msg ${me?'me':'him'}${(!me&&m.auto)?' yz-auto':''}${window.__yzAnimIds&&window.__yzAnimIds[i]?' yz-in':''}" data-mi="${i}">${_avH}<div class="bubwrap">${nameHtml}${quoteHtml}${_bub}${readHtml}${himStamp}${meStamp}</div></div>`);
   }catch(_e){} });
   /* typing 指示器由 setTyping() 单独增删，不在这里重建 */
   try{ if(D.typingOn!==false && D._typing && $('#chat').classList.contains('active')){ if(!b.querySelector('.typing-ind')){ b.insertAdjacentHTML('beforeend','<div class="typing-ind"><span>对方正在输入中</span><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span></div>'); } } }catch(e){}
@@ -6221,6 +6247,7 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{v:'178',d:'消息入场动画统一，进聊天不再上滑跳动，收藏相关图标换成线条',items:['每条新消息都有入场动画，我和梦角的都有','动画统一曲线统一时长，柔和一点，不会忽快忽慢','梦角连发多条时，每一条都完整播一次，不会叠在一起','重新进网站第一次进聊天不再自己往上滑，直接停在最后一条','收藏图标从电量换成线条五角星','我的收藏和梦角收藏前面的图标都换成线条，不再用彩色表情']},
 {v:'177',d:'删掉整套电量系统，小手机改成收藏页；同时做了一轮手感优化',items:['电量整块删掉：充电、耗电、开机关机、关机动画全部取消','顶栏不再显示电量百分比','设置里的掉电量、充电概率、充电速度等九项一并移除','小手机改名收藏，进去只有我的收藏和梦角收藏两个入口','页面切换加了极短淡入上浮，不再是硬切','所有按钮和卡片的按下回弹加了曲线，不再生硬','恢复列表与聊天的惯性滚动，滑动更顺','毛玻璃遮罩加强，模糊更深、透出底色','聊天里的系统提示加了边框，不再是裸文字']},
 {v:'176',d:'全站系统弹窗清空：所有确认框和提示框换成站点自己风格的弹窗，跟主题配色一致，不再用浏览器原生那个丑的',items:['自制确认弹窗，圆角、毛玻璃背景、配色跟网站一致','自制提示弹窗，只有知道了按钮','恢复梦角头像、恢复自己头像换成自制弹窗','展示在主页、删除对话换成自制弹窗','清空对像历史、歌单提示、导入提示全部换成自制','纪念日小方块点击查看也换成自制弹窗','备份导出失败时改用站点风格文本框，可一键复制']},
 {v:'175',d:'全站头像统一：主页、来电、指纹、转账、动态、日记、小手机、锁屏密码页，全部改成同一个取首字规则，昵称是符号或特殊字也能正确显示',items:['所有头像位置统一走同一个取首字规则，符号昵称也能正常显示','主页两个头像改成按字取，不再显示成几条横','来电和指纹页头像同步修正','转账、动态、日记、小手机头像同步修正','锁屏密码页头像：有图用图，没图用名字第一个字，都没才用灰色人物','灰色人物沿用原来的，没有新做']},
