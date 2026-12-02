@@ -1358,6 +1358,29 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 .favdate{font-size:11px;color:#9aa0ad;}
 .favnote{font-size:13px;color:var(--accent-soft,#7f9cc4);margin-top:6px;}
 .favmeta{font-size:11px;color:#b3b8c4;margin-top:6px;}
+/* ===== 收藏卡片：名字分类标签、备注框、简约装饰 ===== */
+.favtag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--sub);background:rgba(140,145,175,.13);border:.5px solid rgba(140,145,175,.22);border-radius:7px;padding:2px 7px;margin-bottom:6px;letter-spacing:.2px;}
+.favtag .dotm{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.55;}
+/* 小卡片：左侧一条细竖线作为装饰，右上角一个很淡的小角 */
+.favcard{position:relative;overflow:hidden;padding-left:13px;}
+.favcard::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:rgba(140,145,175,.35);}
+.favcard::after{content:'';position:absolute;right:-14px;top:-14px;width:34px;height:34px;border-radius:50%;background:rgba(140,145,175,.07);}
+.favcard-t{position:relative;z-index:1;}
+.favcard-h{font-size:11px;color:var(--sub);opacity:.75;margin-top:5px;}
+/* 大卡片：顶部细高光 + 角标装饰 */
+#favDetail .fdcard{position:relative;overflow:hidden;}
+#favDetail .fdcard::after{content:'';position:absolute;right:-20px;top:-20px;width:52px;height:52px;border-radius:50%;background:rgba(140,145,175,.06);}
+/* 备注区：单独一个框，跟内容分开 */
+.fdnote{margin-top:12px;background:rgba(140,145,175,.09);border:.5px solid rgba(140,145,175,.2);border-radius:14px;padding:11px 14px;}
+.fdnote-h{font-size:11px;font-weight:600;color:var(--sub);margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+.fdnote-h::before{content:'';width:5px;height:5px;border-radius:50%;background:rgba(140,145,175,.55);}
+.fdnote-t{font-size:13.5px;line-height:1.7;color:var(--text);white-space:pre-wrap;word-break:break-word;}
+/* 小卡片里的备注：一行显示 */
+.favnote-sm{font-size:11.5px;color:var(--sub);margin-top:5px;padding:4px 8px;background:rgba(140,145,175,.09);border-radius:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+/* 时间戳：分行更好读 */
+.favmeta{display:flex;flex-direction:column;gap:1px;}
+.favmeta .fvs{opacity:.85;}
+
 .favdel{font-size:11.5px;color:var(--accent,#859ecb);margin-top:6px;}
 .favcollect{margin-top:8px;font-size:12px;color:var(--accent,#859ecb);cursor:pointer;display:inline-block;margin-right:12px;}
 .favmod{display:flex;align-items:center;gap:10px;background:var(--card,#fff);border-radius:16px;padding:15px 16px;margin-bottom:10px;box-shadow:0 2px 10px rgba(30,34,50,.07);cursor:pointer;}
@@ -2401,7 +2424,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 
 
 <script id="appjs">
-window.__YZ_BUILD="179";
+window.__YZ_BUILD="180";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><path d="M12 3.4l2.6 5.3 5.8.85-4.2 4.1 1 5.8-5.2-2.75-5.2 2.75 1-5.8-4.2-4.1 5.8-.85z"/></svg>',
@@ -3367,7 +3390,7 @@ function yzFavAdd(type,item,srcTime){
     if(!key)return;
     if(D.favs.seen[type+':'+key])return;
     D.favs.seen[type+':'+key]=1;
-    var nowStr=new Date().toLocaleString('zh-CN',{hour12:false}).slice(5,16);
+    var nowStr=yzFullTs();
     D.favs[type].push({k:key,note:yzFavNote(),favTime:nowStr,srcTime:srcTime||'',text:(typeof item.text==='string'?item.text:(item.text||'')),title:item.title||'',by:item.by||'',url:item.url||'',date:item.date||'',msgType:item.type||'',src:item.src||'',sec:(item.sec||'')});
     save();
   }catch(e){}
@@ -3444,7 +3467,7 @@ function yzMyFavAdd(type,item,srcTime){
     if(!key)return;
     if(D.myFavs.seen[type+':'+key])return;
     D.myFavs.seen[type+':'+key]=1;
-    var nowStr=new Date().toLocaleString('zh-CN',{hour12:false}).slice(5,16);
+    var nowStr=yzFullTs();
     /* 归属：优先用条目自带的 cid，否则用当前上下文的梦角。收藏必须记清楚是谁的 */
     var _fcid0=(item.cid!==undefined&&item.cid!==null&&item.cid!=='')?item.cid:yzCtxCharId();
     D.myFavs[type].push({k:key,cid:_fcid0,favTime:nowStr,srcTime:srcTime||'',text:(typeof item.text==='string'?item.text:(item.text||'')),title:item.title||'',by:item.by||'',url:item.url||'',date:item.date||'',msgType:item.type||'',src:item.src||'',sec:(item.sec||'')});
@@ -3542,11 +3565,13 @@ function yzMyFavOpenCat(t){
         } else {
           /* 长内容 → 小卡片，点一下看完整 */
           hh+='<div class="favcard" data-favfull="'+realIdx+'" onclick="yzFavShowFull(\''+t+'\','+realIdx+')">';
-          hh+='<div class="favcard-t">'+esc(String(_full).slice(0,60).replace(/\n/g,' '))+'…</div>';
+          hh+='<div class="favtag">'+esc(yzFavWhoName(f))+'<span class="dotm"></span>'+esc(yzFavTypeName(t))+'</div>';
+          hh+='<div class="favcard-t">'+esc(String(_full).slice(0,60).replace(/\n/g,' '))+'</div>';
+          if(f.note) hh+='<div class="favnote-sm">'+esc(yzFavNoteLabel(f.note))+'</div>';
           hh+='<div class="favcard-h">点击查看完整内容 ›</div>';
           hh+='</div>';
         }
-        hh+='<div class="favmeta">\u6536\u85cf\u4e8e '+f.favTime+(f.srcTime?' \u00b7 \u53d1\u4e8e '+f.srcTime:'')+'</div>';
+        hh+='<div class="favmeta"><span class="fvm">收藏于 '+yzFmtTs(f.favTime)+'</span>'+(f.srcTime?'<span class="fvs">发于 '+yzFmtTs(f.srcTime)+'</span>':'')+'</div>';
         hh+='<div class="favdel"><span class="delbtn" onclick="yzMyFavDel(\''+t+'\','+realIdx+')">\u5220\u9664</span></div>';
         hh+='</div>';
       });
@@ -3573,8 +3598,10 @@ function yzFavShowFull(t,i,jstr){
     var bb=document.getElementById('favDetailBody');
     if(bb){
       var _st='';
-      if(f.favTime){ _st='收藏于 '+f.favTime+(f.srcTime?(' · 发于 '+f.srcTime):''); }
-      bb.innerHTML='<div class="fdcard">'+esc(_full||'')+'</div>'+(_st?('<div class="fdstamp">'+esc(_st)+'</div>'):'');
+      if(f.favTime){ _st='收藏于 '+yzFmtTs(f.favTime)+(f.srcTime?('\n发于 '+yzFmtTs(f.srcTime)):''); }
+      var _tagH='<div class="favtag">'+esc(yzFavWhoName(f))+'<span class="dotm"></span>'+esc(yzFavTypeName(t))+'</div>';
+      var _noteH=(f&&f.note)?('<div class="fdnote"><div class="fdnote-h">备注</div><div class="fdnote-t">'+esc(f.note)+'</div></div>'):'';
+      bb.innerHTML=_tagH+'<div class="fdcard">'+esc(_full||'')+'</div>'+_noteH+(_st?('<div class="fdstamp">'+esc(_st)+'</div>'):'');
     }
     el.classList.add('show');
   }catch(e){}
@@ -3633,6 +3660,28 @@ function yzSnoutApply(){
 }
 function yzFavDetailClose(){ try{ var el=document.getElementById('favDetail'); if(el)el.classList.remove('show'); }catch(e){} }
 function yzMyFavDel(t,i){ try{ yzMyFavInit(); var _it=(D.myFavs[t]||[])[i]; if(_it){ var _k=(_it.k!==undefined&&_it.k!==null)?String(_it.k):String((_it.id||_it.url||_it.title||_it.text||'')); try{ if(_k&&D.myFavs.seen)delete D.myFavs.seen[t+':'+_k]; }catch(e){} } D.myFavs[t].splice(i,1); save(); yzMyFavOpenCat(t); }catch(e){} }
+/* 收藏标签用：这个人叫什么 */
+function yzFavWhoName(f){
+  try{
+    var _c=(f&&f.cid)?(D.charas||[]).find(function(x){return String(x.id)===String(f.cid);}):null;
+    if(_c&&_c.nick) return String(_c.nick);
+    if(D.nick) return String(D.nick);
+    return '梦角';
+  }catch(e){ return '梦角'; }
+}
+/* 收藏标签用：分类名 */
+function yzFavTypeName(t){
+  return t==='msg'?'消息':(t==='music'?'音乐':(t==='moment'?'动态':(t==='letter'?'信封':(t==='diary'?'日记':'收藏'))));
+}
+/* 备注前面加上归属标签 */
+function yzFavNoteLabel(txt){
+  try{
+    var t=String(txt||'').trim();
+    if(!t) return '';
+    var _nm=(D.nick||'梦角');
+    return _nm+' 的备注：'+t;
+  }catch(e){ return String(txt||''); }
+}
 function yzFavCatLabel(t){ return t==='msg'?'收藏消息':(t==='music'?'收藏音乐':(t==='moment'?'收藏动态':(t==='letter'?'收藏信封':'收藏日记'))); }
 function yzPhHtml(){
   yzFavInit();
@@ -3683,12 +3732,13 @@ function yzFavOpenCat(t){
           hh+='<div class="favtxt">'+(f.src?('<img src="'+f.src+'" style="max-width:90px;max-height:90px;border-radius:10px;">'):'[表情包]')+'</div>';
         } else {
           hh+='<div class="favcard" onclick="yzFavShowFull2(\''+t+'\','+realIdx+')">';
-          hh+='<div class="favcard-t">'+esc(String(_full).slice(0,60).replace(/\n/g,' '))+'…</div>';
+          hh+='<div class="favtag">'+esc(yzFavWhoName(f))+'<span class="dotm"></span>'+esc(yzFavTypeName(t))+'</div>';
+          hh+='<div class="favcard-t">'+esc(String(_full).slice(0,60).replace(/\n/g,' '))+'</div>';
           hh+='<div class="favcard-h">点击查看完整内容 ›</div>';
+          if(f.note) hh+='<div class="favnote-sm">'+esc(yzFavNoteLabel(f.note))+'</div>';
           hh+='</div>';
         }
-        if(f.note) hh+='<div class="favnote">'+(f.note)+'</div>';
-        hh+='<div class="favmeta">\u6536\u85cf\u4e8e '+f.favTime+(f.srcTime?' \u00b7 \u53d1\u4e8e '+f.srcTime:'')+'</div>';
+        hh+='<div class="favmeta"><span class="fvm">收藏于 '+yzFmtTs(f.favTime)+'</span>'+(f.srcTime?'<span class="fvs">发于 '+yzFmtTs(f.srcTime)+'</span>':'')+'</div>';
         hh+='<div class="favdel"><span class="delbtn" onclick="yzFavDel(\''+t+'\','+realIdx+')">\u5220\u9664</span></div>';
         hh+='</div>';
       });
@@ -3719,8 +3769,10 @@ function yzFavShowFull2(t,i,jstr){
     var bb=document.getElementById('favDetailBody');
     if(bb){
       var _st='';
-      if(f.favTime){ _st='收藏于 '+f.favTime+(f.srcTime?(' · 发于 '+f.srcTime):''); }
-      bb.innerHTML='<div class="fdcard">'+esc(_full||'')+'</div>'+(_st?('<div class="fdstamp">'+esc(_st)+'</div>'):'');
+      if(f.favTime){ _st='收藏于 '+yzFmtTs(f.favTime)+(f.srcTime?('\n发于 '+yzFmtTs(f.srcTime)):''); }
+      var _tagH='<div class="favtag">'+esc(yzFavWhoName(f))+'<span class="dotm"></span>'+esc(yzFavTypeName(t))+'</div>';
+      var _noteH=(f&&f.note)?('<div class="fdnote"><div class="fdnote-h">备注</div><div class="fdnote-t">'+esc(f.note)+'</div></div>'):'';
+      bb.innerHTML=_tagH+'<div class="fdcard">'+esc(_full||'')+'</div>'+_noteH+(_st?('<div class="fdstamp">'+esc(_st)+'</div>'):'');
     }
     el.classList.add('show');
   }catch(e){}
@@ -6264,6 +6316,7 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{v:'180',d:'收藏卡片重做：时间精确到秒，内容和备注分开标注，备注单独成框，卡片加了简约装饰',items:['收藏时间改成完整年月日时分秒，五类都一样','旧的收藏时间也能自动补齐成完整格式','小卡片顶部显示「昵称·分类」标签，一眼看清是谁的什么','收藏内容与梦角备注明确区分，备注前带归属','大卡片里备注单独一个框，和内容彻底分开','小卡片与大卡片都加了细线条装饰，不用 emoji','收藏时间与发布时间分行显示，更好读']},
 {v:'179',d:'头像和昵称统一：只在第一条显示时，中途拍一拍不再打断；我自己也显示昵称，与梦角同样规则',items:['只在第一条显示头像时，拍一拍不再让下一条重新出头像','头像与昵称完全同步：头像显示昵称就显示，隐藏就一起隐藏','我自己发的消息也显示昵称，在气泡上方','我的昵称靠右，梦角的靠左','逐条显示模式下，头像和昵称每条都有','收藏页的我的收藏换成线条五角星','收藏页的梦角收藏换成线条心形','主菜单的收藏图标也换成线条五角星']},
 {v:'178',d:'消息入场动画统一，进聊天不再上滑跳动，收藏相关图标换成线条',items:['每条新消息都有入场动画，我和梦角的都有','动画统一曲线统一时长，柔和一点，不会忽快忽慢','梦角连发多条时，每一条都完整播一次，不会叠在一起','重新进网站第一次进聊天不再自己往上滑，直接停在最后一条','收藏图标从电量换成线条五角星','我的收藏和梦角收藏前面的图标都换成线条，不再用彩色表情']},
 {v:'177',d:'删掉整套电量系统，小手机改成收藏页；同时做了一轮手感优化',items:['电量整块删掉：充电、耗电、开机关机、关机动画全部取消','顶栏不再显示电量百分比','设置里的掉电量、充电概率、充电速度等九项一并移除','小手机改名收藏，进去只有我的收藏和梦角收藏两个入口','页面切换加了极短淡入上浮，不再是硬切','所有按钮和卡片的按下回弹加了曲线，不再生硬','恢复列表与聊天的惯性滚动，滑动更顺','毛玻璃遮罩加强，模糊更深、透出底色','聊天里的系统提示加了边框，不再是裸文字']},
@@ -8785,6 +8838,34 @@ $('#backupPick').addEventListener('change',function(){
 /* ===== 动态 ===== */
 function openMoments(){go('moments');}
 function nowStr(){const d=new Date();return pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());}
+/* 完整时间：年-月-日 时:分:秒 */
+function yzFullTs(){
+  var d=new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+}
+/* 把各种旧格式统一成 年-月-日 时:分:秒，能显示就尽量显示 */
+function yzFmtTs(v){
+  try{
+    var t=String(v||'').trim();
+    if(!t) return '';
+    /* 已是 年-月-日 时:分:秒 */
+    if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(t)) return t;
+    /* 年-月-日 时:分 */
+    var m1=t.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);
+    if(m1) return t+':00';
+    /* 月-日 时:分 （旧格式，没年份，按今年补） */
+    var m2=t.match(/^(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);
+    if(m2) return new Date().getFullYear()+'-'+m2[1]+'-'+m2[2]+' '+m2[3]+':'+m2[4]+':00';
+    /* 月-日 时:分:秒 */
+    var m3=t.match(/^(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+    if(m3) return new Date().getFullYear()+'-'+m3[1]+'-'+m3[2]+' '+m3[3]+':'+m3[4]+':'+m3[5];
+    /* 只有日期 年-月-日 */
+    var m4=t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(m4) return t+' 00:00:00';
+    return t;
+  }catch(e){ return String(v||''); }
+}
+
 function renderMoments(){
   const b=$('#momentsBody');if(!b)return;b.innerHTML='';
   var list=(D.moments||[]).slice().reverse();
