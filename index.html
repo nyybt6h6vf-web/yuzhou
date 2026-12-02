@@ -1359,7 +1359,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 .favnote{font-size:13px;color:var(--accent-soft,#7f9cc4);margin-top:6px;}
 .favmeta{font-size:11px;color:#b3b8c4;margin-top:6px;}
 /* ===== 收藏卡片：名字分类标签、备注框、简约装饰 ===== */
-.favtag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--sub);background:rgba(140,145,175,.13);border:.5px solid rgba(140,145,175,.22);border-radius:7px;padding:2px 7px;margin-bottom:6px;letter-spacing:.2px;}
+.favtag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--sub);background:rgba(140,145,175,.12);border:.5px solid rgba(140,145,175,.2);border-radius:7px;padding:2.5px 8px;margin-bottom:8px;letter-spacing:.2px;line-height:1.4;}
 .favtag .dotm{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.55;}
 /* 小卡片：左侧一条细竖线作为装饰，右上角一个很淡的小角 */
 .favcard{position:relative;overflow:hidden;padding-left:13px;}
@@ -1369,6 +1369,8 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 .favcard-h{font-size:11px;color:var(--sub);opacity:.75;margin-top:5px;}
 /* 大卡片：顶部细高光 + 角标装饰 */
 #favDetail .fdcard{position:relative;overflow:hidden;}
+.fdcard-tb{position:relative;z-index:1;}
+#favDetail .fdbody>.favtag{margin:0 0 10px 2px;}
 #favDetail .fdcard::after{content:'';position:absolute;right:-20px;top:-20px;width:52px;height:52px;border-radius:50%;background:rgba(140,145,175,.06);}
 /* 备注区：单独一个框，跟内容分开 */
 .fdnote{margin-top:12px;background:rgba(140,145,175,.09);border:.5px solid rgba(140,145,175,.2);border-radius:14px;padding:11px 14px;}
@@ -2424,7 +2426,7 @@ input:focus,textarea:focus,select:focus{outline:none !important;box-shadow:none 
 
 
 <script id="appjs">
-window.__YZ_BUILD="180";
+window.__YZ_BUILD="181";
 const DKEY='yuzhou_data_v4';
 const ICONS={
  phone:'<svg viewBox="0 0 24 24"><path d="M12 3.4l2.6 5.3 5.8.85-4.2 4.1 1 5.8-5.2-2.75-5.2 2.75 1-5.8-4.2-4.1 5.8-.85z"/></svg>',
@@ -3565,7 +3567,7 @@ function yzMyFavOpenCat(t){
         } else {
           /* 长内容 → 小卡片，点一下看完整 */
           hh+='<div class="favcard" data-favfull="'+realIdx+'" onclick="yzFavShowFull(\''+t+'\','+realIdx+')">';
-          hh+='<div class="favtag">'+esc(yzFavWhoName(f))+'<span class="dotm"></span>'+esc(yzFavTypeName(t))+'</div>';
+          hh+=yzFavTagHtml(f,t);
           hh+='<div class="favcard-t">'+esc(String(_full).slice(0,60).replace(/\n/g,' '))+'</div>';
           if(f.note) hh+='<div class="favnote-sm">'+esc(yzFavNoteLabel(f.note))+'</div>';
           hh+='<div class="favcard-h">点击查看完整内容 ›</div>';
@@ -3599,9 +3601,9 @@ function yzFavShowFull(t,i,jstr){
     if(bb){
       var _st='';
       if(f.favTime){ _st='收藏于 '+yzFmtTs(f.favTime)+(f.srcTime?('\n发于 '+yzFmtTs(f.srcTime)):''); }
-      var _tagH='<div class="favtag">'+esc(yzFavWhoName(f))+'<span class="dotm"></span>'+esc(yzFavTypeName(t))+'</div>';
+      var _tagH=yzFavTagHtml(f,t);
       var _noteH=(f&&f.note)?('<div class="fdnote"><div class="fdnote-h">备注</div><div class="fdnote-t">'+esc(f.note)+'</div></div>'):'';
-      bb.innerHTML=_tagH+'<div class="fdcard">'+esc(_full||'')+'</div>'+_noteH+(_st?('<div class="fdstamp">'+esc(_st)+'</div>'):'');
+      bb.innerHTML='<div class="fdcard">'+_tagH+'<div class="fdcard-tb">'+esc(_full||'')+'</div></div>'+_noteH+(_st?('<div class="fdstamp">'+esc(_st)+'</div>'):'');
     }
     el.classList.add('show');
   }catch(e){}
@@ -3660,14 +3662,23 @@ function yzSnoutApply(){
 }
 function yzFavDetailClose(){ try{ var el=document.getElementById('favDetail'); if(el)el.classList.remove('show'); }catch(e){} }
 function yzMyFavDel(t,i){ try{ yzMyFavInit(); var _it=(D.myFavs[t]||[])[i]; if(_it){ var _k=(_it.k!==undefined&&_it.k!==null)?String(_it.k):String((_it.id||_it.url||_it.title||_it.text||'')); try{ if(_k&&D.myFavs.seen)delete D.myFavs.seen[t+':'+_k]; }catch(e){} } D.myFavs[t].splice(i,1); save(); yzMyFavOpenCat(t); }catch(e){} }
-/* 收藏标签用：这个人叫什么 */
-function yzFavWhoName(f){
+function yzFavTagHtml(f,t){
   try{
-    var _c=(f&&f.cid)?(D.charas||[]).find(function(x){return String(x.id)===String(f.cid);}):null;
-    if(_c&&_c.nick) return String(_c.nick);
-    if(D.nick) return String(D.nick);
-    return '梦角';
-  }catch(e){ return '梦角'; }
+    var w=yzFavWhoName(f,t);
+    var ty=yzFavTypeName(t);
+    var h="<div class=\"favtag\">";
+    if(w) h+=esc(w)+"<span class=\"dotm\"></span>";
+    h+=esc(ty)+"</div>";
+    return h;
+  }catch(e){ return ""; }
+}
+function yzFavWhoName(f,t){
+  try{
+    if(t==='music') return '';
+    var _me=String(D.myNick||'').trim();
+    if(_me) return _me;
+    return '我';
+  }catch(e){ return '我'; }
 }
 /* 收藏标签用：分类名 */
 function yzFavTypeName(t){
@@ -3732,7 +3743,7 @@ function yzFavOpenCat(t){
           hh+='<div class="favtxt">'+(f.src?('<img src="'+f.src+'" style="max-width:90px;max-height:90px;border-radius:10px;">'):'[表情包]')+'</div>';
         } else {
           hh+='<div class="favcard" onclick="yzFavShowFull2(\''+t+'\','+realIdx+')">';
-          hh+='<div class="favtag">'+esc(yzFavWhoName(f))+'<span class="dotm"></span>'+esc(yzFavTypeName(t))+'</div>';
+          hh+=yzFavTagHtml(f,t);
           hh+='<div class="favcard-t">'+esc(String(_full).slice(0,60).replace(/\n/g,' '))+'</div>';
           hh+='<div class="favcard-h">点击查看完整内容 ›</div>';
           if(f.note) hh+='<div class="favnote-sm">'+esc(yzFavNoteLabel(f.note))+'</div>';
@@ -3758,7 +3769,7 @@ function yzFavShowFull2(t,i,jstr){
     if(t==='music') _full='\u{1F3B5} '+(f.title||'')+(f.by?' \u00b7 '+f.by:'');
     if(t==='diary') _full='\u{1F4D6} '+(f.title||'')+' '+(f.date||'')+(f.text?('\n\n'+f.text):'');
     if(t==='letter') _full=(f.text||'');
-    if(f.note)_full='【备注】'+f.note+'\n\n'+_full;
+    /* 备注不再拼进内容，也不再直接显示，只在独立备注框里显示一次 */
     var el=document.getElementById('favDetail');
     if(!el){ el=document.createElement('div'); el.id='favDetail';
       el.innerHTML='<div class="fdhead"><span class="fdback" onclick="yzFavDetailClose()">\u2039 \u8fd4\u56de</span><span class="fdtitle" id="favDetailTitle"></span><span class="fbspacer"></span></div><div class="fdbody" id="favDetailBody"></div>';
@@ -3770,9 +3781,9 @@ function yzFavShowFull2(t,i,jstr){
     if(bb){
       var _st='';
       if(f.favTime){ _st='收藏于 '+yzFmtTs(f.favTime)+(f.srcTime?('\n发于 '+yzFmtTs(f.srcTime)):''); }
-      var _tagH='<div class="favtag">'+esc(yzFavWhoName(f))+'<span class="dotm"></span>'+esc(yzFavTypeName(t))+'</div>';
+      var _tagH=yzFavTagHtml(f,t);
       var _noteH=(f&&f.note)?('<div class="fdnote"><div class="fdnote-h">备注</div><div class="fdnote-t">'+esc(f.note)+'</div></div>'):'';
-      bb.innerHTML=_tagH+'<div class="fdcard">'+esc(_full||'')+'</div>'+_noteH+(_st?('<div class="fdstamp">'+esc(_st)+'</div>'):'');
+      bb.innerHTML='<div class="fdcard">'+_tagH+'<div class="fdcard-tb">'+esc(_full||'')+'</div></div>'+_noteH+(_st?('<div class="fdstamp">'+esc(_st)+'</div>'):'');
     }
     el.classList.add('show');
   }catch(e){}
@@ -6316,6 +6327,7 @@ function yzVerRender(){
 }
 /* 版本更新记录（新的往上加，最新在最前） */
 var YZ_VER_LOG=[
+{v:'181',d:'收藏卡片修好四处：标签名字改成我、大卡片标签归位、备注去重、时间全部精确到秒',items:['收藏标签显示我的昵称和分类，音乐只显示分类','大卡片标签移进内容框内，跟内容在一起','修好重复备注，只显示一次','备注单独成框，与收藏内容彻底分开','修好时间格式：收藏于和发于都精确到年月日时分秒','旧收藏时间也能自动补齐成完整格式']},
 {v:'180',d:'收藏卡片重做：时间精确到秒，内容和备注分开标注，备注单独成框，卡片加了简约装饰',items:['收藏时间改成完整年月日时分秒，五类都一样','旧的收藏时间也能自动补齐成完整格式','小卡片顶部显示「昵称·分类」标签，一眼看清是谁的什么','收藏内容与梦角备注明确区分，备注前带归属','大卡片里备注单独一个框，和内容彻底分开','小卡片与大卡片都加了细线条装饰，不用 emoji','收藏时间与发布时间分行显示，更好读']},
 {v:'179',d:'头像和昵称统一：只在第一条显示时，中途拍一拍不再打断；我自己也显示昵称，与梦角同样规则',items:['只在第一条显示头像时，拍一拍不再让下一条重新出头像','头像与昵称完全同步：头像显示昵称就显示，隐藏就一起隐藏','我自己发的消息也显示昵称，在气泡上方','我的昵称靠右，梦角的靠左','逐条显示模式下，头像和昵称每条都有','收藏页的我的收藏换成线条五角星','收藏页的梦角收藏换成线条心形','主菜单的收藏图标也换成线条五角星']},
 {v:'178',d:'消息入场动画统一，进聊天不再上滑跳动，收藏相关图标换成线条',items:['每条新消息都有入场动画，我和梦角的都有','动画统一曲线统一时长，柔和一点，不会忽快忽慢','梦角连发多条时，每一条都完整播一次，不会叠在一起','重新进网站第一次进聊天不再自己往上滑，直接停在最后一条','收藏图标从电量换成线条五角星','我的收藏和梦角收藏前面的图标都换成线条，不再用彩色表情']},
@@ -8844,29 +8856,28 @@ function yzFullTs(){
   return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
 }
 /* 把各种旧格式统一成 年-月-日 时:分:秒，能显示就尽量显示 */
+function yzPad2(n){ var v=parseInt(n,10); if(isNaN(v))v=0; return v<10?("0"+v):(""+v); }
 function yzFmtTs(v){
   try{
-    var t=String(v||'').trim();
-    if(!t) return '';
-    /* 已是 年-月-日 时:分:秒 */
-    if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(t)) return t;
-    /* 年-月-日 时:分 */
-    var m1=t.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);
-    if(m1) return t+':00';
-    /* 月-日 时:分 （旧格式，没年份，按今年补） */
-    var m2=t.match(/^(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);
-    if(m2) return new Date().getFullYear()+'-'+m2[1]+'-'+m2[2]+' '+m2[3]+':'+m2[4]+':00';
-    /* 月-日 时:分:秒 */
-    var m3=t.match(/^(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
-    if(m3) return new Date().getFullYear()+'-'+m3[1]+'-'+m3[2]+' '+m3[3]+':'+m3[4]+':'+m3[5];
-    /* 只有日期 年-月-日 */
-    var m4=t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if(m4) return t+' 00:00:00';
+    var t=String(v===undefined||v===null?"":v).trim();
+    if(t.length===0) return "";
+    t=t.split(String.fromCharCode(47)).join("-").split("年").join("-").split("月").join("-").split("日").join("");
+    t=t.replace(new RegExp('\\s+',"g")," ").trim();
+    t=t.replace(new RegExp('[-:]+$',"g"),"").trim();
+    var now=new Date(); var Y=now.getFullYear(); var m;
+    m=t.match(new RegExp('^(\\d{4})-(\\d{1,2})-(\\d{1,2})[ T]+(\\d{1,2}):(\\d{1,2})(?::(\\d{1,2}))?'));
+    if(m) return m[1]+"-"+yzPad2(m[2])+"-"+yzPad2(m[3])+" "+yzPad2(m[4])+":"+yzPad2(m[5])+":"+yzPad2(m[6]||0);
+    m=t.match(new RegExp('^(\\d{1,2})-(\\d{1,2})[ T]+(\\d{1,2}):(\\d{1,2})(?::(\\d{1,2}))?'));
+    if(m) return Y+"-"+yzPad2(m[1])+"-"+yzPad2(m[2])+" "+yzPad2(m[3])+":"+yzPad2(m[4])+":"+yzPad2(m[5]||0);
+    m=t.match(new RegExp('^(\\d{4})-(\\d{1,2})-(\\d{1,2})$'));
+    if(m) return m[1]+"-"+yzPad2(m[2])+"-"+yzPad2(m[3])+" 00:00:00";
+    m=t.match(new RegExp('^(\\d{1,2})-(\\d{1,2})$'));
+    if(m) return Y+"-"+yzPad2(m[1])+"-"+yzPad2(m[2])+" 00:00:00";
+    m=t.match(new RegExp('^(\\d{1,2}):(\\d{1,2})(?::(\\d{1,2}))?$'));
+    if(m) return Y+"-"+yzPad2(now.getMonth()+1)+"-"+yzPad2(now.getDate())+" "+yzPad2(m[1])+":"+yzPad2(m[2])+":"+yzPad2(m[3]||0);
     return t;
-  }catch(e){ return String(v||''); }
-}
-
-function renderMoments(){
+  }catch(e){ return String(v===undefined||v===null?"":v); }
+}function renderMoments(){
   const b=$('#momentsBody');if(!b)return;b.innerHTML='';
   var list=(D.moments||[]).slice().reverse();
   if(!list.length){b.innerHTML='<div class="empty">还没有动态，点右上角发一条。</div>';return;}
